@@ -35,11 +35,33 @@ function buildIbanRegex(): RegExp {
   return new RegExp(`\\b(${alternatives.join("|")})\\b`, "gi");
 }
 
+const IBAN_REGEX = buildIbanRegex();
+
+/**
+ * An IBAN's last 16 digits can pass as a card. CREDIT_CARD runs before IBAN,
+ * so without this the card wins and the IBAN is never reported.
+ */
+function isPartOfIban(cardDigits: string, context: string): boolean {
+  for (const [, iban] of context.matchAll(IBAN_REGEX)) {
+    if (!validateIBAN(iban)) {
+      continue;
+    }
+
+    const ibanDigits = iban.replace(/[\s\u00A0.-]/g, "");
+    if (ibanDigits.includes(cardDigits)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 export const financialPatterns: PIIPattern[] = [
   {
     type: "CREDIT_CARD",
+    // Skips decimals like 4111111111111111.5 and 0.4111111111111111
     regex:
-      /(?<!\d)(?:(?:\d{4}[\s\u00A0.-]?){3}\d{4}|\d{4}[\s\u00A0.-]?\d{6}[\s\u00A0.-]?\d{5})(?!\d)/g,
+      /(?<!\d|\d\.)(?:(?:\d{4}[\s\u00A0.-]?){3}\d{4}|\d{4}[\s\u00A0.-]?\d{6}[\s\u00A0.-]?\d{5})(?!\d|\.\d)/g,
     priority: 100,
     validator: (match: string, context: string) => {
       // Normalize separators before Luhn validation
@@ -47,6 +69,10 @@ export const financialPatterns: PIIPattern[] = [
 
       // Must be 13-19 digits after normalization
       if (!/^\d{13,19}$/.test(cleaned)) {
+        return false;
+      }
+
+      if (isPartOfIban(cleaned, context)) {
         return false;
       }
 

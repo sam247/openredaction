@@ -4,6 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 import { OpenRedaction } from "../src/detector";
+import { LiteOpenRedaction } from "../src/lite";
 
 describe("Financial Pattern Detection", () => {
   describe("IBAN", () => {
@@ -62,6 +63,45 @@ describe("Financial Pattern Detection", () => {
 
     it("should not detect IBAN embedded in a longer token", async () => {
       expect(await detectIbans("ref DE8937040044053201300099")).toEqual([]);
+    });
+  });
+
+  describe("Credit card next to a decimal point or inside an IBAN", () => {
+    const lite = new LiteOpenRedaction();
+
+    const detect = async (text: string) => {
+      const result = await lite.detect(text);
+
+      return result.detections.map((detection) => [
+        detection.type,
+        detection.value,
+      ]);
+    };
+
+    it.each([
+      ['{"v": 4111111111111111.5}'],
+      ["price 4111111111111111.5"],
+      ["ratio 0.4111111111111111"],
+    ])("should not detect a card in a decimal: %s", async (text) => {
+      expect(await detect(text)).toEqual([]);
+    });
+
+    it.each([
+      ["IBAN AT61 1904 3002 3457 3201", "AT61 1904 3002 3457 3201"],
+      ["AT61 1904 3002 3457 3201 please", "AT61 1904 3002 3457 3201"],
+      ["AT611904300234573201", "AT611904300234573201"],
+    ])("should detect the IBAN, not a card: %s", async (text, iban) => {
+      expect(await detect(text)).toEqual([["IBAN", iban]]);
+    });
+
+    it.each([
+      ["card 4111111111111111.", "4111111111111111"],
+      ["card 4111 1111 1111 1111, thanks", "4111 1111 1111 1111"],
+      ["cards 4111111111111111,4012888888881881", "4111111111111111"],
+      ["no.4111111111111111", "4111111111111111"],
+      ["AT61 card 4111 1111 1111 1111", "4111 1111 1111 1111"],
+    ])("should still detect the card: %s", async (text, card) => {
+      expect(await detect(text)).toContainEqual(["CREDIT_CARD", card]);
     });
   });
 });
