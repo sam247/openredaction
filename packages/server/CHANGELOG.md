@@ -1,5 +1,12 @@
 # @openredaction/server
 
+## 2.0.4
+
+### Patch Changes
+
+- Updated dependencies [[`664b795`](https://github.com/sam247/openredaction/commit/664b795da69b24bdebf00dbfe3eded379673c8ae), [`f00b061`](https://github.com/sam247/openredaction/commit/f00b061f2f7749ac80364631b033af664c434238)]:
+  - @openredaction/core@2.0.4
+
 ## 2.0.3
 
 ### Patch Changes
