@@ -10,14 +10,23 @@ export const networkPatterns: PIIPattern[] = [
     regex:
       /\b(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\b/g,
     priority: 80,
-    validator: (match) => {
+    validator: (match, context = "") => {
       // Exclude common non-PII IPs
       const excluded = ["0.0.0.0", "127.0.0.1", "255.255.255.255"];
-      return (
-        !excluded.includes(match) &&
-        !match.startsWith("192.168.") &&
-        !match.startsWith("10.")
-      );
+      if (
+        excluded.includes(match) ||
+        match.startsWith("192.168.") ||
+        match.startsWith("10.")
+      ) {
+        return false;
+      }
+
+      // Four-part firmware and assembly versions look like IPv4 addresses.
+      if (/\b(firmware|assemblyversion)\b/i.test(context)) {
+        return false;
+      }
+
+      return true;
     },
     placeholder: "[IPV4_{n}]",
     description: "IPv4 address",

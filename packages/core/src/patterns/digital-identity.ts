@@ -242,8 +242,8 @@ export const XBOX_GAMERTAG: PIIPattern = {
     if (value.length < 3 || value.length > 15) return false;
     if (!/^[a-zA-Z]/.test(value)) return false;
 
-    // Context validation strongly required
-    return /xbox|gamertag|live|microsoft|gaming|player/i.test(context);
+    // "microsoft", "live", "gaming", and "player" match ordinary product text.
+    return /xbox|gamertag/i.test(context);
   },
 };
 

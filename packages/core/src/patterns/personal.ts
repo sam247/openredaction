@@ -54,6 +54,15 @@ export const personalPatterns: PIIPattern[] = [
       /\b(?:(?:Mr|Mrs|Ms|Miss|Dr|Prof|Professor|Sir|Madam|Lady|Lord|Rev|Father|Sister|Brother)\.?\s+)?((?:[A-Z][a-z'’.-]+|[A-Z]{2,})(?:\s+(?:[A-Z][a-z'’.-]+|[A-Z]{2,}|[a-z][a-z'’.-]+)){1,3})(?:\s+(?:Jr|Sr|II|III|IV|PhD|MD|Esq|DDS|DVM|MBA|CPA)\.?)?\b/g,
     priority: 50,
     validator: (value: string, context: string) => {
+      // Git dates start with a weekday and month abbreviation, e.g. "Thu Jul".
+      if (
+        /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)$/i.test(
+          value.trim(),
+        )
+      ) {
+        return false;
+      }
+
       // Basic name validation
       if (!validateName(value, context)) {
         return false;
@@ -222,6 +231,36 @@ export const personalPatterns: PIIPattern[] = [
       // Avoid matching in version/software context
       const versionContext = /\b(version|v\d+|release|build|update)\s*[:\s]*/i;
       if (versionContext.test(context)) return false;
+
+      if (/\b(firmware|assemblyversion)\b/i.test(context)) {
+        return false;
+      }
+
+      const at = context.indexOf(value);
+      if (at > 0 && context[at - 1] === "@") {
+        return false;
+      }
+
+      // HTTP dates look like "Thu, 02 Jul 2026".
+      if (
+        at > 0 &&
+        /(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),\s*$/i.test(context.slice(0, at))
+      ) {
+        return false;
+      }
+
+      const parts = value.split(/[/\-.]/);
+      if (parts.length === 3 && parts.every((part) => /^\d+$/.test(part))) {
+        const first = Number(parts[0]);
+        const second = Number(parts[1]);
+        const dayMonth =
+          first >= 1 && first <= 31 && second >= 1 && second <= 12;
+        const monthDay =
+          first >= 1 && first <= 12 && second >= 1 && second <= 31;
+        if (!dayMonth && !monthDay) {
+          return false;
+        }
+      }
 
       return true;
     },

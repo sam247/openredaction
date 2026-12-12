@@ -26,7 +26,8 @@ import {
 
 // How many messages each of these patterns flags today.
 const broadFalsePositives: Record<string, number> = {
-  NAME: 619,
+  // Two messages previously counted as XBOX_GAMERTAG now surface as NAME.
+  NAME: 621,
   INSTAGRAM_USERNAME: 15,
 };
 
@@ -38,13 +39,10 @@ const knownFalsePositives = new Set([
   "en-201", // GENERIC_SECRET
   "en-204", // USERNAME
   "en-212", // USERNAME
-  "en-214", // DATE
   "en-219", // GENERIC_SECRET
   "en-220", // USERNAME
-  "en-227", // XBOX_GAMERTAG
   "en-231", // PHONE_UK
   "en-233", // ZIP_CODE_US
-  "en-271", // XBOX_GAMERTAG
   "en-273", // USERNAME
   "en-288", // GENERIC_SECRET
   "en-290", // USERNAME
@@ -52,7 +50,6 @@ const knownFalsePositives = new Set([
   "en-315", // ADDRESS_STREET
   "en-316", // ADDRESS_STREET
   "en-318", // DATE
-  "en-325", // ZIP_CODE_US
   "en-336", // ZIP_CODE_US
   "en-348", // PASSPORT_US
   "en-376", // XBOX_GAMERTAG
@@ -79,14 +76,12 @@ const knownFalsePositives = new Set([
   "en-481", // VISA_NUMBER
   "en-483", // PHONE_UK
   "en-493", // PHONE_UK, SEDOL
-  "en-494", // DATE
   "en-497", // ZIP_CODE_US
   "en-500", // GENERIC_SECRET
   "en-505", // ZIP_CODE_US
   "en-507", // ZIP_CODE_US
   "en-512", // DATE
   "es-090", // PHONE_UK
-  "es-118", // XBOX_GAMERTAG
   "es-129", // ZIP_CODE_US
   "es-153", // XBOX_GAMERTAG
   "es-158", // PSN_ID
