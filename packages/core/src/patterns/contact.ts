@@ -4,6 +4,54 @@
 
 import type { PIIPattern } from "../types";
 
+function isLabeledIdentifier(value: string, context: string): boolean {
+  if (/\b(call|phone|tel|telephone|mobile|cell|fax|dial)\b/i.test(context)) {
+    return false;
+  }
+
+  if (
+    /\b(order|tracking|invoice|isbn|pedido|commande|facture|bestellnummer|bestellung|sendungsnummer|rechnungsnummer|encomenda|seguimiento|suivi|roblox)\b|注文|发票/i.test(
+      context,
+    )
+  ) {
+    return true;
+  }
+
+  if (/^\d{5}-\d{4}$/.test(value) && /\bzip\b/i.test(context)) {
+    return true;
+  }
+
+  if (/^\d{5,}\.\d{1,3}$/.test(value)) {
+    return true;
+  }
+
+  if (/^\d{1,3}(?:[ .]\d{3}){2}$/.test(value)) {
+    return true;
+  }
+
+  if (/^(?:19|20)\d{2}-\d{6,}$/.test(value)) {
+    return true;
+  }
+
+  const at = context.indexOf(value);
+  if (at > 0 && context[at - 1] === "-") {
+    return true;
+  }
+  if (at >= 0 && /^-\d/.test(context.slice(at + value.length))) {
+    return true;
+  }
+
+  if (
+    /^\d{10}$/.test(value) &&
+    at >= 0 &&
+    /["']?(?:exp|iat|nbf|auth_time)["']?\s*[:=]?\s*$/.test(context.slice(0, at))
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
 export const contactPatterns: PIIPattern[] = [
   {
     type: "PHONE_UK_MOBILE",
@@ -83,7 +131,7 @@ export const contactPatterns: PIIPattern[] = [
       if (
         /^\d{10}$/.test(value) &&
         at >= 0 &&
-        /["']?(?:exp|iat|nbf|auth_time)["']?\s*[:=]\s*$/.test(
+        /["']?(?:exp|iat|nbf|auth_time)["']?\s*[:=]?\s*$/.test(
           context.slice(0, at),
         )
       ) {
@@ -103,6 +151,10 @@ export const contactPatterns: PIIPattern[] = [
         value.includes(".") &&
         /\b(firmware|windows|assemblyversion|version|build)\b/i.test(context)
       ) {
+        return false;
+      }
+
+      if (isLabeledIdentifier(value, context)) {
         return false;
       }
 
@@ -150,10 +202,14 @@ export const contactPatterns: PIIPattern[] = [
       if (
         /^\d{10}$/.test(value) &&
         at >= 0 &&
-        /["']?(?:exp|iat|nbf|auth_time)["']?\s*[:=]\s*$/.test(
+        /["']?(?:exp|iat|nbf|auth_time)["']?\s*[:=]?\s*$/.test(
           context.slice(0, at),
         )
       ) {
+        return false;
+      }
+
+      if (isLabeledIdentifier(value, context)) {
         return false;
       }
 
@@ -294,6 +350,34 @@ export const contactPatterns: PIIPattern[] = [
         return false;
       }
 
+      if (
+        at > 1 &&
+        context[at - 1] === "-" &&
+        /[A-Za-z0-9]/.test(context[at - 2] ?? "")
+      ) {
+        return false;
+      }
+
+      const after = at >= 0 ? context.slice(at + value.length) : "";
+      if (/^-[0-9A-Za-z]/.test(after) && !/^-\d{4}\b/.test(after)) {
+        return false;
+      }
+
+      if (/^\s*(?:ms|milliseconds|seconds)\b/i.test(after)) {
+        return false;
+      }
+
+      if (at >= 0 && /\bbuild\s+$/i.test(context.slice(0, at))) {
+        return false;
+      }
+
+      if (
+        at >= 0 &&
+        /(?:\b(?:train|AVE|flight)\b|ट्रेन)\s*$/i.test(context.slice(0, at))
+      ) {
+        return false;
+      }
+
       return true;
     },
   },
@@ -305,6 +389,24 @@ export const contactPatterns: PIIPattern[] = [
     placeholder: "[ADDRESS_{n}]",
     description: "Street address",
     severity: "medium",
+    validator: (value: string) => {
+      if (/\b(?:star|minutes?|miles?|tickets?)\b/i.test(value)) {
+        return false;
+      }
+
+      const withoutAbbreviations = value.replace(
+        /\b(?:St|Rd|Ave|Blvd|Dr|Ln|Ct|Ter|Trl|Pkwy|Hwy)\./gi,
+        "",
+      );
+      if (
+        /\.\s/.test(withoutAbbreviations) ||
+        /\.\d/.test(withoutAbbreviations)
+      ) {
+        return false;
+      }
+
+      return true;
+    },
   },
   {
     type: "ADDRESS_PO_BOX",

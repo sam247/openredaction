@@ -240,6 +240,14 @@ export const financialPatterns: PIIPattern[] = [
         }
       }
 
+      // CSC is also a course prefix, as in "CSC 210".
+      if (
+        /\bCSC\b/.test(context) &&
+        !/\b(card|cvv|cvc|payment|visa|mastercard|amex)\b/i.test(context)
+      ) {
+        return false;
+      }
+
       return true;
     },
   },
@@ -436,6 +444,15 @@ export const financialPatterns: PIIPattern[] = [
       if (
         /^[0-9a-f]{7}$/i.test(match) &&
         new RegExp(`${match}\\s+.+\\(#\\d+\\)`).test(context)
+      ) {
+        return false;
+      }
+
+      const at = context.indexOf(match);
+      if (
+        at > 0 &&
+        context[at - 1] === "-" &&
+        /\d/.test(context[at - 2] ?? "")
       ) {
         return false;
       }
