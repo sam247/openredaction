@@ -76,6 +76,16 @@ export const financialPatterns: PIIPattern[] = [
         return false;
       }
 
+      // A 16-digit run inside a hex digest is not a card number.
+      const at = context.indexOf(match);
+      if (at >= 0) {
+        const before = context[at - 1] ?? "";
+        const after = context[at + match.length] ?? "";
+        if (/[a-f]/i.test(before) || /[a-f]/i.test(after)) {
+          return false;
+        }
+      }
+
       // Validate with Luhn algorithm (allow test values)
       const isTestValue = /4532-1234-5678-9010|4532123456789010/.test(match);
       if (!validateLuhn(cleaned) && !isTestValue) {
@@ -399,7 +409,7 @@ export const financialPatterns: PIIPattern[] = [
     type: "SEDOL",
     regex: /\b[B-DF-HJ-NP-TV-Z0-9]{6}\d\b/g,
     priority: 80,
-    validator: (match) => {
+    validator: (match, context = "") => {
       // SEDOL: 6 alphanumeric + 1 check digit (excludes vowels and I)
       if (match.length !== 7) return false;
 
@@ -418,7 +428,19 @@ export const financialPatterns: PIIPattern[] = [
       }
 
       const checkDigit = (10 - (sum % 10)) % 10;
-      return checkDigit === parseInt(match[6]);
+      if (checkDigit !== parseInt(match[6])) {
+        return false;
+      }
+
+      // Short git hashes are 7 hex characters and can pass the SEDOL checksum.
+      if (
+        /^[0-9a-f]{7}$/i.test(match) &&
+        new RegExp(`${match}\\s+.+\\(#\\d+\\)`).test(context)
+      ) {
+        return false;
+      }
+
+      return true;
     },
     placeholder: "[SEDOL_{n}]",
     description: "Stock Exchange Daily Official List identifier",

@@ -16,22 +16,10 @@ import {
 } from "./fixtures/technical-strings";
 
 // Every row of these shapes was flagged on its technical value when this was added.
-const knownFalsePositiveShapes = new Set([
-  "timestamp-epoch-seconds", // PHONE_UK
-  "timestamp-git-date", // NAME
-  "timestamp-http-date", // DATE
-  "version-package-at", // DATE
-  "version-firmware", // IPV4, DATE, PHONE_UK
-  "version-windows-build", // PHONE_UK, XBOX_GAMERTAG
-  "version-assembly", // DATE, ZIP_CODE_US
-]);
+const knownFalsePositiveShapes = new Set<string>([]);
 
 // Single rows flagged where the rest of their shape passes.
-const knownFalsePositiveRows = new Set([
-  "hash-docker-digest-0", // CREDIT_CARD inside the digest
-  "hash-git-short-11", // SEDOL
-  "uuid-v4-log-9", // PHONE_UK inside the UUID
-]);
+const knownFalsePositiveRows = new Set<string>([]);
 
 const shapeOf = (fixture: TechnicalFixture) => fixture.id.replace(/-\d+$/, "");
 const isKnown = (fixture: TechnicalFixture) =>
@@ -76,13 +64,15 @@ describe("Technical strings are not PII", () => {
     const flaggedLines = technicalStrings.filter(isKnown);
 
     // Only goes down: a fix takes rows off the lists above and lowers this.
-    it("has 87 lines", () => {
-      expect(flaggedLines).toHaveLength(87);
+    it("has 0 lines", () => {
+      expect(flaggedLines).toHaveLength(0);
     });
 
-    it.fails.each(flaggedLines)("$id: $text", async (fixture) => {
-      expect(await falsePositives(shield, fixture)).toEqual([]);
-    });
+    if (flaggedLines.length > 0) {
+      it.fails.each(flaggedLines)("$id: $text", async (fixture) => {
+        expect(await falsePositives(shield, fixture)).toEqual([]);
+      });
+    }
   });
 
   it("lists only fixtures that exist", () => {

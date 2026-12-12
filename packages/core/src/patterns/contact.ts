@@ -78,6 +78,34 @@ export const contactPatterns: PIIPattern[] = [
         /example\s+phone|test\s+number|sample\s+phone|demo\s+phone/i;
       if (strongRejectKeywords.test(context)) return false;
 
+      // Unix timestamps in JWT claims are bare 10-digit values, not phone numbers.
+      const at = context.indexOf(value);
+      if (
+        /^\d{10}$/.test(value) &&
+        at >= 0 &&
+        /["']?(?:exp|iat|nbf|auth_time)["']?\s*[:=]\s*$/.test(
+          context.slice(0, at),
+        )
+      ) {
+        return false;
+      }
+
+      // UUID segments can look like phone numbers.
+      const uuid = context.match(
+        /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i,
+      );
+      if (uuid?.[0].includes(value)) {
+        return false;
+      }
+
+      // Dotted version fragments, including Windows builds and firmware quads.
+      if (
+        value.includes(".") &&
+        /\b(firmware|windows|assemblyversion|version|build)\b/i.test(context)
+      ) {
+        return false;
+      }
+
       return true;
     },
   },
@@ -116,6 +144,18 @@ export const contactPatterns: PIIPattern[] = [
       const strongRejectKeywords =
         /example\s+phone|test\s+number|sample\s+phone|demo\s+phone/i;
       if (strongRejectKeywords.test(context)) return false;
+
+      // Unix timestamps in JWT claims are bare 10-digit values, not phone numbers.
+      const at = context.indexOf(value);
+      if (
+        /^\d{10}$/.test(value) &&
+        at >= 0 &&
+        /["']?(?:exp|iat|nbf|auth_time)["']?\s*[:=]\s*$/.test(
+          context.slice(0, at),
+        )
+      ) {
+        return false;
+      }
 
       // Validate area code (first 3 digits cannot be 000, 111)
       const areaCode = cleaned.replace(/^\+?1?/, "").substring(0, 3);
@@ -241,6 +281,16 @@ export const contactPatterns: PIIPattern[] = [
         cleaned.length === 9
       ) {
         // 9 digits could be phone number without area code
+        return false;
+      }
+
+      // Assembly versions end in a 5-digit component, e.g. 1.88.1238.79945.
+      const at = context.indexOf(value);
+      if (
+        at > 1 &&
+        context[at - 1] === "." &&
+        /\d/.test(context[at - 2] ?? "")
+      ) {
         return false;
       }
 
