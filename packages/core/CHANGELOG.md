@@ -1,5 +1,13 @@
 # @openredaction/core
 
+## 2.0.4
+
+### Patch Changes
+
+- [#190](https://github.com/sam247/openredaction/pull/190) [`664b795`](https://github.com/sam247/openredaction/commit/664b795da69b24bdebf00dbfe3eded379673c8ae) Thanks [@sam247](https://github.com/sam247)! - Stop treating order numbers, street words, and ordinary prose as personal data.
+
+- [#188](https://github.com/sam247/openredaction/pull/188) [`f00b061`](https://github.com/sam247/openredaction/commit/f00b061f2f7749ac80364631b033af664c434238) Thanks [@sam247](https://github.com/sam247)! - Stop treating timestamps, version strings, hashes, and UUIDs as personal data.
+
 ## 2.0.3
 
 ### Patch Changes
