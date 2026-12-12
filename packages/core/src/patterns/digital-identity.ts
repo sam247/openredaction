@@ -138,9 +138,44 @@ export const INSTAGRAM_USERNAME: PIIPattern = {
     if (!/^[a-zA-Z0-9._]+$/.test(value)) return false;
 
     // Context validation strongly required (avoid matching email parts)
-    return /instagram|(?<![a-z])ig(?![a-z])|insta|profile|handle|username|follow/i.test(
-      context,
-    );
+    if (
+      !/instagram|(?<![a-z])ig(?![a-z])|(?<![a-z])insta(?![a-z])|profile|handle|username|follow/i.test(
+        context,
+      )
+    ) {
+      return false;
+    }
+
+    if (/^(?:handle|username|profile|instagram|insta)$/i.test(value)) {
+      return false;
+    }
+
+    if (/^[A-Z][A-Z0-9_]*$/.test(value) && value.includes("_")) {
+      return false;
+    }
+
+    const at = context.indexOf(value);
+    const before = at > 0 ? context.slice(0, at) : "";
+    const labeled =
+      /(?:instagram|insta|(?<![a-z])ig)(?:\s+is)?\s*[:@]?\s*@?$/i.test(
+        before,
+      ) || before.endsWith("@");
+    if (
+      value.includes(".") &&
+      !labeled &&
+      !/instagram|(?<![a-z])ig(?![a-z])|(?<![a-z])insta(?![a-z])/i.test(context)
+    ) {
+      return false;
+    }
+
+    const handleShaped =
+      /[_0-9]/.test(value) ||
+      (value.includes(".") &&
+        /instagram|(?<![a-z])ig(?![a-z])|(?<![a-z])insta(?![a-z])/i.test(
+          context,
+        ));
+
+    return labeled || handleShaped;
   },
 };
 
@@ -243,7 +278,20 @@ export const XBOX_GAMERTAG: PIIPattern = {
     if (!/^[a-zA-Z]/.test(value)) return false;
 
     // "microsoft", "live", "gaming", and "player" match ordinary product text.
-    return /xbox|gamertag/i.test(context);
+    if (!/xbox|gamertag/i.test(context)) {
+      return false;
+    }
+
+    // Questions about gamertags match ordinary words. Keep handle-shaped values.
+    const handle = value.trim();
+    if (/^(?:xbox|gamertag)$/i.test(handle)) {
+      return false;
+    }
+    if (!/(?:\d|_|[a-z][A-Z])/.test(handle)) {
+      return false;
+    }
+
+    return true;
   },
 };
 
@@ -264,7 +312,16 @@ export const PSN_ID: PIIPattern = {
     if (!/^[a-zA-Z]/.test(value)) return false;
 
     // Context validation required
-    return /playstation|psn|sony|ps4|ps5|gamer|player/i.test(context);
+    if (!/playstation|psn|sony|ps4|ps5|gamer|player/i.test(context)) {
+      return false;
+    }
+
+    if (/[\d_-]/.test(value)) {
+      return true;
+    }
+
+    const at = context.indexOf(value);
+    return at > 0 && /PSN(?:\s+ID)?\s*:\s*$/i.test(context.slice(0, at));
   },
 };
 

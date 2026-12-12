@@ -128,11 +128,30 @@ export const GENERIC_SECRET: PIIPattern = {
   priority: 90,
   severity: "high",
   description: "Generic passwords and secrets",
-  validator: (value: string, _context: string) => {
+  validator: (value: string, context: string) => {
     // Exclude obvious placeholders
     const excluded =
       /example|sample|test|fake|demo|placeholder|xxx|password|secret|\*+/i;
-    return !excluded.test(value) && value.length >= 8;
+    if (excluded.test(value) || value.length < 8) {
+      return false;
+    }
+
+    // Property access in source code is not the secret itself.
+    if (/^[A-Za-z_][\w]*\.[A-Za-z_][\w]*$/.test(value)) {
+      return false;
+    }
+
+    // An empty assignment followed by the next env key is not a secret value.
+    if (/^[A-Z][A-Z0-9_]*=/.test(value)) {
+      return false;
+    }
+
+    const at = context.indexOf(value);
+    if (at >= 0 && /^\s+rules\b/i.test(context.slice(at + value.length))) {
+      return false;
+    }
+
+    return true;
   },
 };
 

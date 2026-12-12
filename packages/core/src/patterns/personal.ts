@@ -54,6 +54,16 @@ export const personalPatterns: PIIPattern[] = [
       /\b(?:(?:Mr|Mrs|Ms|Miss|Dr|Prof|Professor|Sir|Madam|Lady|Lord|Rev|Father|Sister|Brother)\.?\s+)?((?:[A-Z][a-z'’.-]+|[A-Z]{2,})(?:\s+(?:[A-Z][a-z'’.-]+|[A-Z]{2,}|[a-z][a-z'’.-]+)){1,3})(?:\s+(?:Jr|Sr|II|III|IV|PhD|MD|Esq|DDS|DVM|MBA|CPA)\.?)?\b/g,
     priority: 50,
     validator: (value: string, context: string) => {
+      // Sentence starters are capitalised, so they match the name pattern.
+      const first = value.trim().split(/\s+/)[0] ?? "";
+      if (
+        /^(?:how|what|what's|whats|where|which|who|why|when|give|can|could|should|would|is|are|was|were|do|does|did|please|explain|write|convert|solve|tell|show|help|make|let|list|find|check|compare|describe|summarize|rewrite|the|a|an|la|le|les|el|los|las|die|der|das|un|une|una|mi|ma|mon|mes|my|our|your|this|that|these|those|por|como|cómo|we|i|me|us)$/i.test(
+          first.replace(/['’]s$/i, ""),
+        )
+      ) {
+        return false;
+      }
+
       // Git dates start with a weekday and month abbreviation, e.g. "Thu Jul".
       if (
         /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)$/i.test(
@@ -105,6 +115,22 @@ export const personalPatterns: PIIPattern[] = [
     placeholder: "[USERNAME_{n}]",
     description: "Username",
     severity: "medium",
+    validator: (value: string, context: string) => {
+      const at = context.indexOf(value);
+      if (at >= 0 && context[at + value.length] === "'") {
+        return false;
+      }
+
+      if (
+        /^(?:form|screen|page|endpoint|ideas|post|get|put|patch|delete|password|field|fields|button|link)$/i.test(
+          value,
+        )
+      ) {
+        return false;
+      }
+
+      return true;
+    },
   },
   {
     type: "DATE_OF_BIRTH",

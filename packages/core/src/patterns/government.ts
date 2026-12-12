@@ -114,6 +114,11 @@ export const governmentPatterns: PIIPattern[] = [
         return false;
       }
 
+      // Passport numbers include digits. Ordinary words after "passport" do not.
+      if (!/\d/.test(cleaned)) {
+        return false;
+      }
+
       // Must have US/government/passport context
       const usContext =
         /passport|us\b|usa|american|government|state\s+department|border|travel|immigration/i;
@@ -385,7 +390,10 @@ export const governmentPatterns: PIIPattern[] = [
     placeholder: "[VISA_{n}]",
     description: "Visa numbers",
     severity: "high",
-    validator: (_value: string, context: string) => {
+    validator: (value: string, context: string) => {
+      if (!/\d/.test(value)) {
+        return false;
+      }
       return /visa|travel|entry|immigration|consulate|embassy/i.test(context);
     },
   },
