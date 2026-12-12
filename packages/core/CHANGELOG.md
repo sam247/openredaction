@@ -1,5 +1,13 @@
 # @openredaction/core
 
+## 2.0.3
+
+### Patch Changes
+
+- [#184](https://github.com/sam247/openredaction/pull/184) [`7eadb3a`](https://github.com/sam247/openredaction/commit/7eadb3a629ab11bfd600090f82cc1406b7c00810) Thanks [@BilliamBaSH](https://github.com/BilliamBaSH)! - Credit card pattern no longer matches a decimal number (`4111111111111111.5`, `0.4111111111111111`) or the last 16 digits of a valid IBAN. `AT61 1904 3002 3457 3201` is now found as an IBAN instead of a card.
+
+- [#179](https://github.com/sam247/openredaction/pull/179) [`f0aa82a`](https://github.com/sam247/openredaction/commit/f0aa82ac22733c5fd8231812ed54a001d82627ab) Thanks [@chenyangsu](https://github.com/chenyangsu)! - NPI detection now applies the CMS check digit (Luhn with the `80840` prefix), so valid NPIs such as the CMS example `1234567893` are detected and redacted.
+
 ## 2.0.2
 
 ### Patch Changes
