@@ -1,5 +1,15 @@
 # openredaction
 
+## 2.0.7
+
+### Patch Changes
+
+- Updated dependencies [[`8bccd33`](https://github.com/sam247/openredaction/commit/8bccd337c5d5b87d35b661e1aad341d60ffda16b)]:
+  - @openredaction/core@2.0.7
+  - @openredaction/express@2.0.7
+  - @openredaction/react@2.0.7
+  - @openredaction/server@2.0.7
+
 ## 2.0.6
 
 ### Patch Changes

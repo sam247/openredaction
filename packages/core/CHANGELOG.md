@@ -1,5 +1,11 @@
 # @openredaction/core
 
+## 2.0.7
+
+### Patch Changes
+
+- [#203](https://github.com/sam247/openredaction/pull/203) [`8bccd33`](https://github.com/sam247/openredaction/commit/8bccd337c5d5b87d35b661e1aad341d60ffda16b) Thanks [@sam247](https://github.com/sam247)! - Fix browser builds with Vite. 2.0.6 stubbed Node built-ins for browsers, which esbuild accepts, but Rollup (used by Vite) rejected `import { createHash } from "crypto"` against the empty stub. Core now uses namespace imports for Node built-ins, and a test enforces it. Verified with a Vite production build running `detect()` in Chromium.
+
 ## 2.0.6
 
 ### Patch Changes
