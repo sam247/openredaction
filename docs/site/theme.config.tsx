@@ -4,11 +4,15 @@ import Logo from "./components/Logo";
 
 const config: DocsThemeConfig = {
   logo: <Logo />,
+  // Brand: dark only, signal green (#4ade80 ≈ hsl 142 69% 58%) as primary.
+  color: { hue: 142, saturation: 69 },
+  darkMode: false,
+  nextThemes: { defaultTheme: "dark", forcedTheme: "dark" },
   project: {
     link: "https://github.com/sam247/openredaction",
   },
   docsRepositoryBase:
-    "https://github.com/sam247/openredaction-site/tree/main/docs",
+    "https://github.com/sam247/openredaction/tree/main/docs/site",
   // Override default head that appends "– Nextra" (visible in SERPs, hurts CTR).
   head: function useHead() {
     const { frontMatter, title: pageTitle } = useConfig();
@@ -34,7 +38,11 @@ const config: DocsThemeConfig = {
     extraContent: (
       <a
         href="https://openredaction.com"
-        className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+        style={{
+          fontFamily: "var(--font-mono)",
+          fontSize: 13,
+          color: "#8b8b93",
+        }}
       >
         ← Back to OpenRedaction
       </a>
