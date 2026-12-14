@@ -70,7 +70,7 @@
       "devDependencies": {
         "@types/node": "^26.6.11",
         "@types/pdf-parse": "^1.1.5",
-        "compromise": "^14.20.0",
+        "compromise": "^14.21.0",
         "ibantools": "^4.5.4",
         "mammoth": "^1.11.0",
         "mitata": "latest",
@@ -563,7 +563,7 @@
 
     "codepage": ["codepage@1.15.0", "", {}, "sha512-3g6NUTPd/YtuuGrhMnOMRjFc+LJw/bnMp3+0r/Wcz3IXUuCosKRJvMphm5+Q+bvTVGcJJuRvVLuYba+WojaFaA=="],
 
-    "compromise": ["compromise@14.20.0", "", { "dependencies": { "efrt": "2.9.0", "suffix-thumb": "6.1.0" }, "bin": { "compromise": "./bin/compromise.js" } }, "sha512-XFtjCI4hs8jde5uY/3KqlKQ12dt4h1mAYVPnss0o91ia0971VdluY4ZN9GlxbV9zI8DW2YP+NzGqpnsFFidenA=="],
+    "compromise": ["compromise@14.21.0", "", { "dependencies": { "efrt": "2.9.0", "suffix-thumb": "6.1.0" }, "bin": { "compromise": "./bin/compromise.js" } }, "sha512-b33R1jm4wbJ2I/PmhrMmQkmYs9T5pcQ/KwbwPHt63Q4FN4n7F+otgarsHV9NSV0ijuaw0RHHg/MyK+E4sFpSzg=="],
 
     "content-disposition": ["content-disposition@1.1.0", "", {}, "sha512-5jRCH9Z/+DRP7rkvY83B+yGIGX96OYdJmzngqnw2SBSxqCFPd0w2km3s5iawpGX8krnwSGmF0FW5Nhr0Hfai3g=="],
 
