@@ -136,3 +136,32 @@ article a:not(.nextra-card) {
 .or-logo-muted {
   color: var(--or-muted);
 }
+
+/* Sidebar collapse bar and TOC footer: flat, no lighter box */
+.nextra-sidebar-footer,
+.nextra-toc-footer {
+  background: var(--or-ink) !important;
+  box-shadow: none !important;
+  border-color: var(--or-line) !important;
+}
+
+.nextra-sidebar-footer button {
+  background: transparent !important;
+  color: var(--or-muted);
+}
+
+.nextra-sidebar-footer button:hover {
+  color: var(--or-text);
+}
+
+/* Footer */
+.or-footer {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--or-muted);
+}
