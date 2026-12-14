@@ -2,7 +2,10 @@
  * Worker thread script for parallel processing
  */
 
-import { parentPort } from "worker_threads";
+import * as workerThreads from "worker_threads";
+
+const { parentPort } = workerThreads;
+
 import { OpenRedaction } from "../detector";
 import { detectDocument } from "../document/detectDocument";
 import type { DocumentResult } from "../document/types";

@@ -3,7 +3,10 @@
  * Provides tamper-proof, cryptographic audit logging for production environments
  */
 
-import { createHash } from "crypto";
+import * as nodeCrypto from "crypto";
+
+const { createHash } = nodeCrypto;
+
 import type { AuditLogEntry, AuditStats, IAuditLogger } from "../types";
 import { errorMessage } from "../utils/errors";
 import { loadOptionalModule } from "../utils/optional-require";

@@ -3,7 +3,8 @@
  * Allows efficient processing of documents in chunks
  */
 
-import { Readable } from "stream";
+import type { Readable } from "stream";
+import * as streamModule from "stream";
 import { applyRedactions } from "../detector/RedactionUtils";
 import type { DetectionResult, IDetector, PIIDetection } from "../types";
 
@@ -214,7 +215,7 @@ export class StreamingDetector {
       const iterable: AsyncIterable<Buffer | string | Uint8Array> =
         typeof nodeStream[Symbol.asyncIterator] === "function"
           ? (nodeStream as AsyncIterable<Buffer | string | Uint8Array>)
-          : Readable.from(nodeStream as Readable);
+          : streamModule.Readable.from(nodeStream as Readable);
 
       for await (const chunk of iterable) {
         if (typeof chunk === "string") {
