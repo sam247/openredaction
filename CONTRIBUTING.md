@@ -68,6 +68,8 @@ so merged docs changes go live when a maintainer bumps that pin — not automati
 
 ## Reporting issues and requesting features
 
+- **Security vulnerabilities:** do not open a public issue. Follow [SECURITY.md](SECURITY.md) to report privately.
+
 - Use GitHub Issues to report bugs or request features. Please include reproduction steps, expected vs. actual behavior, and your environment details.
 - Issues labeled **good first issue** are suitable for new contributors.
 - Documentation fixes and clarifications are always welcome.
