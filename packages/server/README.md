@@ -1,6 +1,6 @@
 # @openredaction/server
 
-Zero-dependency Node.js HTTP servers for OpenRedaction: a REST API for PII
+Zero-dependency Node.js HTTP servers for openredaction: a REST API for PII
 detection/redaction and a Prometheus scrape endpoint. Uses Node's built-in
 `http` module — no Express, no framework.
 

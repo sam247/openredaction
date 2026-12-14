@@ -1,4 +1,4 @@
-# OpenRedaction
+# openredaction
 
 Production-ready PII detection and redaction library with 571+ built-in
 patterns, multiple redaction modes, compliance presets, and optional

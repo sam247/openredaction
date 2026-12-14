@@ -1,6 +1,6 @@
 # Security Policy
 
-OpenRedaction is used to keep personal data out of logs, prompts and storage. We take reports of
+openredaction is used to keep personal data out of logs, prompts and storage. We take reports of
 vulnerabilities seriously and appreciate responsible disclosure.
 
 ## Supported versions
@@ -62,5 +62,5 @@ In scope: the source code in this repository and the npm packages published from
 
 Out of scope for this policy: the openredaction.com website (report website issues through the
 contact page), and vulnerabilities in third-party dependencies that are already publicly known
-(those are tracked through Dependabot; a report is still welcome if OpenRedaction's usage makes
+(those are tracked through Dependabot; a report is still welcome if openredaction's usage makes
 the issue exploitable).

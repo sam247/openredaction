@@ -1,6 +1,6 @@
 # Code of Conduct
 
-We want OpenRedaction to be a welcoming, inclusive, and collaborative community. This Code of Conduct outlines our expectations for participants and the process for reporting unacceptable behavior.
+We want openredaction to be a welcoming, inclusive, and collaborative community. This Code of Conduct outlines our expectations for participants and the process for reporting unacceptable behavior.
 
 ## Our Pledge
 

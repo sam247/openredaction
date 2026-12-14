@@ -1,6 +1,6 @@
-# OpenRedaction Examples
+# openredaction Examples
 
-Practical examples demonstrating how to integrate OpenRedaction into your
+Practical examples demonstrating how to integrate openredaction into your
 applications.
 
 ## 📁 Examples
