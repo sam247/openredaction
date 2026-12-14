@@ -4,6 +4,7 @@
  */
 
 import { Readable } from "stream";
+import { applyRedactions } from "../detector/RedactionUtils";
 import type { DetectionResult, IDetector, PIIDetection } from "../types";
 
 /**
@@ -115,18 +116,7 @@ export class StreamingDetector {
       // Build redacted chunk (if progressive redaction is enabled)
       let redactedChunk = chunk;
       if (this.options.progressiveRedaction) {
-        // Sort by position descending for proper replacement
-        const sortedDetections = [...result.detections].sort(
-          (a, b) => b.position[0] - a.position[0],
-        );
-
-        for (const detection of sortedDetections) {
-          if (!detection.value) continue;
-
-          const escapedValue = this.escapeRegex(detection.value);
-          const pattern = new RegExp(escapedValue, "gi");
-          redactedChunk = redactedChunk.replace(pattern, detection.placeholder);
-        }
+        redactedChunk = applyRedactions(chunk, result.detections);
       }
 
       yield {
@@ -148,26 +138,18 @@ export class StreamingDetector {
    */
   async processComplete(text: string): Promise<DetectionResult> {
     const allDetections: PIIDetection[] = [];
-    let redactedText = text;
 
     for await (const chunk of this.processStream(text)) {
       allDetections.push(...chunk.detections);
     }
 
-    // Sort detections by position (descending) for proper replacement
-    allDetections.sort((a, b) => b.position[0] - a.position[0]);
-
-    // Build complete redacted text
+    const redactedText = applyRedactions(text, allDetections);
     const redactionMap: Record<string, string> = {};
 
     for (const detection of allDetections) {
-      if (!detection.value) continue;
-
-      const escapedValue = this.escapeRegex(detection.value);
-      const pattern = new RegExp(escapedValue, "gi");
-      redactedText = redactedText.replace(pattern, detection.placeholder);
-
-      redactionMap[detection.placeholder] = detection.value;
+      if (detection.value) {
+        redactionMap[detection.placeholder] = detection.value;
+      }
     }
 
     return {
@@ -283,10 +265,6 @@ export class StreamingDetector {
       overlap: this.options.overlap,
       estimatedMemory,
     };
-  }
-
-  private escapeRegex(str: string): string {
-    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   }
 }
 
