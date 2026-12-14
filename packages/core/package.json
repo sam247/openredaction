@@ -168,7 +168,7 @@
     "@types/pdf-parse": "^1.1.5",
     "compromise": "^14.21.0",
     "ibantools": "^4.5.4",
-    "mammoth": "^1.11.0",
+    "mammoth": "^1.13.1",
     "mitata": "latest",
     "tesseract.js": "^7.0.0",
     "unrun": "0.3.1",
