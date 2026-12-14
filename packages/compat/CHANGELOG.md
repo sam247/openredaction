@@ -1,5 +1,15 @@
 # openredaction
 
+## 2.0.6
+
+### Patch Changes
+
+- Updated dependencies [[`e013168`](https://github.com/sam247/openredaction/commit/e013168f1f88f8c8943a16a6ac4302801d52d1c1)]:
+  - @openredaction/core@2.0.6
+  - @openredaction/express@2.0.6
+  - @openredaction/react@2.0.6
+  - @openredaction/server@2.0.6
+
 ## 2.0.5
 
 ### Patch Changes

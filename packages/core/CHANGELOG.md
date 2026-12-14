@@ -1,5 +1,12 @@
 # @openredaction/core
 
+## 2.0.6
+
+### Patch Changes
+
+- [#201](https://github.com/sam247/openredaction/pull/201) [`e013168`](https://github.com/sam247/openredaction/commit/e013168f1f88f8c8943a16a6ac4302801d52d1c1) Thanks [@sam247](https://github.com/sam247)! - - Redaction now replaces each detection at its own position. Other copies of a detected value are still redacted, but only where they stand alone, so `NORD-12345678` no longer rewrites part of `NORD-123456789`. Applies to `detect()` and the streaming detector.
+  - Core now bundles for the browser: a `browser` field stubs the Node built-ins (`fs`, `path`, `crypto` and others) that only config files, the learning store and audit logging use. This makes `@openredaction/react` usable in webpack, Vite and esbuild browser builds.
+
 ## 2.0.5
 
 ### Patch Changes
