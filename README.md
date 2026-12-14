@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo-dark.png">
+    <img alt="OpenRedaction" src=".github/assets/logo-light.png" width="420">
+  </picture>
+</p>
+
 # OpenRedaction
 
 [![npm](https://img.shields.io/npm/v/openredaction.svg)](https://www.npmjs.com/package/openredaction)
