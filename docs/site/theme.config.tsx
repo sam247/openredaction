@@ -49,8 +49,11 @@ const config: DocsThemeConfig = {
     ),
   },
   footer: {
-    component: () => (
-      <span>OpenRedaction Documentation © {new Date().getFullYear()}</span>
+    content: (
+      <div className="or-footer">
+        <Logo />
+        <span>© {new Date().getFullYear()} OpenRedaction · MIT licensed</span>
+      </div>
     ),
   },
 };
