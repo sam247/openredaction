@@ -30,7 +30,6 @@ updates:
   - package-ecosystem: bun
     directories:
       - packages/core/
-      - site/
     schedule:
       interval: weekly
     commit-message:

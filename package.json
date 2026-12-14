@@ -21,8 +21,7 @@
   },
   "license": "MIT",
   "workspaces": [
-    "packages/*",
-    "site"
+    "packages/*"
   ],
   "scripts": {
     "build": "turbo run build",

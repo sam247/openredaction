@@ -1,0 +1,138 @@
+/* OpenRedaction brand layer over nextra-theme-docs (dark only). */
+:root {
+  --or-ink: #0a0a0b;
+  --or-surface: #111113;
+  --or-line: #232327;
+  --or-muted: #8b8b93;
+  --or-body: #b4b4bb;
+  --or-text: #ededef;
+  --or-signal: #4ade80;
+}
+
+html,
+body,
+.dark body {
+  background: var(--or-ink);
+  color: var(--or-body);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--or-signal);
+  color: var(--or-ink);
+}
+
+/* Headings, code and chrome in mono */
+article h1,
+article h2,
+article h3,
+article h4,
+code,
+pre,
+kbd,
+.nextra-sidebar-container,
+.nextra-toc,
+.nextra-nav-container nav a {
+  font-family: var(--font-mono), ui-monospace, monospace;
+}
+
+article h1,
+article h2,
+article h3,
+article h4 {
+  color: var(--or-text);
+  letter-spacing: -0.02em;
+}
+
+article p,
+article li {
+  color: var(--or-body);
+}
+
+/* Surfaces */
+.nextra-nav-container-blur,
+.nextra-nav-container .nextra-nav-container-blur {
+  background: rgb(10 10 11 / 0.85) !important;
+  box-shadow: 0 1px 0 var(--or-line) !important;
+}
+
+.nextra-sidebar-container,
+footer,
+.nextra-toc {
+  background: var(--or-ink) !important;
+}
+
+footer,
+footer > div {
+  border-color: var(--or-line) !important;
+  background: var(--or-ink) !important;
+}
+
+pre,
+.nextra-code-block pre,
+.nextra-code > pre {
+  background: var(--or-surface) !important;
+  border: 1px solid var(--or-line);
+  border-radius: 6px !important;
+}
+
+:not(pre) > code {
+  background: var(--or-surface) !important;
+  border: 1px solid var(--or-line) !important;
+  border-radius: 4px !important;
+  color: var(--or-text);
+}
+
+/* Square-ish corners everywhere, no glow */
+.nextra-callout,
+.nextra-cards > *,
+.nextra-search input,
+.nextra-search ul,
+button {
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+
+.nextra-callout {
+  background: var(--or-surface) !important;
+  border-color: var(--or-line) !important;
+  color: var(--or-body) !important;
+}
+
+.nextra-search input {
+  background: var(--or-surface) !important;
+  border: 1px solid var(--or-line);
+  font-family: var(--font-mono), ui-monospace, monospace;
+}
+
+/* Links and active nav in signal green */
+article a:not(.nextra-card) {
+  color: var(--or-signal) !important;
+  text-decoration-color: rgb(74 222 128 / 0.4) !important;
+}
+
+.nextra-sidebar-container a[aria-current="true"],
+.nextra-sidebar-container li.active > a {
+  background: rgb(74 222 128 / 0.08) !important;
+  color: var(--or-signal) !important;
+}
+
+.nextra-toc a.nx-font-semibold,
+.nextra-toc a[aria-current="true"] {
+  color: var(--or-signal) !important;
+}
+
+/* Logo */
+.or-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--or-text);
+}
+
+.or-logo-muted {
+  color: var(--or-muted);
+}
