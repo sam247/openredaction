@@ -45,6 +45,20 @@ When your PR is merged, a bot opens a "Version Packages" PR that bumps versions 
 
 See [docs/PUBLISHING.md](docs/PUBLISHING.md) for the full release flow.
 
+## Documentation
+
+Library documentation lives in [`docs/site`](docs/site) (a Nextra app) and is the source of truth for
+[openredaction.com/docs](https://openredaction.com/docs). Update it in the same PR as the behaviour it describes.
+
+Preview locally:
+
+```bash
+cd docs/site && npm ci && npm run dev
+```
+
+The website is maintained in a separate repository. It pins a specific commit of this repo for docs,
+so merged docs changes go live when a maintainer bumps that pin — not automatically on merge.
+
 ## Coding standards
 
 - The project is written in **TypeScript**; keep types up to date and prefer explicit types for public APIs.

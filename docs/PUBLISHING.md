@@ -20,8 +20,6 @@ Versioning uses two Changesets **fixed** groups (see `.changeset/config.json`):
 1. Core group — `openredaction`, `@openredaction/{core,cli,react,server,express}` share one version
 2. Adapters — `@openredaction/{hono,elysia}` share one version
 
-`openredaction-site` is private and never published.
-
 ## How publishing works
 
 Two workflows on `main`:

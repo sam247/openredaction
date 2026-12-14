@@ -20,6 +20,6 @@
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["openredaction-site"],
+  "ignore": [],
   "privatePackages": false
 }

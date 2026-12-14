@@ -201,7 +201,10 @@ const redactor = new OpenRedaction({
 - **[openredaction](https://www.npmjs.com/package/openredaction)** (this
   package) — Core library for local, regex-based PII detection and redaction
 - **[Website & playground](https://openredaction.com)** — Try the library in the
-  browser
+  browser. The website is maintained in a separate repository and consumes the
+  published npm packages.
+- **[Documentation](https://openredaction.com/docs)** — Source lives in
+  [`docs/site`](docs/site) in this repository
 - **Source & issues**:
   [github.com/sam247/openredaction](https://github.com/sam247/openredaction)
 
