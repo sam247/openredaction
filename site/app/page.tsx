@@ -1,7 +1,6 @@
 import {
   ArrowRight,
   Check,
-  Code2,
   FileStack,
   Lock,
   ScanSearch,
@@ -14,6 +13,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import RedactedText from "@/components/RedactedText";
 import {
   TrackedDocsGettingStartedLink,
   TrackedGitHubLink,
@@ -264,99 +264,128 @@ function ComingSoonLogo({
   );
 }
 
+const container = "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8";
+const card = "rounded-lg border border-line bg-surface";
+const codeBlock =
+  "overflow-x-auto rounded-lg border border-line bg-ink p-4 font-mono text-sm leading-7 text-body";
+const primaryButton =
+  "inline-flex h-11 items-center justify-center gap-2 rounded bg-signal px-5 font-mono text-sm font-semibold text-ink transition-colors hover:bg-signal/85";
+const secondaryButton =
+  "inline-flex h-11 items-center justify-center gap-2 rounded border border-line-strong px-5 font-mono text-sm font-medium text-fg transition-colors hover:bg-surface";
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="font-mono text-xs uppercase tracking-[0.08em] text-muted">
+      {children}
+    </p>
+  );
+}
+
+function CodeHeader({ name }: { name: string }) {
+  return (
+    <div className="flex h-10 items-center border-b border-line px-4 font-mono text-xs text-muted">
+      {name}
+    </div>
+  );
+}
+
 export default function Home() {
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen bg-ink text-fg">
       <Header />
 
       <main className="pt-[116px] pb-20">
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16">
+        <section className={`${container} pt-12 sm:pt-16`}>
           <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
             <div className="min-w-0 max-w-3xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-gray-800 bg-gray-950 px-3 py-1 text-xs text-gray-400">
-                <Lock size={14} />
+              <span className="inline-flex items-center gap-2 rounded bg-signal/12 px-2 py-1 font-mono text-xs text-signal">
+                <Lock size={12} aria-hidden />
                 Open-source PII redaction for Node.js
-              </div>
+              </span>
 
-              <h1 className="mt-6 text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-balance">
+              <h1 className="mt-6 font-mono text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.1] tracking-[-0.03em] text-balance">
                 Redact PII in Node.js before it leaves your app.
               </h1>
 
-              <p className="mt-5 text-lg sm:text-xl text-gray-300 max-w-2xl">
+              <p className="mt-5 text-lg sm:text-xl leading-relaxed text-body max-w-2xl">
                 Run it locally. No API calls. No data leaves your system.
-              </p>
-              <p className="mt-4 text-sm text-gray-400">
-                Need{" "}
-                <Link
-                  href="/pii-redaction"
-                  className="underline underline-offset-4 hover:text-white"
-                >
-                  PII redaction
-                </Link>
-                ?
-              </p>
-              <p className="mt-2 text-sm text-gray-400">
-                Compare{" "}
-                <Link
-                  href="/open-source-ai-redaction-tools"
-                  className="underline underline-offset-4 hover:text-white"
-                >
-                  open source AI redaction tools
-                </Link>
-                .
-              </p>
-              <p className="mt-2 text-sm text-gray-400">
-                Before OpenAI calls, see{" "}
-                <Link
-                  href="/redact-pii-before-openai"
-                  className="underline underline-offset-4 hover:text-white"
-                >
-                  redact pii before openai
-                </Link>
-                .
               </p>
 
               <div className="mt-8 flex flex-col sm:flex-row gap-3">
                 <TrackedGitHubLink
                   location="home_hero"
-                  className="inline-flex items-center justify-center gap-2 rounded-md bg-white px-5 py-3 font-medium text-black transition-colors hover:bg-gray-100"
+                  className={primaryButton}
                 >
                   View on GitHub
-                  <ArrowRight size={16} />
+                  <ArrowRight size={16} aria-hidden />
                 </TrackedGitHubLink>
                 <TrackedDocsGettingStartedLink
                   location="home_hero"
-                  className="inline-flex items-center justify-center rounded-md border border-gray-800 bg-gray-950 px-5 py-3 font-medium text-white transition-colors hover:bg-gray-900"
+                  className={secondaryButton}
                 >
                   Get Started
                 </TrackedDocsGettingStartedLink>
               </div>
+
+              <ul className="mt-8 space-y-1.5 text-sm text-muted">
+                <li>
+                  Need{" "}
+                  <Link
+                    href="/pii-redaction"
+                    className="underline underline-offset-4 hover:text-fg"
+                  >
+                    PII redaction
+                  </Link>
+                  ?
+                </li>
+                <li>
+                  Compare{" "}
+                  <Link
+                    href="/open-source-ai-redaction-tools"
+                    className="underline underline-offset-4 hover:text-fg"
+                  >
+                    open source AI redaction tools
+                  </Link>
+                  .
+                </li>
+                <li>
+                  Before OpenAI calls, see{" "}
+                  <Link
+                    href="/redact-pii-before-openai"
+                    className="underline underline-offset-4 hover:text-fg"
+                  >
+                    redact pii before openai
+                  </Link>
+                  .
+                </li>
+              </ul>
             </div>
 
-            <div className="min-w-0 rounded-2xl border border-gray-800 bg-linear-to-b from-gray-950 to-black p-5 sm:p-6">
-              <div className="flex items-center justify-between text-xs uppercase tracking-[0.18em] text-gray-500">
-                <span>Input</span>
-                <span>Output</span>
+            <div className={`min-w-0 overflow-hidden ${card}`}>
+              <div className="flex h-10 items-center justify-between border-b border-line px-4 font-mono text-xs text-muted">
+                <span>support-note.txt</span>
+                <span>detect()</span>
               </div>
-              <div className="mt-4 grid gap-3">
-                <div className="rounded-lg border border-gray-800 bg-black/80 p-4">
-                  <div className="font-mono text-sm text-gray-200 leading-6">
+              <div className="grid gap-px bg-line">
+                <div className="bg-ink p-5">
+                  <SectionLabel>Input</SectionLabel>
+                  <p className="mt-3 font-mono text-sm leading-7 text-body">
                     support note: customer said email me at john@email.com
                     before 5, card ends 4242
-                  </div>
+                  </p>
                 </div>
-                <div className="rounded-lg border border-gray-800 bg-black p-4">
-                  <div className="font-mono text-sm text-green-400 leading-6">
-                    support note: customer said email me at [REDACTED] before 5,
-                    card ends [REDACTED]
-                  </div>
+                <div className="bg-ink p-5">
+                  <SectionLabel>Output</SectionLabel>
+                  <p className="mt-3 font-mono text-sm leading-7 text-fg">
+                    <RedactedText text="support note: customer said email me at [REDACTED] before 5, card ends [REDACTED]" />
+                  </p>
                 </div>
               </div>
             </div>
           </div>
 
           {SHOW_ECOSYSTEM_LOGO_CAROUSEL ? (
-            <div className="mt-20 overflow-hidden border-t border-gray-900 pt-8">
+            <div className="mt-20 overflow-hidden border-t border-line pt-8">
               <div className="trust-strip-continuous flex w-max items-center gap-5 whitespace-nowrap">
                 {Array.from({ length: 3 }).flatMap((_, index) =>
                   ecosystemCarouselItems.map((logo) => (
@@ -385,19 +414,19 @@ export default function Home() {
             </div>
           ) : null}
 
-          <section className="mt-16 border-t border-gray-900 pt-12">
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <section className="mt-20 border-t border-line pt-12">
+            <SectionLabel>01 / Features</SectionLabel>
+            <div className="mt-6 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 xl:grid-cols-4">
               {featureItems.map((feature) => {
                 const Icon = feature.icon;
 
                 return (
-                  <div
-                    key={feature.title}
-                    className="rounded-xl border border-gray-900 bg-gray-950/60 p-4"
-                  >
-                    <Icon className="text-white" size={18} />
-                    <div className="mt-3 font-medium">{feature.title}</div>
-                    <p className="mt-1 text-sm text-gray-400">
+                  <div key={feature.title} className="bg-ink p-5">
+                    <Icon className="text-signal" size={18} aria-hidden />
+                    <div className="mt-4 font-mono text-sm font-semibold">
+                      {feature.title}
+                    </div>
+                    <p className="mt-1.5 text-sm leading-relaxed text-muted">
                       {feature.description}
                     </p>
                   </div>
@@ -406,14 +435,13 @@ export default function Home() {
             </div>
           </section>
 
-          <div className="mt-20 grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-            <div className="min-w-0 rounded-2xl border border-gray-800 bg-gray-950 p-5 sm:p-6">
-              <div className="flex items-center gap-2 text-sm text-gray-400">
-                <Code2 size={16} />
-                Before / after
-              </div>
-              <pre className="mt-4 overflow-x-auto rounded-lg border border-gray-800 bg-black p-4 font-mono text-sm leading-6 text-green-400">
-                {`import { OpenRedaction } from "openredaction";
+          <section className="mt-20">
+            <SectionLabel>02 / Usage</SectionLabel>
+            <div className="mt-6 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+              <div className={`min-w-0 overflow-hidden ${card}`}>
+                <CodeHeader name="before-after.ts" />
+                <pre className="overflow-x-auto bg-ink p-5 font-mono text-sm leading-7 text-body">
+                  {`import { OpenRedaction } from "openredaction";
 
 const redactor = new OpenRedaction({ redactionMode: "placeholder" });
 const input =
@@ -422,55 +450,61 @@ const input =
 const { redacted } = await redactor.detect(input);
 console.log(redacted);
 // helpdesk reply: reach me at [EMAIL_…], mobile [PHONE_…]`}
-              </pre>
-            </div>
+                </pre>
+              </div>
 
-            <div className="min-w-0 rounded-2xl border border-gray-800 bg-gray-950 p-5 sm:p-6">
-              <div className="flex items-center gap-2 text-sm text-gray-400">
-                <TerminalSquare size={16} />
-                Quick usage
-              </div>
-              <p className="mt-2 text-sm text-gray-400">
-                Install it, import it, and redact before you send anything to an
-                API.
-              </p>
-              <div className="mt-5 inline-flex rounded-md border border-gray-800 bg-black px-3 py-2 font-mono text-sm text-green-400">
-                npm install openredaction
-              </div>
-              <pre className="mt-4 overflow-x-auto rounded-lg border border-gray-800 bg-black p-4 font-mono text-sm leading-6 text-green-400">
-                {`import { OpenRedaction } from "openredaction";
+              <div className={`min-w-0 p-5 sm:p-6 ${card}`}>
+                <div className="flex items-center gap-2 font-mono text-sm font-semibold">
+                  <TerminalSquare
+                    size={16}
+                    className="text-signal"
+                    aria-hidden
+                  />
+                  Quick usage
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  Install it, import it, and redact before you send anything to
+                  an API.
+                </p>
+                <div className="mt-5 rounded border border-line bg-ink px-3 py-2 font-mono text-sm text-fg">
+                  <span className="text-muted">$</span> npm install
+                  openredaction
+                </div>
+                <pre className={`mt-4 ${codeBlock}`}>
+                  {`import { OpenRedaction } from "openredaction";
 
 const redactor = new OpenRedaction();
 const text = "ticket: user said call me on 555-0199 after lunch";
 
 const { redacted } = await redactor.detect(text);
 console.log(redacted);`}
-              </pre>
+                </pre>
+              </div>
             </div>
-          </div>
+          </section>
         </section>
 
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-32 overflow-hidden border-t border-gray-900 pt-14">
+        <section
+          className={`${container} mt-28 overflow-hidden border-t border-line pt-14`}
+        >
           <div className="trust-strip flex w-max items-stretch gap-4 whitespace-nowrap">
             {Array.from({ length: 2 }).flatMap((_, index) =>
               trustStripItems.map((item, itemIndex) => (
                 <article
                   key={`${item.name}-${index}`}
-                  className="flex w-[300px] shrink-0 flex-col justify-between rounded-2xl border border-gray-900 bg-gray-950/75 p-5 whitespace-normal"
+                  className={`flex w-[300px] shrink-0 flex-col justify-between p-5 whitespace-normal ${card}`}
                 >
-                  <p className="text-sm leading-6 text-gray-200">
+                  <p className="text-sm leading-6 text-body">
                     &ldquo;{item.quote}&rdquo;
                   </p>
                   <div className="mt-5 flex items-center gap-3">
                     <img
                       src={item.avatar}
                       alt={`${item.name} portrait`}
-                      className="h-12 w-12 rounded-full border border-gray-800 object-cover"
+                      className="h-10 w-10 rounded border border-line object-cover"
                     />
                     <div>
-                      <p className="text-sm font-medium text-white">
-                        {item.name}
-                      </p>
+                      <p className="text-sm font-medium text-fg">{item.name}</p>
                       <div className="mt-1 flex items-center gap-1.5">
                         {SHOW_TRUST_CARD_LOGOS ? (
                           <img
@@ -479,7 +513,7 @@ console.log(redacted);`}
                             className="h-3.5 w-3.5 object-contain opacity-90"
                           />
                         ) : null}
-                        <p className="text-xs uppercase tracking-[0.18em] text-gray-500">
+                        <p className="font-mono text-xs text-muted">
                           {item.company}
                         </p>
                       </div>
@@ -491,72 +525,61 @@ console.log(redacted);`}
           </div>
         </section>
 
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-32">
+        <section className={`${container} mt-28`}>
           <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] items-start">
             <div className="min-w-0">
-              <p className="text-sm uppercase tracking-[0.2em] text-gray-500">
-                Use case: prevent leaking PII to AI APIs
-              </p>
-              <h2 className="mt-3 text-3xl font-semibold">
+              <SectionLabel>03 / Prevent leaking PII to AI APIs</SectionLabel>
+              <h2 className="mt-4 font-mono text-3xl font-semibold tracking-[-0.02em]">
                 Redact data before sending it to AI APIs.
               </h2>
-              <p className="mt-3 text-gray-400 max-w-xl">
+              <p className="mt-3 leading-relaxed text-body max-w-xl">
                 Keep pasted emails, callback numbers, card details, and account
                 references out of prompts and logs.
               </p>
             </div>
 
-            <div className="min-w-0 rounded-2xl border border-gray-800 bg-gray-950 p-5 sm:p-6">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <div className="text-xs uppercase tracking-[0.18em] text-gray-500">
-                    Input
-                  </div>
-                  <div className="mt-2 rounded-lg border border-gray-800 bg-black p-4 text-sm text-gray-200">
+            <div className={`min-w-0 overflow-hidden ${card}`}>
+              <div className="grid gap-px bg-line sm:grid-cols-2">
+                <div className="bg-ink p-5">
+                  <SectionLabel>Input</SectionLabel>
+                  <p className="mt-3 font-mono text-sm leading-7 text-body">
                     customer pasted: jane.doe@company.com, call back on
                     555-219-0081 before 4
-                  </div>
+                  </p>
                 </div>
-                <div>
-                  <div className="text-xs uppercase tracking-[0.18em] text-gray-500">
-                    Output
-                  </div>
-                  <div className="mt-2 rounded-lg border border-gray-800 bg-black p-4 text-sm text-green-400">
-                    customer pasted: [REDACTED], call back on [REDACTED] before
-                    4
-                  </div>
+                <div className="bg-ink p-5">
+                  <SectionLabel>Output</SectionLabel>
+                  <p className="mt-3 font-mono text-sm leading-7 text-fg">
+                    <RedactedText text="customer pasted: [REDACTED], call back on [REDACTED] before 4" />
+                  </p>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-28">
-          <div className="border-t border-gray-900 pt-10">
-            <div className="max-w-2xl">
-              <p className="text-sm uppercase tracking-[0.2em] text-gray-500">
-                Coming soon
-              </p>
-              <p className="mt-3 text-sm text-gray-400">
-                Working on simple wrappers for common use cases:
-              </p>
-            </div>
+        <section className={`${container} mt-28`}>
+          <div className="border-t border-line pt-10">
+            <SectionLabel>04 / Coming soon</SectionLabel>
+            <p className="mt-3 text-sm text-muted">
+              Working on simple wrappers for common use cases:
+            </p>
 
             <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               {comingSoonItems.map((item) => (
                 <div
                   key={item.title}
-                  className="flex items-start gap-3 rounded-xl bg-gray-950/40 p-3"
+                  className={`flex items-start gap-3 p-4 ${card}`}
                 >
                   <ComingSoonLogo logo={item.logo} />
                   <div>
-                    <p className="text-xs uppercase tracking-[0.16em] text-gray-500">
+                    <p className="font-mono text-xs text-muted">
                       {item.platform}
                     </p>
-                    <p className="text-sm font-medium text-white">
+                    <p className="mt-0.5 font-mono text-sm font-semibold text-fg">
                       {item.title}
                     </p>
-                    <p className="mt-1 text-sm text-gray-500">
+                    <p className="mt-1.5 text-sm leading-relaxed text-muted">
                       {item.description}
                     </p>
                   </div>
@@ -566,9 +589,9 @@ console.log(redacted);`}
           </div>
         </section>
 
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-32">
-          <div className="border-t border-gray-900 pt-14 text-center">
-            <p className="mx-auto max-w-3xl text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+        <section className={`${container} mt-28`}>
+          <div className="border-t border-line pt-14 text-center">
+            <p className="mx-auto max-w-3xl font-mono text-2xl sm:text-3xl font-semibold leading-snug tracking-[-0.02em] text-fg">
               &ldquo;OpenRedaction gave us a practical, inspectable first layer
               for masking obvious PII before prompts and logs.&rdquo;
             </p>
@@ -576,81 +599,77 @@ console.log(redacted);`}
               <img
                 src="https://i.pravatar.cc/112?img=60"
                 alt="Samir Q portrait"
-                className="h-16 w-16 rounded-full border border-gray-800 object-cover"
+                className="h-14 w-14 rounded border border-line object-cover"
               />
-              <p className="mt-4 text-sm font-medium text-white">Samir Q.</p>
-              <p className="mt-1 text-xs uppercase tracking-[0.22em] text-gray-500">
+              <p className="mt-4 text-sm font-medium text-fg">Samir Q.</p>
+              <p className="mt-1 font-mono text-xs text-muted">
                 Maintainer, internal AI tooling
               </p>
             </div>
           </div>
         </section>
 
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-32">
-          <div className="rounded-2xl border border-gray-800 bg-gray-950 p-5 sm:p-6 lg:p-8">
+        <section className={`${container} mt-28`}>
+          <div className={`p-5 sm:p-6 lg:p-8 ${card}`}>
             <div className="max-w-2xl">
-              <p className="text-sm uppercase tracking-[0.2em] text-gray-500">
-                Alternatives
-              </p>
-              <h2 className="mt-3 text-2xl sm:text-3xl font-semibold">
+              <SectionLabel>05 / Alternatives</SectionLabel>
+              <h2 className="mt-4 font-mono text-2xl sm:text-3xl font-semibold tracking-[-0.02em]">
                 OpenRedaction alongside AWS, Presidio, and Google DLP
               </h2>
-              <p className="mt-3 text-sm text-gray-400">
+              <p className="mt-3 text-sm leading-relaxed text-muted">
                 A simple Node.js option if you want local redaction, plus common
                 managed and Python-based alternatives.
               </p>
             </div>
 
-            <div className="mt-8 overflow-x-auto rounded-2xl border border-gray-800 bg-black/40">
+            <div className="mt-8 overflow-x-auto rounded-lg border border-line bg-ink">
               <table className="min-w-[820px] w-full text-left">
-                <thead className="bg-gray-950/80">
+                <thead>
                   <tr>
-                    <th className="px-4 py-3 text-xs uppercase tracking-[0.18em] text-gray-500">
-                      Tool
-                    </th>
-                    <th className="px-4 py-3 text-xs uppercase tracking-[0.18em] text-gray-500">
-                      Type
-                    </th>
-                    <th className="px-4 py-3 text-xs uppercase tracking-[0.18em] text-gray-500">
-                      Runtime
-                    </th>
-                    <th className="px-4 py-3 text-xs uppercase tracking-[0.18em] text-gray-500">
-                      Processing
-                    </th>
-                    <th className="px-4 py-3 text-xs uppercase tracking-[0.18em] text-gray-500">
-                      Detection
-                    </th>
-                    <th className="px-4 py-3 text-xs uppercase tracking-[0.18em] text-gray-500">
-                      Best fit
-                    </th>
+                    {[
+                      "Tool",
+                      "Type",
+                      "Runtime",
+                      "Processing",
+                      "Detection",
+                      "Best fit",
+                    ].map((heading) => (
+                      <th
+                        key={heading}
+                        className="px-4 py-3 font-mono text-xs font-normal uppercase tracking-[0.08em] text-muted"
+                      >
+                        {heading}
+                      </th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
-                  {comparisonCards.map((card, index) => (
+                  {comparisonCards.map((row, index) => (
                     <tr
-                      key={card.name}
-                      className={
-                        index === 0 ? "bg-gray-950/50" : "bg-transparent"
-                      }
+                      key={row.name}
+                      className={index === 0 ? "bg-signal/5" : undefined}
                     >
-                      <td className="px-4 py-4 border-t border-gray-900 text-sm font-medium text-white">
-                        {card.name}
+                      <td
+                        className={`px-4 py-4 border-t border-line font-mono text-sm font-semibold ${
+                          index === 0 ? "text-signal" : "text-fg"
+                        }`}
+                      >
+                        {row.name}
                       </td>
-                      <td className="px-4 py-4 border-t border-gray-900 text-sm text-gray-300">
-                        {card.type}
-                      </td>
-                      <td className="px-4 py-4 border-t border-gray-900 text-sm text-gray-300">
-                        {card.runtime}
-                      </td>
-                      <td className="px-4 py-4 border-t border-gray-900 text-sm text-gray-300">
-                        {card.processing}
-                      </td>
-                      <td className="px-4 py-4 border-t border-gray-900 text-sm text-gray-300">
-                        {card.detection}
-                      </td>
-                      <td className="px-4 py-4 border-t border-gray-900 text-sm text-gray-300">
-                        {card.bestFor}
-                      </td>
+                      {[
+                        row.type,
+                        row.runtime,
+                        row.processing,
+                        row.detection,
+                        row.bestFor,
+                      ].map((value) => (
+                        <td
+                          key={value}
+                          className="px-4 py-4 border-t border-line text-sm text-body"
+                        >
+                          {value}
+                        </td>
+                      ))}
                     </tr>
                   ))}
                 </tbody>
@@ -659,34 +678,33 @@ console.log(redacted);`}
           </div>
         </section>
 
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-32">
-          <div className="overflow-hidden rounded-3xl border border-gray-800 bg-linear-to-br from-gray-950 via-[#07101f] to-black p-6 sm:p-8 lg:p-10">
+        <section className={`${container} mt-28`}>
+          <div className={`p-6 sm:p-8 lg:p-10 ${card}`}>
             <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
               <div className="max-w-2xl">
-                <p className="text-sm uppercase tracking-[0.2em] text-gray-500">
-                  Get started
-                </p>
-                <h2 className="mt-4 text-3xl sm:text-4xl font-semibold tracking-tight text-white">
+                <SectionLabel>Get started</SectionLabel>
+                <h2 className="mt-4 font-mono text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-fg">
                   Use it locally in your app.
                 </h2>
-                <p className="mt-3 text-gray-300">
+                <p className="mt-3 leading-relaxed text-body">
                   Install it, drop it into your request path, and clean prompts,
                   logs, or stored text before it leaves your system.
                 </p>
-                <div className="mt-5 inline-flex items-center rounded-full border border-gray-800 bg-black/60 px-4 py-2 font-mono text-sm text-green-400">
-                  npm install openredaction
+                <div className="mt-5 inline-flex items-center rounded border border-line bg-ink px-4 py-2 font-mono text-sm text-fg">
+                  <span className="mr-2 text-muted">$</span>npm install
+                  openredaction
                 </div>
               </div>
               <div className="flex flex-col sm:flex-row gap-3 lg:justify-end">
                 <TrackedGitHubLink
                   location="home_bottom_cta"
-                  className="inline-flex items-center justify-center rounded-md bg-white px-5 py-3 font-medium text-black transition-colors hover:bg-gray-100"
+                  className={primaryButton}
                 >
                   View on GitHub
                 </TrackedGitHubLink>
                 <TrackedDocsGettingStartedLink
                   location="home_bottom_cta"
-                  className="inline-flex items-center justify-center rounded-md border border-gray-700 bg-black/50 px-5 py-3 font-medium text-white transition-colors hover:bg-black/70"
+                  className={secondaryButton}
                 >
                   Install
                 </TrackedDocsGettingStartedLink>

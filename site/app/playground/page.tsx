@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import RedactedText from "@/components/RedactedText";
 import {
   TrackedDocsGettingStartedLink,
   TrackedGitHubLink,
@@ -144,7 +145,7 @@ function CopyButton({
         onCopied?.();
         window.setTimeout(() => setCopied(false), 2000);
       }}
-      className="inline-flex items-center gap-1.5 rounded-md border border-gray-700 bg-gray-900 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-gray-800 cursor-pointer"
+      className="inline-flex items-center gap-1.5 rounded border border-line-strong px-2.5 py-1.5 font-mono text-xs text-fg hover:bg-surface cursor-pointer"
     >
       {copied ? (
         <Check size={14} aria-hidden />
@@ -161,53 +162,55 @@ function InstallPath({ compact = false }: { compact?: boolean }) {
     <div
       className={
         compact
-          ? "rounded-lg border border-gray-800 bg-gray-950/80 p-4"
-          : "rounded-lg border border-gray-700 bg-gray-950 p-5"
+          ? "rounded-lg border border-line bg-surface p-4"
+          : "rounded-lg border border-line bg-surface p-5"
       }
     >
-      <h3 className="text-sm font-semibold text-white">Use this in your app</h3>
-      <p className="mt-1 text-xs text-gray-400">
+      <h3 className="font-mono text-sm font-semibold text-fg">
+        Use this in your app
+      </h3>
+      <p className="mt-1 text-xs text-muted">
         Same detection path as this playground — install and call{" "}
-        <code className="text-gray-300">detect()</code>.
+        <code className="font-mono text-body">detect()</code>.
       </p>
 
       <div className="mt-4 space-y-3">
         <div>
           <div className="mb-1.5 flex items-center justify-between gap-2">
-            <span className="text-xs font-medium uppercase tracking-wide text-gray-500">
+            <span className="font-mono text-xs uppercase tracking-[0.08em] text-muted">
               Install
             </span>
             <CopyButton label="Copy" text={INSTALL_COMMAND} />
           </div>
-          <pre className="overflow-x-auto rounded-md border border-gray-800 bg-black px-3 py-2 font-mono text-sm text-green-400">
+          <pre className="overflow-x-auto rounded border border-line bg-ink px-3 py-2 font-mono text-sm text-fg">
             {INSTALL_COMMAND}
           </pre>
         </div>
 
         <div>
           <div className="mb-1.5 flex items-center justify-between gap-2">
-            <span className="text-xs font-medium uppercase tracking-wide text-gray-500">
+            <span className="font-mono text-xs uppercase tracking-[0.08em] text-muted">
               Usage
             </span>
             <CopyButton label="Copy" text={USAGE_SNIPPET} />
           </div>
-          <pre className="overflow-x-auto rounded-md border border-gray-800 bg-black px-3 py-2 font-mono text-xs leading-relaxed text-gray-300">
+          <pre className="overflow-x-auto rounded border border-line bg-ink px-3 py-2 font-mono text-xs leading-relaxed text-body">
             {USAGE_SNIPPET}
           </pre>
         </div>
       </div>
 
-      <p className="mt-3 text-xs text-gray-500">
+      <p className="mt-3 text-xs text-muted">
         <TrackedGitHubLink
           location="playground_install_path"
-          className="underline hover:text-gray-300"
+          className="underline underline-offset-4 hover:text-fg"
         >
           View source on GitHub
         </TrackedGitHubLink>
         {" · "}
         <TrackedDocsGettingStartedLink
           location="playground_install_path"
-          className="underline hover:text-gray-300"
+          className="underline underline-offset-4 hover:text-fg"
         >
           Docs
         </TrackedDocsGettingStartedLink>
@@ -411,30 +414,33 @@ export default function Playground() {
     overLimit;
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen bg-ink text-fg">
       <Header />
 
       <main className="pt-24">
-        <div className="border-b border-gray-800 bg-gray-900">
-          <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-            <h1 className="text-lg font-semibold text-white sm:text-xl">
+        <div className="border-b border-line">
+          <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+            <p className="font-mono text-xs uppercase tracking-[0.08em] text-muted">
+              Playground
+            </p>
+            <h1 className="mt-3 font-mono text-2xl font-semibold tracking-[-0.02em] text-fg sm:text-3xl">
               Try PII Redaction Free in Your Browser
             </h1>
-            <p className="mt-1 text-sm text-gray-400">
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-body">
               Runs entirely in your browser. Your text never leaves your device.
               Same open-source regex engine — try it before you install.
             </p>
-            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500">
+            <ul className="mt-4 flex flex-wrap gap-2 font-mono text-xs text-muted">
               <li>Browser-only</li>
-              <li aria-hidden className="text-gray-700">
+              <li aria-hidden className="text-line-strong">
                 ·
               </li>
               <li>MIT licensed</li>
-              <li aria-hidden className="text-gray-700">
+              <li aria-hidden className="text-line-strong">
                 ·
               </li>
               <li>500+ PII patterns</li>
-              <li aria-hidden className="text-gray-700">
+              <li aria-hidden className="text-line-strong">
                 ·
               </li>
               <li>Open source</li>
@@ -443,12 +449,12 @@ export default function Playground() {
         </div>
 
         <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
-          <div className="overflow-hidden rounded-lg border border-gray-800 bg-black lg:flex lg:min-h-[min(560px,calc(100vh-11rem))]">
+          <div className="overflow-hidden rounded-lg border border-line bg-ink lg:flex lg:min-h-[min(560px,calc(100vh-11rem))]">
             {/* Input */}
-            <div className="flex flex-col border-b border-gray-800 bg-black lg:w-1/2 lg:border-b-0 lg:border-r">
-              <div className="space-y-3 border-b border-gray-800 bg-gray-900/50 p-4">
+            <div className="flex flex-col border-b border-line bg-ink lg:w-1/2 lg:border-b-0 lg:border-r">
+              <div className="space-y-4 border-b border-line bg-surface p-4">
                 <div>
-                  <p className="mb-2 text-xs font-medium uppercase tracking-wide text-gray-500">
+                  <p className="mb-2 font-mono text-xs uppercase tracking-[0.08em] text-muted">
                     Sample
                   </p>
                   <fieldset>
@@ -465,10 +471,10 @@ export default function Playground() {
                           key={key}
                           type="button"
                           onClick={() => handleSampleChip(key)}
-                          className={`rounded-md border px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
+                          className={`rounded border px-3 py-1.5 font-mono text-xs cursor-pointer transition-colors ${
                             activeSample === key
-                              ? "border-white bg-white text-black"
-                              : "border-gray-700 bg-gray-900 text-gray-300 hover:border-gray-500"
+                              ? "border-signal bg-signal text-ink"
+                              : "border-line-strong text-body hover:border-muted"
                           }`}
                         >
                           {label}
@@ -476,9 +482,9 @@ export default function Playground() {
                       ))}
                     </div>
                   </fieldset>
-                  <p className="mt-2 text-xs leading-relaxed text-gray-500">
+                  <p className="mt-2 text-xs leading-relaxed text-muted">
                     Every value in these samples is chosen because the{" "}
-                    <span className="text-gray-400">HIPAA</span> regex preset
+                    <span className="text-body">HIPAA</span> regex preset
                     redacts it (email, US phone, SSN, card, IP). Person names
                     are omitted on purpose — name detection is context-sensitive
                     and easy to misread in a quick demo. Switch preset to see
@@ -490,7 +496,7 @@ export default function Playground() {
                 <div>
                   <label
                     htmlFor="playground-preset"
-                    className="mb-2 block text-xs font-medium uppercase tracking-wide text-gray-500"
+                    className="mb-2 block font-mono text-xs uppercase tracking-[0.08em] text-muted"
                   >
                     Detection preset
                   </label>
@@ -501,7 +507,7 @@ export default function Playground() {
                       setSelectedPreset(e.target.value);
                       analytics.playgroundPresetChange(e.target.value, "api");
                     }}
-                    className="w-full cursor-pointer appearance-none rounded-md border border-gray-800 bg-gray-900 py-2 pl-3 pr-8 text-sm text-white focus:border-gray-600 focus:outline-hidden"
+                    className="h-11 w-full cursor-pointer appearance-none rounded border border-line-strong bg-ink pl-3 pr-8 font-mono text-sm text-fg focus:border-signal focus:outline-hidden"
                   >
                     {Object.entries(API_PRESETS).map(([key, label]) => (
                       <option key={key} value={key}>
@@ -528,14 +534,10 @@ export default function Playground() {
                   }}
                   placeholder="Paste chat logs, emails, or JSON here…"
                   rows={8}
-                  className="min-h-[10rem] w-full resize-y rounded-lg border border-gray-800 bg-gray-900/50 p-4 font-mono text-sm text-white placeholder-gray-500 transition-all focus:border-gray-600 focus:outline-hidden focus:ring-1 focus:ring-gray-600"
+                  className="min-h-[10rem] w-full resize-y rounded border border-line-strong bg-ink p-4 font-mono text-sm leading-7 text-fg placeholder-muted transition-colors focus:border-signal focus:outline-hidden"
                 />
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span
-                    className={
-                      overLimit ? "font-medium text-amber-400" : "text-gray-500"
-                    }
-                  >
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                  <span className={overLimit ? "text-amber-400" : "text-muted"}>
                     {inputText.length.toLocaleString()} /{" "}
                     {MAX_INPUT_REGEX.toLocaleString()} characters
                     {overLimit
@@ -543,22 +545,22 @@ export default function Playground() {
                       : null}
                   </span>
                   {libraryLoading ? (
-                    <span className="inline-flex items-center gap-1.5 text-gray-400">
+                    <span className="inline-flex items-center gap-1.5 text-muted">
                       <Loader2 className="animate-spin" size={14} aria-hidden />
                       Loading library…
                     </span>
                   ) : libraryLoaded ? (
-                    <span className="text-gray-600">Library ready</span>
+                    <span className="text-signal">● Library ready</span>
                   ) : null}
                 </div>
               </div>
 
-              <div className="sticky bottom-0 border-t border-gray-800 bg-gray-900/95 p-4 backdrop-blur-sm lg:static lg:bg-gray-900/50 lg:backdrop-blur-none">
+              <div className="sticky bottom-0 border-t border-line bg-ink/95 p-4 backdrop-blur-sm lg:static lg:backdrop-blur-none">
                 <button
                   type="button"
                   onClick={() => void runDetect(inputText)}
                   disabled={detectDisabled}
-                  className="flex w-full cursor-pointer items-center justify-center space-x-2 rounded-md bg-white px-6 py-3 font-semibold text-black shadow-lg transition-all hover:bg-gray-100 hover:shadow-xl disabled:cursor-not-allowed disabled:bg-gray-800 disabled:text-gray-500 disabled:shadow-none"
+                  className="flex h-11 w-full cursor-pointer items-center justify-center space-x-2 rounded bg-signal px-6 font-mono text-sm font-semibold text-ink transition-colors hover:bg-signal/85 disabled:cursor-not-allowed disabled:bg-line disabled:text-muted"
                 >
                   {libraryLoading ? (
                     <>
@@ -589,7 +591,7 @@ export default function Playground() {
               ) : null}
 
               {loading && !output ? (
-                <div className="flex flex-1 items-center justify-center text-gray-500">
+                <div className="flex flex-1 items-center justify-center font-mono text-muted">
                   <div className="flex items-center gap-2 text-sm">
                     <Loader2 className="animate-spin" size={18} aria-hidden />
                     Running detection…
@@ -599,7 +601,7 @@ export default function Playground() {
 
               {output ? (
                 <>
-                  <div className="flex border-b border-gray-800 bg-gray-900/50">
+                  <div className="flex border-b border-line bg-surface">
                     {(
                       [
                         ["redacted", "Redacted Text"],
@@ -614,10 +616,10 @@ export default function Playground() {
                           setActiveTab(tab);
                           analytics.playgroundTabChange(tab);
                         }}
-                        className={`cursor-pointer border-b-2 px-4 py-3 text-sm font-medium transition-all sm:px-6 ${
+                        className={`cursor-pointer border-b-2 px-4 py-3 font-mono text-xs transition-colors sm:px-6 ${
                           activeTab === tab
-                            ? "border-white bg-gray-900/30 text-white"
-                            : "border-transparent text-gray-400 hover:bg-gray-900/20 hover:text-gray-300"
+                            ? "border-signal text-fg"
+                            : "border-transparent text-muted hover:text-fg"
                         }`}
                       >
                         {label}
@@ -630,10 +632,10 @@ export default function Playground() {
                       <div className="flex h-full flex-col p-4">
                         <div className="mb-3 flex items-center justify-between gap-2">
                           <div>
-                            <h2 className="text-sm font-semibold text-gray-400">
+                            <h2 className="font-mono text-xs uppercase tracking-[0.08em] text-muted">
                               Redacted output
                             </h2>
-                            <p className="text-xs text-gray-500">
+                            <p className="mt-1 font-mono text-xs text-signal">
                               {output.detections.length} PII item
                               {output.detections.length !== 1 ? "s" : ""}{" "}
                               detected
@@ -644,7 +646,7 @@ export default function Playground() {
                             onClick={() =>
                               void handleCopyOutput(output.redacted_text)
                             }
-                            className="flex cursor-pointer items-center space-x-2 rounded-md bg-gray-800 px-3 py-1 text-sm transition-colors hover:bg-gray-700"
+                            className="flex cursor-pointer items-center space-x-2 rounded border border-line-strong px-3 py-1.5 font-mono text-xs text-fg transition-colors hover:bg-surface"
                           >
                             {copiedOutput ? (
                               <Check size={16} aria-hidden />
@@ -654,9 +656,9 @@ export default function Playground() {
                             <span>{copiedOutput ? "Copied!" : "Copy"}</span>
                           </button>
                         </div>
-                        <div className="min-h-[8rem] flex-1 overflow-auto rounded-lg border border-gray-800 bg-gray-900/50 p-4">
-                          <pre className="whitespace-pre-wrap font-mono text-sm leading-relaxed text-gray-300">
-                            {output.redacted_text}
+                        <div className="min-h-[8rem] flex-1 overflow-auto rounded border border-line bg-ink p-4">
+                          <pre className="whitespace-pre-wrap font-mono text-sm leading-7 text-fg">
+                            <RedactedText text={output.redacted_text} />
                           </pre>
                         </div>
                         <div className="mt-4 lg:hidden">
@@ -667,25 +669,25 @@ export default function Playground() {
 
                     {activeTab === "entities" ? (
                       <div className="p-4">
-                        <h2 className="mb-4 text-sm font-semibold text-gray-400">
+                        <h2 className="mb-4 font-mono text-xs uppercase tracking-[0.08em] text-muted">
                           Detected entities
                         </h2>
                         {output.detections.length === 0 ? (
-                          <p className="text-sm text-gray-500">
+                          <p className="text-sm text-muted">
                             No entities detected for this input and preset.
                           </p>
                         ) : (
                           <div className="overflow-x-auto">
                             <table className="w-full text-sm">
                               <thead>
-                                <tr className="border-b border-gray-800">
-                                  <th className="px-4 py-2 text-left font-semibold text-gray-400">
+                                <tr className="border-b border-line">
+                                  <th className="px-4 py-2 text-left font-mono text-xs font-normal uppercase tracking-[0.08em] text-muted">
                                     Type
                                   </th>
-                                  <th className="px-4 py-2 text-left font-semibold text-gray-400">
+                                  <th className="px-4 py-2 text-left font-mono text-xs font-normal uppercase tracking-[0.08em] text-muted">
                                     Original
                                   </th>
-                                  <th className="px-4 py-2 text-left font-semibold text-gray-400">
+                                  <th className="px-4 py-2 text-left font-mono text-xs font-normal uppercase tracking-[0.08em] text-muted">
                                     Position
                                   </th>
                                 </tr>
@@ -694,19 +696,19 @@ export default function Playground() {
                                 {output.detections.map((det, idx) => (
                                   <tr
                                     key={`${det.type}-${det.start}-${idx}`}
-                                    className="border-b border-gray-900 hover:bg-gray-900"
+                                    className="border-b border-line hover:bg-surface"
                                   >
                                     <td className="px-4 py-2">
-                                      <span className="rounded bg-blue-950 px-2 py-1 text-xs font-medium text-blue-300">
+                                      <span className="rounded bg-signal/12 px-2 py-1 font-mono text-xs text-signal">
                                         {det.type}
                                       </span>
                                     </td>
-                                    <td className="px-4 py-2 font-mono text-xs text-gray-300">
+                                    <td className="px-4 py-2 font-mono text-xs text-body">
                                       {det.text.length > 48
                                         ? `${det.text.slice(0, 48)}…`
                                         : det.text}
                                     </td>
-                                    <td className="px-4 py-2 text-xs text-gray-400">
+                                    <td className="px-4 py-2 font-mono text-xs text-muted">
                                       {det.start}-{det.end}
                                     </td>
                                   </tr>
@@ -721,7 +723,7 @@ export default function Playground() {
                     {activeTab === "json" ? (
                       <div className="flex h-full flex-col p-4">
                         <div className="mb-3 flex items-center justify-between">
-                          <h2 className="text-sm font-semibold text-gray-400">
+                          <h2 className="font-mono text-xs uppercase tracking-[0.08em] text-muted">
                             Raw JSON response
                           </h2>
                           <button
@@ -731,7 +733,7 @@ export default function Playground() {
                                 JSON.stringify(output, null, 2),
                               )
                             }
-                            className="flex cursor-pointer items-center space-x-2 rounded-md bg-gray-800 px-3 py-1 text-sm transition-colors hover:bg-gray-700"
+                            className="flex cursor-pointer items-center space-x-2 rounded border border-line-strong px-3 py-1.5 font-mono text-xs text-fg transition-colors hover:bg-surface"
                           >
                             {copiedOutput ? (
                               <Check size={16} aria-hidden />
@@ -741,8 +743,8 @@ export default function Playground() {
                             <span>{copiedOutput ? "Copied!" : "Copy"}</span>
                           </button>
                         </div>
-                        <div className="flex-1 overflow-auto rounded-lg border border-gray-800 bg-gray-900/50 p-4">
-                          <pre className="font-mono text-sm leading-relaxed text-gray-300">
+                        <div className="flex-1 overflow-auto rounded border border-line bg-ink p-4">
+                          <pre className="font-mono text-sm leading-relaxed text-body">
                             {JSON.stringify(output, null, 2)}
                           </pre>
                         </div>
@@ -753,7 +755,7 @@ export default function Playground() {
               ) : null}
 
               {!output && !loading && !error && libraryLoading ? (
-                <div className="flex flex-1 items-center justify-center text-gray-500">
+                <div className="flex flex-1 items-center justify-center font-mono text-muted">
                   <div className="flex items-center gap-2 px-4 text-sm">
                     <Loader2 className="animate-spin" size={18} aria-hidden />
                     Preparing demo…
@@ -762,7 +764,7 @@ export default function Playground() {
               ) : null}
 
               {!output && !loading && !error && !libraryLoading ? (
-                <div className="flex flex-1 items-center justify-center text-gray-500">
+                <div className="flex flex-1 items-center justify-center font-mono text-muted">
                   <p className="px-4 text-center text-sm">
                     Enter text and run Detect &amp; Redact PII
                   </p>
@@ -776,13 +778,13 @@ export default function Playground() {
             <InstallPath />
           </div>
 
-          <div className="mt-8 mb-16 max-w-3xl text-sm text-gray-400">
+          <div className="mt-8 mb-16 max-w-3xl text-sm text-muted">
             <p>
               This demo uses the browser build of the open-source library (regex
               patterns). Self-hosting has no character limit —{" "}
               <TrackedDocsGettingStartedLink
                 location="playground_footer"
-                className="text-gray-300 underline hover:text-white"
+                className="text-body underline underline-offset-4 hover:text-fg"
               >
                 get started in the docs
               </TrackedDocsGettingStartedLink>
@@ -791,7 +793,7 @@ export default function Playground() {
             <p className="mt-3">
               <TrackedGitHubLink
                 location="playground_footer"
-                className="inline-flex items-center gap-1 text-gray-300 underline hover:text-white"
+                className="inline-flex items-center gap-1 text-body underline underline-offset-4 hover:text-fg"
               >
                 GitHub repository
                 <ArrowRight size={14} aria-hidden />

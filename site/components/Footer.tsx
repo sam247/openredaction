@@ -264,7 +264,7 @@ export default function Footer() {
                   </a>
                 </div>
                 <div className="hidden md:block ml-4 pl-4 border-l border-gray-800">
-                  <Logo size={120} />
+                  <Logo className="text-sm" />
                 </div>
               </div>
               <span className="text-gray-400 text-sm">

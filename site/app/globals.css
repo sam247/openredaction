@@ -1,21 +1,27 @@
 @import "tailwindcss";
 
+/* Brand tokens — see the OpenRedaction brand system canvas. Dark-first, one accent. */
 @theme {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-}
+  --color-ink: #0a0a0b;
+  --color-surface: #111113;
+  --color-line: #232327;
+  --color-line-strong: #3a3a40;
+  --color-muted: #8b8b93;
+  --color-body: #b4b4bb;
+  --color-fg: #ededef;
+  --color-signal: #4ade80;
 
-:root {
-  --background: #000000;
-  --foreground: #ffffff;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --color-background: var(--color-ink);
+  --color-foreground: var(--color-fg);
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu",
-    "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+  color: var(--color-fg);
+  background: var(--color-ink);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
