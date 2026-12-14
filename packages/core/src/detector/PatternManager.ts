@@ -56,22 +56,13 @@ export class PatternManager {
         );
       }
     } else {
-      patterns = defaultPatterns.filter((pattern) => {
-        if (pattern.type === "NAME" && !options.includeNames) return false;
-        if (pattern.type.startsWith("EMAIL") && !options.includeEmails)
-          return false;
-        if (pattern.type.startsWith("PHONE") && !options.includePhones)
-          return false;
-        if (pattern.type.startsWith("ADDRESS") && !options.includeAddresses)
-          return false;
-        if (pattern.type.startsWith("POSTCODE") && !options.includeAddresses)
-          return false;
-        if (pattern.type.startsWith("ZIP") && !options.includeAddresses)
-          return false;
-
-        return true;
-      });
+      patterns = defaultPatterns;
     }
+
+    // The include* switches apply to every pattern source. Presets set
+    // `patterns`/`categories`, so filtering only the default list meant
+    // `{ preset: "gdpr", includeNames: false }` still detected names.
+    patterns = patterns.filter((pattern) => isIncluded(pattern.type, options));
 
     if (options.customPatterns && options.customPatterns.length > 0) {
       patterns.push(...options.customPatterns);
@@ -145,4 +136,21 @@ export class PatternManager {
         (start <= existingStart && end >= existingEnd),
     );
   }
+}
+
+function isIncluded(type: string, options: DetectorOptions): boolean {
+  if (type === "NAME") {
+    return options.includeNames;
+  }
+  if (type.startsWith("EMAIL")) {
+    return options.includeEmails;
+  }
+  if (type.startsWith("PHONE")) {
+    return options.includePhones;
+  }
+  if (/^(?:ADDRESS|POSTCODE|ZIP)/.test(type)) {
+    return options.includeAddresses;
+  }
+
+  return true;
 }

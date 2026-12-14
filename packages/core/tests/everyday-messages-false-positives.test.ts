@@ -27,7 +27,7 @@ import {
 // How many messages each of these patterns flags today.
 const broadFalsePositives: Record<string, number> = {
   // Sentence-start capitals still match NAME. Lower is a fix.
-  NAME: 335,
+  NAME: 46,
   INSTAGRAM_USERNAME: 0,
 };
 

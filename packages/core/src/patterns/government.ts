@@ -14,7 +14,7 @@ export const governmentPatterns: PIIPattern[] = [
   {
     type: "SSN",
     regex:
-      /\b(?:SSN|social\s+security)\b[:\s\u00A0#-]*([0-9]{3}[\s\u00A0.-]?[0-9]{2}[\s\u00A0.-]?[0-9]{4})\b/gi,
+      /\b(?:SSN|social\s+security)\b(?:\s+(?:number|no\.?|#))?(?:\s+(?:is|was|of))?[:\s\u00A0#-]*([0-9]{3}[\s\u00A0.-]?[0-9]{2}[\s\u00A0.-]?[0-9]{4})\b/gi,
     priority: 100,
     validator: (match: string, context: string) => {
       // Normalize separators
