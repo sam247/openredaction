@@ -104,4 +104,51 @@ describe("Financial Pattern Detection", () => {
       expect(await detect(text)).toContainEqual(["CREDIT_CARD", card]);
     });
   });
+
+  describe("Nano (XNO) address", () => {
+    const address =
+      "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3";
+
+    const nanoShield = new OpenRedaction({ patterns: ["NANO_ADDRESS"] });
+
+    const detectNano = async (text: string) => {
+      const result = await nanoShield.detect(text);
+
+      return result.detections.map((d) => d.value);
+    };
+
+    it("should redact a nano_ address with the default patterns", async () => {
+      const result = await new OpenRedaction().detect(
+        `Please refund to ${address} today`,
+      );
+      const found = result.detections.map((d) => [d.type, d.value]);
+
+      expect(found).toContainEqual(["NANO_ADDRESS", address]);
+      expect(result.redacted).not.toContain(address);
+    });
+
+    it.each([
+      [`Pay ${address}`, address],
+      [
+        "legacy xrb_1natrium1o3z5519ifou7xii8crpxpk8y65qmkih8e8bpsjri651oza8imdd ok",
+        "xrb_1natrium1o3z5519ifou7xii8crpxpk8y65qmkih8e8bpsjri651oza8imdd",
+      ],
+    ])("should detect %s", async (text, value) => {
+      expect(await detectNano(text)).toEqual([value]);
+    });
+
+    it.each([
+      // first character after the prefix must be 1 or 3
+      ["nano_2t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3"],
+      // one character short
+      ["nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr"],
+      // 0, 2, l and v are not in the Nano alphabet
+      ["nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuoh02"],
+      ["nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohlv"],
+      // other prefixes are not Nano
+      ["ban_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3"],
+    ])("should not detect %s", async (value) => {
+      expect(await detectNano(`wallet ${value}`)).toEqual([]);
+    });
+  });
 });
