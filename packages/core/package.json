@@ -143,6 +143,24 @@
       }
     }
   },
+  "browser": {
+    "fs": false,
+    "node:fs": false,
+    "fs/promises": false,
+    "node:fs/promises": false,
+    "path": false,
+    "node:path": false,
+    "crypto": false,
+    "node:crypto": false,
+    "os": false,
+    "node:os": false,
+    "url": false,
+    "node:url": false,
+    "stream": false,
+    "node:stream": false,
+    "worker_threads": false,
+    "node:worker_threads": false
+  },
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",

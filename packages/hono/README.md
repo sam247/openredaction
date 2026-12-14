@@ -31,7 +31,7 @@ app.post("/submit", (c) => {
 
 | Option          | Default | Description                                  |
 | --------------- | ------- | -------------------------------------------- |
-| `autoRedact`    | `false` | Redact PII in request body in-place          |
+| `autoRedact`    | `false` | Put a redacted copy of the body in `c.get("pii").redactedBody` (top-level string fields only; the request body itself is not changed) |
 | `fields`        | all     | Limit detection to specific body fields      |
 | `skipRoutes`    | `[]`    | Skip routes matching regex patterns          |
 | `attachResults` | `true`  | Attach detection results to `c.get("pii")`   |

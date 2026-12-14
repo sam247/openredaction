@@ -21,7 +21,7 @@ import { RegexTimeoutError, safeExec } from "../utils/safe-regex.js";
 import type { CacheManager } from "./CacheManager";
 import { PatternManager } from "./PatternManager";
 import type { PlaceholderGenerator } from "./PlaceholderGenerator";
-import { escapeRegex } from "./RedactionUtils";
+import { applyRedactions } from "./RedactionUtils";
 import type { DetectorOptions, IAuditFacade } from "./types";
 
 export class DetectionEngine {
@@ -143,17 +143,13 @@ export class DetectionEngine {
 
     detections.sort((a, b) => b.position[0] - a.position[0]);
 
-    let redacted = text;
+    const redacted = applyRedactions(text, detections);
     const redactionMap: Record<string, string> = {};
 
     for (const detection of detections) {
-      if (!detection.value) continue;
-
-      const escapedValue = escapeRegex(detection.value);
-      const pattern = new RegExp(escapedValue, "gi");
-      redacted = redacted.replace(pattern, detection.placeholder);
-
-      redactionMap[detection.placeholder] = detection.value;
+      if (detection.value) {
+        redactionMap[detection.placeholder] = detection.value;
+      }
     }
 
     const endTime = performance.now();
