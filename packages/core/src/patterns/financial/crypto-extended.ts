@@ -419,6 +419,21 @@ export const NEAR_ADDRESS: PIIPattern = {
   },
 };
 
+/**
+ * Nano (XNO) Address
+ * Format: "nano_" (or legacy "xrb_") + 60 base32 characters from the
+ * alphabet 13456789abcdefghijkmnopqrstuwxyz; the first one is 1 or 3
+ * Example: nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3
+ */
+export const NANO_ADDRESS: PIIPattern = {
+  type: "NANO_ADDRESS",
+  regex: /\b((?:nano|xrb)_[13][13456789a-km-uw-z]{59})\b/g,
+  placeholder: "[XNO_ADDR_{n}]",
+  priority: 80,
+  severity: "high",
+  description: "Nano (XNO) cryptocurrency address",
+};
+
 // Export all extended crypto patterns
 export const cryptoExtendedPatterns: PIIPattern[] = [
   SOLANA_ADDRESS,
@@ -430,4 +445,5 @@ export const cryptoExtendedPatterns: PIIPattern[] = [
   POLYGON_ADDRESS,
   BINANCE_CHAIN_ADDRESS,
   NEAR_ADDRESS,
+  NANO_ADDRESS,
 ];
