@@ -1,5 +1,12 @@
 # @openredaction/hono
 
+## 2.0.5
+
+### Patch Changes
+
+- Updated dependencies [[`68a0530`](https://github.com/sam247/openredaction/commit/68a0530e73f38fe08e1b5b18ffa135fea2f703af), [`dee3ac6`](https://github.com/sam247/openredaction/commit/dee3ac632792c4853203d094e124b458959b0dec)]:
+  - @openredaction/core@2.0.5
+
 ## 2.0.4
 
 ### Patch Changes

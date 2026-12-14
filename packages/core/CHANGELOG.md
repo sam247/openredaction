@@ -1,5 +1,19 @@
 # @openredaction/core
 
+## 2.0.5
+
+### Patch Changes
+
+- [#194](https://github.com/sam247/openredaction/pull/194) [`68a0530`](https://github.com/sam247/openredaction/commit/68a0530e73f38fe08e1b5b18ffa135fea2f703af) Thanks [@dhyabi2](https://github.com/dhyabi2)! - Detect Nano (XNO) wallet addresses (`nano_` and legacy `xrb_`) as `NANO_ADDRESS`.
+
+- [#198](https://github.com/sam247/openredaction/pull/198) [`dee3ac6`](https://github.com/sam247/openredaction/commit/dee3ac632792c4853203d094e124b458959b0dec) Thanks [@sam247](https://github.com/sam247)! - Fix detection gaps in everyday sentences:
+  - SSNs written after "is", "was" or "number" are now detected.
+  - Phone numbers are no longer dropped when the sentence contains words like "on" or "after".
+  - US numbers are labelled PHONE_US, not PHONE_UK.
+  - An opening "(" is now kept inside the matched phone number.
+  - `includeNames: false` and the other `include*` switches now apply when a preset is set.
+  - NAME no longer matches lowercase phrases such as "Refund request", or text like "Patient SSN" and "Baker Street". About 86% fewer name false positives across the everyday-messages corpus.
+
 ## 2.0.4
 
 ### Patch Changes
