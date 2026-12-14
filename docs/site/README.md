@@ -1,4 +1,4 @@
-# OpenRedaction docs
+# openredaction docs
 
 Source for [openredaction.com/docs](https://openredaction.com/docs), built with Nextra as a static
 export (`basePath: /docs`).

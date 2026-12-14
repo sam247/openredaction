@@ -1,17 +1,17 @@
 ---
-title: 'OpenRedaction Security & Compliance - GDPR, HIPAA, CCPA'
-description: 'Security practices, data handling policies, and compliance information for OpenRedaction. Learn about stateless processing, data privacy, GDPR, HIPAA, and CCPA compliance features.'
+title: 'openredaction Security & Compliance - GDPR, HIPAA, CCPA'
+description: 'Security practices, data handling policies, and compliance information for openredaction. Learn about stateless processing, data privacy, GDPR, HIPAA, and CCPA compliance features.'
 ---
 
 # Security & Compliance
 
-OpenRedaction is designed with privacy and security as core principles. This document outlines our security practices, data handling policies, and compliance considerations.
+openredaction is designed with privacy and security as core principles. This document outlines our security practices, data handling policies, and compliance considerations.
 
 ## Data Handling
 
 ### Stateless Processing
 
-OpenRedaction processes text **in memory only** and does not store any data:
+openredaction processes text **in memory only** and does not store any data:
 
 - **No storage**: Input text is never written to disk or databases
 - **No logging**: We do not log request content or responses
@@ -39,18 +39,18 @@ When you use the npm library:
 
 ### GDPR / UK-GDPR Compliance
 
-OpenRedaction follows data minimization principles:
+openredaction follows data minimization principles:
 
 - **Minimal data collection**: We only process the text you provide
 - **No personal data storage**: We do not store any personal data
 - **Purpose limitation**: Data is used solely for PII detection
 - **Data subject rights**: Since we don't store data, there's nothing to delete or export
 
-**Important**: While OpenRedaction helps you comply with GDPR by detecting and redacting PII, we are not a GDPR-certified service. You are responsible for ensuring your use of OpenRedaction complies with applicable regulations.
+**Important**: While openredaction helps you comply with GDPR by detecting and redacting PII, we are not a GDPR-certified service. You are responsible for ensuring your use of openredaction complies with applicable regulations.
 
 ### Data Residency
 
-The npm library runs entirely on your infrastructure, so you control where data is processed and stored. For strict data residency requirements, run OpenRedaction in your own region or environment.
+The npm library runs entirely on your infrastructure, so you control where data is processed and stored. For strict data residency requirements, run openredaction in your own region or environment.
 
 ### Third-Party Services
 
@@ -60,11 +60,11 @@ When using the library alone, no data is sent to third parties. If you integrate
 
 ### Transport Security
 
-If you expose an API that uses OpenRedaction, use HTTPS and follow standard API security practices. The library itself does not perform network I/O.
+If you expose an API that uses openredaction, use HTTPS and follow standard API security practices. The library itself does not perform network I/O.
 
 ### Secrets and Credentials
 
-If you integrate OpenRedaction with external services (databases, third-party APIs), follow standard practices:
+If you integrate openredaction with external services (databases, third-party APIs), follow standard practices:
 
 - Store credentials in environment variables or a secret manager (e.g. AWS Secrets Manager, HashiCorp Vault)
 - Never commit secrets to version control
@@ -85,22 +85,22 @@ Validate and sanitize input in your application before passing it to the library
 
 ### No Certifications
 
-OpenRedaction is **not certified** under:
+openredaction is **not certified** under:
 - ISO 27001
 - SOC 2
 - HIPAA (as a Business Associate)
 - PCI DSS
 
 **Important**: If you require certified services, you should:
-- Self-host OpenRedaction on certified infrastructure
-- Use OpenRedaction as part of a certified system
+- Self-host openredaction on certified infrastructure
+- Use openredaction as part of a certified system
 - Consult with your compliance team
 
 ### Best-Effort Redaction
 
 **User Responsibility**: You are responsible for verifying redacted output.
 
-- OpenRedaction provides **best-effort** PII detection and redaction
+- openredaction provides **best-effort** PII detection and redaction
 - No guarantee of 100% detection accuracy
 - False positives and false negatives are possible
 - Manual review is recommended for highly sensitive data
@@ -113,7 +113,7 @@ OpenRedaction is **not certified** under:
 
 ### Legal Disclaimer
 
-OpenRedaction is provided "as is" without warranty of any kind. We are not responsible for:
+openredaction is provided "as is" without warranty of any kind. We are not responsible for:
 - Data breaches or security incidents
 - Compliance violations
 - Incorrect redaction results

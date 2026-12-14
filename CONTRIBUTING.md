@@ -1,6 +1,6 @@
-# Contributing to OpenRedaction
+# Contributing to openredaction
 
-Thank you for helping improve OpenRedaction! This project is open to contributions of all kinds: bug reports, docs, tests, features, and performance improvements.
+Thank you for helping improve openredaction! This project is open to contributions of all kinds: bug reports, docs, tests, features, and performance improvements.
 
 ## Development workflow
 
@@ -80,4 +80,4 @@ so merged docs changes go live when a maintainer bumps that pin — not automati
 - Describe the motivation, approach, and testing you performed in the PR description.
 - Ensure the CI checks are green before requesting review.
 
-Thank you for contributing to OpenRedaction!
+Thank you for contributing to openredaction!

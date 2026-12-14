@@ -1,24 +1,24 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo-dark.png">
-    <img alt="OpenRedaction" src=".github/assets/logo-light.png" width="420">
+    <img alt="openredaction" src=".github/assets/logo-light.png" width="420">
   </picture>
 </p>
 
-# OpenRedaction
+# openredaction
 
 [![npm](https://img.shields.io/npm/v/openredaction.svg)](https://www.npmjs.com/package/openredaction)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![CI](https://github.com/sam247/openredaction/actions/workflows/ci.yml/badge.svg)](https://github.com/sam247/openredaction/actions/workflows/ci.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue)
 
-OpenRedaction is an open-source JavaScript/TypeScript library for detecting and
+openredaction is an open-source JavaScript/TypeScript library for detecting and
 redacting PII with a regex-first approach. It runs locally by default and can be
 combined with an optional hosted API for AI-assisted detection.
 
-## What is OpenRedaction?
+## What is openredaction?
 
-OpenRedaction is a production-ready library that helps you keep sensitive data
+openredaction is a production-ready library that helps you keep sensitive data
 out of logs, prompts, and analytics pipelines. It combines 570+ curated regex
 patterns with advanced context-aware validation, checksum verification, and
 multiple redaction modes.
@@ -107,7 +107,7 @@ async function sanitizeForLLM(text: string) {
 
 ## PII Types & Patterns Overview
 
-OpenRedaction detects 570+ PII patterns across multiple categories:
+openredaction detects 570+ PII patterns across multiple categories:
 
 ### Personal Information
 
@@ -153,7 +153,7 @@ OpenRedaction detects 570+ PII patterns across multiple categories:
 
 ## Advanced Configuration
 
-OpenRedaction is highly configurable. Pass options to the constructor to tailor
+openredaction is highly configurable. Pass options to the constructor to tailor
 detection and redaction:
 
 ```typescript
@@ -228,7 +228,7 @@ const redactor = new OpenRedaction({
 
 ## Contributing
 
-We welcome contributions! OpenRedaction is fully open source and
+We welcome contributions! openredaction is fully open source and
 community-driven.
 
 ### Contribution Areas
@@ -268,9 +268,9 @@ improvements include:
 - **Questions or discussions**: Use
   [GitHub Discussions](https://github.com/sam247/openredaction/discussions) or
   issues to talk through ideas
-- **Attribution**: Mention "OpenRedaction" and link to this repository in
+- **Attribution**: Mention "openredaction" and link to this repository in
   research or production use
 
 ## License
 
-OpenRedaction is licensed under the [MIT License](LICENSE).
+openredaction is licensed under the [MIT License](LICENSE).

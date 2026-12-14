@@ -1,6 +1,6 @@
 # Maintainer release checklist
 
-Canonical process for shipping OpenRedaction packages to npm. Prefer this over
+Canonical process for shipping openredaction packages to npm. Prefer this over
 ad-hoc memory. Details live in [`docs/PUBLISHING.md`](./docs/PUBLISHING.md).
 
 ## Before you merge a feature PR

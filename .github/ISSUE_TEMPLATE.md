@@ -20,5 +20,5 @@
 
 - OS:
 - Node.js version:
-- OpenRedaction version:
+- openredaction version:
 - Additional context (framework, browser, etc.):
