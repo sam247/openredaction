@@ -2,17 +2,25 @@
  * Worker thread pool for parallel processing
  */
 
-import { existsSync } from "node:fs";
-import { cpus } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { Worker } from "node:worker_threads";
+import * as nodeFs from "node:fs";
+import * as nodeOs from "node:os";
+import * as nodePath from "node:path";
+import * as nodeUrl from "node:url";
+import type { Worker } from "node:worker_threads";
+import * as workerThreads from "node:worker_threads";
 import type {
   WorkerPoolConfig,
   WorkerPoolStats,
   WorkerResult,
   WorkerTask,
 } from "./types";
+
+// Namespace imports: browser bundlers replace Node built-ins with empty stubs,
+// and Rollup rejects named imports from an empty module.
+const { existsSync } = nodeFs;
+const { cpus } = nodeOs;
+const { dirname, join } = nodePath;
+const { fileURLToPath } = nodeUrl;
 
 /**
  * Worker pool for parallel text detection and document processing
@@ -71,7 +79,7 @@ export class WorkerPool {
    * Create a new worker
    */
   private async createWorker(): Promise<Worker> {
-    const worker = new Worker(this.workerPath);
+    const worker = new workerThreads.Worker(this.workerPath);
 
     worker.on("message", (result: WorkerResult) => {
       this.handleWorkerResult(worker, result);

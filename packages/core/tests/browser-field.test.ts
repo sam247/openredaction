@@ -30,4 +30,16 @@ describe("browser field", () => {
     const missing = [...imported].filter((name) => browser[name] !== false);
     expect(missing).toEqual([]);
   });
+
+  // Rollup (Vite) fails on `import { x } from "crypto"` when "crypto" is an
+  // empty stub; esbuild tolerates it. Namespace imports work in both.
+  it("uses no named value imports from Node built-ins", () => {
+    const named =
+      /^import \{[^}]*\} from ["'](?:node:)?(?:fs|fs\/promises|path|crypto|os|url|stream|worker_threads)["']/m;
+    const offenders = sourceFiles(join(__dirname, "../src")).filter((file) =>
+      named.test(readFileSync(file, "utf8")),
+    );
+
+    expect(offenders).toEqual([]);
+  });
 });

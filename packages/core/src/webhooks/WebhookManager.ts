@@ -3,7 +3,10 @@
  * Supports HTTP webhooks with retry logic, circuit breaker, and event filtering
  */
 
-import { createHmac, timingSafeEqual } from "node:crypto";
+import * as nodeCrypto from "node:crypto";
+
+const { createHmac, timingSafeEqual } = nodeCrypto;
+
 import type { DetectionResult } from "../types";
 import { errorMessage } from "../utils/errors";
 
