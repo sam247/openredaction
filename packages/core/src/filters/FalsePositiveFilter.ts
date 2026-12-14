@@ -40,6 +40,13 @@ export const commonFalsePositives: FalsePositiveRule[] = [
   {
     patternType: ["PHONE", "PHONE_UK", "PHONE_US"],
     matcher: (value: string, context: string) => {
+      // A full phone number (9+ digits) cannot be a date, however the sentence reads.
+      // Without this, "call me on …" or "… after 5" dropped every phone in the text.
+      const digitCount = value.replace(/\D/g, "").length;
+      if (digitCount > 8) {
+        return false;
+      }
+
       // Date context indicators
       const dateContext =
         /\b(date|born|birth|dob|created|updated|on|since|until|before|after)\s*[:\s]*/i;

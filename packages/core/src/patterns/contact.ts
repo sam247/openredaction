@@ -93,7 +93,7 @@ export const contactPatterns: PIIPattern[] = [
   {
     type: "PHONE_UK",
     regex:
-      /\b(?:\+?44[\s\u00A0.-]?(?:0)?\s*)?(?:\(?0?[1-9]\d{1,3}\)?[\s\u00A0.-]?\d{3,4}[\s\u00A0.-]?\d{3,4})(?:\s?(?:ext\.?|x)\s?\d{1,5})?\b/g,
+      /(?<!\w)(?:\+?44[\s\u00A0.-]?(?:0)?\s*)?(?:\(?0?[1-9]\d{1,3}\)?[\s\u00A0.-]?\d{3,4}[\s\u00A0.-]?\d{3,4})(?:\s?(?:ext\.?|x)\s?\d{1,5})?\b/g,
     priority: 85,
     placeholder: "[PHONE_UK_{n}]",
     description: "UK phone number",
@@ -105,7 +105,7 @@ export const contactPatterns: PIIPattern[] = [
         .replace(/ext|x/i, "");
 
       // UK landline: must start with 0 or +44, then area code (1-4 digits starting with 1-9), then 6-7 digits
-      const ukPattern = /^(?:\+?44)?0?[1-9]\d{1,3}\d{6,7}$/;
+      const ukPattern = /^(?:\+?440?|0)[1-9]\d{7,9}$/;
       if (!ukPattern.test(cleaned)) {
         return false;
       }
@@ -164,7 +164,7 @@ export const contactPatterns: PIIPattern[] = [
   {
     type: "PHONE_US",
     regex:
-      /\b(?:\+1[\s\u00A0.-]?)?(?:\(\d{3}\)|\d{3})[\s\u00A0.-]?\d{3}[\s\u00A0.-]?\d{4}(?:\s?(?:ext\.?|x)\s?\d{1,6})?\b/g,
+      /(?<!\w)(?:\+1[\s\u00A0.-]?)?(?:\(\d{3}\)|\d{3})[\s\u00A0.-]?\d{3}[\s\u00A0.-]?\d{4}(?:\s?(?:ext\.?|x)\s?\d{1,6})?\b/g,
     priority: 85,
     placeholder: "[PHONE_US_{n}]",
     description: "US phone number",

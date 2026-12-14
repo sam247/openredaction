@@ -5,6 +5,9 @@
 import type { PIIPattern } from "../types";
 import { validateEmail, validateName } from "../validators";
 
+const STREET_SUFFIX =
+  /^(?:Street|St|Road|Rd|Avenue|Ave|Lane|Ln|Drive|Dr|Close|Way|Place|Court|Crescent|Terrace|Boulevard|Blvd|Square|Gardens|Hill|Row|Mews)\.?$/;
+
 export const personalPatterns: PIIPattern[] = [
   {
     type: "EMAIL",
@@ -48,12 +51,24 @@ export const personalPatterns: PIIPattern[] = [
   },
   {
     type: "NAME",
-    // Match names with case variations - handles "John Smith", "john smith", "JOHN SMITH", "Lucy jones", etc.
-    // First word must start with uppercase or be all uppercase; subsequent words can be any case
+    // Title-case or ALL-CAPS words. Lowercase words are only allowed as surname
+    // particles ("Jan van der Berg"); allowing any lowercase word turned phrases
+    // like "Refund request" or "Call me on" into names.
     regex:
-      /\b(?:(?:Mr|Mrs|Ms|Miss|Dr|Prof|Professor|Sir|Madam|Lady|Lord|Rev|Father|Sister|Brother)\.?\s+)?((?:[A-Z][a-z'’.-]+|[A-Z]{2,})(?:\s+(?:[A-Z][a-z'’.-]+|[A-Z]{2,}|[a-z][a-z'’.-]+)){1,3})(?:\s+(?:Jr|Sr|II|III|IV|PhD|MD|Esq|DDS|DVM|MBA|CPA)\.?)?\b/g,
+      /\b(?:(?:Mr|Mrs|Ms|Miss|Dr|Prof|Professor|Sir|Madam|Lady|Lord|Rev|Father|Sister|Brother)\.?\s+)?(?!(?:Contact|Call|Email|Ask|Tell|Thank|Thanks|Dear|Hi|Hello|Hey|Please|Ping|Message|Text)\s)((?:[A-Z][a-z'’.-]+|[A-Z]{2,})(?:\s+(?:[A-Z][a-z'’.-]+|[A-Z]{2,}|(?:van|von|der|den|de|del|della|da|di|du|la|le|bin|binti|al|el|ter|ten)(?=\s+(?:[A-Z]|van|von|der|den|de|la|le)))){1,4})(?:\s+(?:Jr|Sr|II|III|IV|PhD|MD|Esq|DDS|DVM|MBA|CPA)\.?)?\b/g,
     priority: 50,
     validator: (value: string, context: string) => {
+      const words = value.trim().split(/\s+/);
+      const capsWords = words.filter((w) => /^[A-Z]{2,}$/.test(w)).length;
+
+      // "Patient SSN": a Title-case word next to an acronym, not a name
+      if (capsWords > 0 && capsWords < words.length) {
+        return false;
+      }
+      // "Baker Street": an address, not a person
+      if (STREET_SUFFIX.test(words[words.length - 1])) {
+        return false;
+      }
       // Sentence starters are capitalised, so they match the name pattern.
       const first = value.trim().split(/\s+/)[0] ?? "";
       if (
