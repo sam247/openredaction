@@ -1,5 +1,12 @@
 # @openredaction/react
 
+## 2.0.9
+
+### Patch Changes
+
+- Updated dependencies [[`265a7b0`](https://github.com/sam247/openredaction/commit/265a7b0e537dbbfbc91180a7558acd080c41329d), [`7d177ee`](https://github.com/sam247/openredaction/commit/7d177ee9ed4fa05b2c7f00f95f40f9399ab008f3), [`960c04c`](https://github.com/sam247/openredaction/commit/960c04c6755c8c29617d5b8d5fad3884e987fcdb)]:
+  - @openredaction/core@2.0.9
+
 ## 2.0.8
 
 ### Patch Changes
