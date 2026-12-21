@@ -132,6 +132,31 @@ against `main`; linked to issue #75. Changeset included for `@openredaction/core
   `main`-only deployment) and branch protection cannot be read from this
   environment; they must stay enabled.
 
-**Next planned assignment:** Europe — harden `GERMAN_TAX_ID` (ISO 7064
-MOD 11,10 check digit) and `FRENCH_SOCIAL_SECURITY` (mod-97 key and date
-rules). First queued missing-identifier candidate: India PAN.
+**Weekly handover and operating instruction update (2026-12-21):**
+
+- Created `docs/agent-handover/openredaction-pattern-coverage.md` with agent
+  identity, active branch, latest implementation commit `fb32076`, records
+  changed, supporting research, validation done and not done, outstanding
+  approvals, unresolved factual questions, database changes, review-ready
+  work and work on hold.
+- Updated `README.md` and this log for weekly handover and contribution
+  management: accumulate related changes through the week, submit at most one
+  consolidated PR per agent per week, keep PR #208 as the open contribution
+  for this week, and continue research and register work without a new PR.
+- Coordination: the 10:00 Testing & Research Agent covers Latin America, then
+  Africa. Europe work (`GERMAN_TAX_ID`, `FRENCH_SOCIAL_SECURITY`) is on hold
+  until the region split is confirmed with that agent.
+- Added the resource-consumption policy: assess algorithmic scaling, regex
+  execution performance, memory allocation, unbounded detection spans,
+  performance across presets and large synthetic documents with bounded
+  processes and strict limits. Report relative scaling, not absolute times.
+  A full Aadhaar relative-scaling and memory profile is pending; the existing
+  test is a bounded 1,000-candidate scan with a wall-clock limit.
+- Release restrictions are unchanged. Confirmed security vulnerabilities use
+  the private process in `SECURITY.md` and do not wait for the weekly cycle.
+
+**Next planned assignment:** Research India PAN (researched in the missing
+identifier register; no implementation yet) and prepare it for a future weekly
+batch. Confirm the region split with the Testing & Research Agent before any
+Europe work. Do not open another routine pull request while PR #208 is under
+review.

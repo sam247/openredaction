@@ -10,6 +10,12 @@ workspace owns pattern research, pattern implementation and international
 identifier coverage. Both agents share a maximum of three outstanding
 agent-generated implementation pull requests.
 
+Routine runs daily at 11:00 UK time, after the Testing & Research Agent runs
+at 10:00. Implementation changes accumulate through the week and go out in at
+most one consolidated pull request per agent per week. The shared handover
+record is
+[`docs/agent-handover/openredaction-pattern-coverage.md`](../agent-handover/openredaction-pattern-coverage.md).
+
 ## Files
 
 | File | Purpose | Editing |
@@ -18,6 +24,7 @@ agent-generated implementation pull requests.
 | [`coverage-metadata.json`](coverage-metadata.json) | Researched metadata overlay keyed by pattern type. If maintainers adopt metadata on `PIIPattern` (issue #75 discussion), this overlay is the migration source. | Edit by hand, then regenerate the coverage register. |
 | [`missing-identifiers.md`](missing-identifiers.md) | Separate register of missing identifiers and the triage queue for existing-pattern improvements. | Edit by hand. |
 | [`session-log.md`](session-log.md) | Dated record of daily assignments, sources, test results and the next assignment. | Append one section per session. |
+| [`agent-handover/openredaction-pattern-coverage.md`](../agent-handover/openredaction-pattern-coverage.md) | Shared weekly handover record for maintainers and the Testing & Research Agent: active branch, latest batch commit, records changed, evidence, validation gaps, approvals, factual questions, review-ready and held changes. | Update in normal work without unnecessary commits or CI runs. No private information, credentials or unpublished security details. |
 
 ## Generating the coverage register
 
@@ -57,8 +64,56 @@ becomes the day's assignment.
    `session-log.md`; regenerate the coverage register.
 8. Run the narrow checks for the changed package. Run the wider suite when the
    change touches shared detection paths.
-9. Prepare a focused branch and pull request if the PR limit allows. A research
-   session does not need a code change or pull request.
+9. Update the handover record with completed and pending contributions,
+   evidence, validation done and not done, and outstanding maintainer
+   decisions.
+10. Accumulate implementation changes for the weekly consolidated pull
+    request. Submit at most one consolidated PR per agent per week and keep
+    the shared limit of three open agent-generated implementation PRs. A
+    research session does not need a code change or pull request.
+
+## Weekly handover and contribution management
+
+Maintain the handover record at
+[`docs/agent-handover/openredaction-pattern-coverage.md`](../agent-handover/openredaction-pattern-coverage.md).
+Update it as part of normal work, without unnecessary commits or CI runs. It
+must identify:
+
+- agent name and repository;
+- active branch and latest completed batch commit;
+- date of the completed batch;
+- pages or records changed;
+- supporting research;
+- validation completed and validation not completed;
+- completed and pending contributions;
+- outstanding approvals, maintainer decisions and unresolved factual
+  questions;
+- database changes required;
+- changes suitable for review and changes that must remain on hold.
+
+Never put private information, credentials or unpublished security details in
+the handover. Confirmed security vulnerabilities must use the private process
+in [`SECURITY.md`](../../SECURITY.md) and must not wait for the weekly cycle.
+External community pull requests are unaffected by the agent contribution
+limits.
+
+## Resource consumption and algorithmic complexity
+
+Treat predictable resource consumption as a core library quality and security
+requirement. Future research and tests must assess:
+
+- algorithmic complexity as input sizes increase;
+- regular expression execution performance;
+- excessive memory allocation;
+- unbounded detection spans;
+- performance consistency across supported presets;
+- behaviour on large synthetic documents.
+
+Use bounded test processes with strict execution timeouts and memory limits.
+Report relative scaling rather than absolute times. Do not reduce detection
+accuracy or privacy protections for performance. The existing Aadhaar resource
+test is a bounded scan of 1,000 near-matching candidates; a relative-scaling and
+memory profile across presets is still pending and is recorded in the handover.
 
 ## Research standards
 
@@ -103,7 +158,7 @@ becomes the day's assignment.
 - False-positive examples.
 - False-negative regression cases.
 - Validator and checksum tests where applicable.
-- Resource-consumption check (bounded scan over a large input).
+- Resource-consumption check: bounded test process with strict execution timeout and memory limit; cover algorithmic scaling, regex execution, memory, unbounded spans, presets and large synthetic documents; report relative scaling rather than absolute times.
 - Changeset for user-facing package behaviour changes.
 - Do not weaken existing tests to make a change pass.
 - Keep the change independently reviewable and reproducible by the testing
@@ -118,6 +173,15 @@ becomes the day's assignment.
 - Keep pull requests focused and include: research findings, authoritative
   references, implementation changes, synthetic fixtures, test results, known
   limitations, and compatibility implications.
+- Submit at most one consolidated pull request per agent per week. Keep
+  unrelated or unvalidated changes out of the weekly contribution. If the PR
+  limit is reached or an earlier PR is still under review, continue research
+  and register updates without opening another routine PR.
+- Coordinate with the 10:00 Testing & Research Agent to avoid duplicated or
+  conflicting implementation changes. They cover Latin America, then Africa.
+  Do not start Europe work until they confirm the split.
+- Confirmed security vulnerabilities must follow the private process in
+  [`SECURITY.md`](../../SECURITY.md) and must not wait for the weekly cycle.
 - Disclose AI assistance in the pull request description.
 - Do not mark work for external contributors or post automated comments on
   their behalf. Do not flood GitHub with generated issues.
