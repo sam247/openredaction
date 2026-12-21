@@ -313,12 +313,16 @@ export const POLISH_PESEL: PIIPattern = {
 /**
  * Indian Aadhaar Number
  * Format: 12 digits, first digit 2-9, Verhoeff check digit (last digit).
- * Printed as three groups of four digits, sometimes with hyphens.
+ * Printed as three groups of four digits, sometimes with spaces (including
+ * NBSP), hyphens, or no separator.
+ *
+ * The boundary guards are conservative: a number followed by whitespace and
+ * further digits (for example a year) is not matched, to avoid captures inside
+ * longer grouped numbers.
  */
 export const INDIAN_AADHAAR: PIIPattern = {
   type: "INDIAN_AADHAAR",
-  regex:
-    /(?<!\d[\s\u00A0-])\b([2-9]\d{3}[\s\u00A0-]?\d{4}[\s\u00A0-]?\d{4})\b(?![\s\u00A0-]?\d)/g,
+  regex: /(?<!\d[\s-]*)\b([2-9]\d{3}[\s-]?\d{4}[\s-]?\d{4})\b(?![\s-]*\d)/g,
   placeholder: "[IN_AADHAAR_{n}]",
   priority: 95,
   severity: "high",

@@ -418,14 +418,16 @@ export function validateVerhoeff(value: string, _context?: string): boolean {
  * 12 digits, first digit 2-9, last digit is a Verhoeff check digit.
  *
  * References:
- * - Aadhaar Act 2016 s.4(4) (twelve-digit identification number)
+ * - Aadhaar Act 2016 s.3(4), inserted by Act 14 of 2019 s.4
+ *   (twelve-digit identification number)
  * - UIDAI circular on Virtual ID (Verhoeff checksum "as in Aadhaar number")
  * - UIDAI Aadhaar seeding guidance (number cannot start with 0 or 1)
  *
  * This is a syntactic check and does not prove that UIDAI issued the number.
  */
 export function validateAadhaar(aadhaar: string, _context?: string): boolean {
-  const cleaned = aadhaar.replace(/[\s\u00A0-]/g, "");
+  // \s includes NBSP (U+00A0) and other whitespace.
+  const cleaned = aadhaar.replace(/[\s-]/g, "");
 
   if (!/^[2-9]\d{11}$/.test(cleaned)) {
     return false;

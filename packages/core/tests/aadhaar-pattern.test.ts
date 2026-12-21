@@ -111,6 +111,12 @@ describe("INDIAN_AADHAAR detection", () => {
       expect(await detect(text)).toEqual([VALID.spaced, VALID.hyphenated]);
     });
 
+    it("detects a valid number followed by punctuation and digits", async () => {
+      expect(await detect(`Aadhaar: ${VALID.spaced}, issued 2026`)).toEqual([
+        VALID.spaced,
+      ]);
+    });
+
     it("redacts the detected value", async () => {
       const result = await shield.detect(`Aadhaar: ${VALID.spaced}`);
       expect(result.redacted).not.toContain(VALID.spaced);
@@ -160,10 +166,18 @@ describe("INDIAN_AADHAAR detection", () => {
       expect(await detect(`Aadhaar: 99${VALID.compact}`)).toEqual([]);
     });
 
-    it("does not match a 12-digit slice of a longer grouped number", async () => {
+    it.each([
       // Trailing 12 digits (6789 0124 5673) are a syntactically valid
-      // Aadhaar-like number; the leading 2345 group must block the match.
-      expect(await detect("Aadhaar: 2345 6789 0124 5673")).toEqual([]);
+      // Aadhaar-like number; the leading group must block the match even when
+      // the separator between groups is repeated, mixed or a tab.
+      "Aadhaar: 2345 6789 0124 5673",
+      "Aadhaar: 2345  6789 0124 5673",
+      "Aadhaar: 1234  2345 6789 0124",
+      "Aadhaar: 2345 6789 0124  5",
+      "Aadhaar: 2345 - 6789 0124 5673",
+      "Aadhaar: 2345\t6789 0124 5673",
+    ])("does not match inside a longer grouped sequence: %s", async (text) => {
+      expect(await detect(text)).toEqual([]);
     });
 
     it("does not match when adjacent to letters", async () => {
@@ -173,9 +187,11 @@ describe("INDIAN_AADHAAR detection", () => {
   });
 
   describe("resources", () => {
-    it("handles a long text with many digit groups quickly", async () => {
+    it("handles many near-matching digit groups quickly", async () => {
+      // Every group matches the regex shape but has an invalid Verhoeff check
+      // digit, so the regex and validator both run for each candidate.
       const filler = "Aadhaar".padEnd(5000, "x");
-      const digits = "1234 5678 9012 ".repeat(2000);
+      const digits = "2345 6789 0125, ".repeat(1000);
       const start = performance.now();
       const result = await shield.detect(`${filler} ${digits}`);
       const elapsed = performance.now() - start;

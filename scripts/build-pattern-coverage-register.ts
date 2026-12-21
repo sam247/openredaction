@@ -9,7 +9,8 @@
  *
  * New patterns in `allPatterns` appear in the register automatically as
  * `unreviewed`. The script exits non-zero when the metadata overlay names a
- * pattern type that no longer exists.
+ * pattern type that no longer exists or a reviewed entry lacks reference,
+ * validation or lastReviewed.
  */
 
 import fs from "node:fs";
@@ -204,11 +205,11 @@ const FAMILY_RULES: ReadonlyArray<readonly [RegExp, string]> = [
     "crypto-wallet",
   ],
   [
-    /AADHAAR|AADHAR|EMIRATES_ID|NATIONAL_ID|CIVIL_ID|KIMLIK|CPR|RRN|PESEL|BSN|NRIC|MY_NUMBER|SOCIAL_SECURITY|SOCIAL_INSURANCE|SIN_CA|CURP|RODNE|PERSONAL_NUMBER|CNP\b|EGN|JMBG|SOUTH_AFRICA_ID|ISRAEL_ID|TURKEY_ID|NATIONAL_INSURANCE|CANADIAN_SIN|FISCAL_CODE|GHANA_CARD|KYRGYZSTAN_PIN|PERSONAL_ID|(?:^|_)(?:DNI|IIN|NIN|SNILS|CEDULA|NIK|MYKAD|UMID|CCCD|NRC)(?:_|$)/,
+    /AADHAAR|AADHAR|EMIRATES_ID|NATIONAL_ID|CIVIL_ID|KIMLIK|CPR|RRN|PESEL|BSN|NRIC|MY_NUMBER|SOCIAL_SECURITY|SOCIAL_INSURANCE|SIN_CA|CURP|RODNE|PERSONAL_NUMBER|CNP\b|EGN|JMBG|SOUTH_AFRICA_ID|ISRAEL_ID|TURKEY_ID|NATIONAL_INSURANCE|CANADIAN_SIN|FISCAL_CODE|GHANA_CARD|KYRGYZSTAN_PIN|PERSONAL_ID|(?:^|_)(?:DNI|IIN|NIN|SNILS|CEDULA|NIK|MYKAD|UMID|CCCD|NRC|SSN)(?:_|$)/,
     "national-id",
   ],
   [
-    /TAX|VAT|ITIN|UTR|(?:^|_)(?:TIN|EIN|ABN|TFN|NPWP|STIR|INN|IRD|CUIT|CUIL|RUT|RUC|NIT|RFC|CNPJ|RIF|GST)(?:_|$)|KRA_PIN/,
+    /(?:^|_)(?:TAX|VAT|ITIN|UTR|TIN|EIN|ABN|TFN|NPWP|STIR|INN|IRD|CUIT|CUIL|RUT|RUC|NIT|RFC|CNPJ|RIF|GST)(?:_|$)|KRA_PIN/,
     "tax-id",
   ],
   [
@@ -366,7 +367,10 @@ function cell(value: string | undefined, fallback = "—"): string {
     return fallback;
   }
 
-  return text.replace(/\|/g, "\\|").replace(/\r?\n/g, "<br>");
+  return text
+    .replace(/\\/g, "\\\\")
+    .replace(/\|/g, "\\|")
+    .replace(/\r?\n/g, "<br>");
 }
 
 function groupRank(group: string): [number, string] {
@@ -399,6 +403,7 @@ function buildRows(
       const files = sources.get(pattern.type) ?? [];
       const overlay = metadata.patterns[pattern.type] ?? {};
       const inferred = deriveLocation(pattern.type, files);
+      const region = overlay.region ?? inferred.region;
 
       return {
         type: pattern.type,
@@ -407,8 +412,10 @@ function buildRows(
         testFiles: tests.get(pattern.type) ?? [],
         metadata: overlay,
         country: overlay.country ?? inferred.country,
-        region: overlay.region ?? inferred.region,
-        group: inferred.group,
+        region,
+        // Metadata region controls the section heading; keep the inferred
+        // Global subgroup when the pattern is global.
+        group: region === "Global" ? inferred.group : region,
         family: overlay.family ?? inferFamily(pattern.type),
       };
     })
@@ -467,7 +474,7 @@ function renderRegister(rows: InventoryRow[], metadata: MetadataFile): string {
     "- **Status**: `reviewed` means researched against authoritative sources and recorded in the metadata overlay. `unreviewed` means auto-listed only. Other values (`in-progress`, `blocked`) may be used in the overlay.",
   );
   lines.push(
-    "- **Country / region** and **family**: taken from the metadata overlay when present; otherwise inferred from the pattern type and source file.",
+    "- **Country / region** and **family**: taken from the metadata overlay when present; otherwise inferred from the pattern type and source file. Group headings follow the metadata region. Reviewed entries must provide reference, validation and lastReviewed.",
   );
   lines.push(
     "- **Implementation**: pattern source files and whether a validator exists. See the source for the regex; this register does not duplicate regex text.",
@@ -562,11 +569,33 @@ async function main(): Promise<void> {
   const unknownMetadata = Object.keys(metadata.patterns).filter(
     (type) => !allTypes.has(type),
   );
+  const metadataErrors: string[] = [];
 
-  if (unknownMetadata.length > 0) {
-    console.error(
-      `Metadata overlay references unknown pattern types: ${unknownMetadata.join(", ")}`,
-    );
+  for (const [type, entry] of Object.entries(metadata.patterns)) {
+    if (entry.researchStatus !== "reviewed") {
+      continue;
+    }
+
+    for (const field of ["reference", "validation", "lastReviewed"] as const) {
+      if (!entry[field]?.trim()) {
+        metadataErrors.push(`${type}: reviewed entry is missing ${field}`);
+      }
+    }
+
+    if (entry.lastReviewed && !/^\d{4}-\d{2}-\d{2}$/.test(entry.lastReviewed)) {
+      metadataErrors.push(`${type}: lastReviewed must use YYYY-MM-DD`);
+    }
+  }
+
+  if (unknownMetadata.length > 0 || metadataErrors.length > 0) {
+    if (unknownMetadata.length > 0) {
+      console.error(
+        `Metadata overlay references unknown pattern types: ${unknownMetadata.join(", ")}`,
+      );
+    }
+    for (const error of metadataErrors) {
+      console.error(error);
+    }
     process.exitCode = 1;
     return;
   }

@@ -34,7 +34,9 @@ The script:
 - scans test files for pattern identifiers named in tests;
 - merges `coverage-metadata.json`;
 - adds new pattern identifiers automatically as `unreviewed`;
-- exits non-zero if the metadata overlay names a pattern that no longer exists.
+- exits non-zero if the metadata overlay names a pattern that no longer exists
+  or a `reviewed` entry lacks `reference`, `validation` or `lastReviewed`;
+- uses the metadata `region` for section headings when present.
 
 Always regenerate at the start of a session and check the diff. A newly added
 pattern appears automatically; review it and add researched metadata when it
@@ -75,6 +77,22 @@ becomes the day's assignment.
 - Treat exploitable findings as private security matters under
   [`SECURITY.md`](../../SECURITY.md). Do not publish unpatched vulnerability
   details in issues, pull requests, branches, CI logs or registers.
+
+## Issue #75 contributor input
+
+- `@atomicpages` recommended integration tests through `OpenRedaction` instead
+  of internal helpers, fixture-driven `it.each` tests, and structured pattern
+  metadata (`country`, `region`, `family`, `reference`, `examples`) as a single
+  source of truth. The Aadhaar tests use `OpenRedaction` and `it.each`; the
+  coverage metadata overlay holds research until maintainers decide whether to
+  move these fields onto `PIIPattern`.
+- Maintainer `@sam247` agreed that metadata could become the single source of
+  truth and is a good foundation before splitting #75 into smaller help-wanted
+  issues, with the shape to be iterated as work proceeds.
+- `@BilliamBaSH` contributed reusable technical and multilingual
+  everyday-message false-positive fixtures (#171); the technical baseline went
+  from 87 flagged lines to 0, while calendar dates and `NAME` remain open.
+  These fixtures are reused as regression checks and must not be weakened.
 
 ## Pattern change checklist
 
