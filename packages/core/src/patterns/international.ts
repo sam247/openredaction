@@ -562,6 +562,7 @@ export const BRAZILIAN_CPF: PIIPattern = {
   description: "Brazilian CPF (Individual Taxpayer ID)",
   validator: (value: string, _context: string) => {
     const cleaned = value.replace(/[.-]/g, "");
+    if (!/^\d{11}$/.test(cleaned)) return false;
     const digits = cleaned.split("").map(Number);
 
     // Check for all same digits (invalid)
@@ -602,7 +603,11 @@ export const BRAZILIAN_CNPJ: PIIPattern = {
   description: "Brazilian CNPJ (Company Tax ID)",
   validator: (value: string, _context: string) => {
     const cleaned = value.replace(/[.\-/]/g, "");
+    if (!/^\d{14}$/.test(cleaned)) return false;
     const digits = cleaned.split("").map(Number);
+
+    // Check for all same digits (invalid)
+    if (new Set(digits).size === 1) return false;
 
     // First check digit
     const weights1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];

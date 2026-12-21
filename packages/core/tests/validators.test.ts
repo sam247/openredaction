@@ -2,17 +2,22 @@ import { getCountrySpecifications } from "ibantools";
 import { describe, expect, it } from "vitest";
 import {
   IBAN_LENGTHS,
+  validateArgentinaCUIT,
   validateAustralianTFN,
   validateCanadianSIN,
+  validateColombiaNIT,
+  validateEcuadorCedula,
   validateEmail,
   validateIBAN,
   validateLuhn,
   validateName,
   validateNHS,
   validateNINO,
+  validatePeruRUC,
   validateSortCode,
   validateSSN,
   validateSWIFTBIC,
+  validateUruguayCedula,
 } from "../src/validators";
 
 describe("Validators", () => {
@@ -246,6 +251,82 @@ describe("Validators", () => {
     it("should reject invalid TFNs", () => {
       expect(validateAustralianTFN("12345678")).toBe(false);
       expect(validateAustralianTFN("123456789")).toBe(false);
+    });
+  });
+
+  describe("validateArgentinaCUIT", () => {
+    it("should validate CUITs with correct check digits", () => {
+      expect(validateArgentinaCUIT("20-12345678-6")).toBe(true);
+      expect(validateArgentinaCUIT("20-12345698-0")).toBe(true);
+      expect(validateArgentinaCUIT("30-12345678-1")).toBe(true);
+      expect(validateArgentinaCUIT("27-30123456-8")).toBe(true);
+    });
+
+    it("should reject invalid check digits, prefixes and check digit 10", () => {
+      expect(validateArgentinaCUIT("20-12345678-7")).toBe(false);
+      expect(validateArgentinaCUIT("30-69345023-9")).toBe(false);
+      expect(validateArgentinaCUIT("99-12345678-6")).toBe(false);
+      expect(validateArgentinaCUIT("12345678")).toBe(false);
+    });
+  });
+
+  describe("validateColombiaNIT", () => {
+    it("should validate NITs with correct verification digits", () => {
+      expect(validateColombiaNIT("900123456-8")).toBe(true);
+      expect(validateColombiaNIT("900373115-3")).toBe(true);
+      expect(validateColombiaNIT("800123456-5")).toBe(true);
+      expect(validateColombiaNIT("213123432-1")).toBe(true);
+    });
+
+    it("should reject invalid NITs", () => {
+      expect(validateColombiaNIT("900123456-1")).toBe(false);
+      expect(validateColombiaNIT("213123432-0")).toBe(false);
+      expect(validateColombiaNIT("900123456")).toBe(false);
+      expect(validateColombiaNIT("ABC123456-8")).toBe(false);
+    });
+  });
+
+  describe("validatePeruRUC", () => {
+    it("should validate RUCs with valid prefixes and check digits", () => {
+      expect(validatePeruRUC("20601234565")).toBe(true);
+      expect(validatePeruRUC("10123456781")).toBe(true);
+      expect(validatePeruRUC("15123456782")).toBe(true);
+      expect(validatePeruRUC("17123456785")).toBe(true);
+    });
+
+    it("should reject invalid check digits and prefixes", () => {
+      expect(validatePeruRUC("20601234566")).toBe(false);
+      expect(validatePeruRUC("30601234565")).toBe(false);
+      expect(validatePeruRUC("2060123456")).toBe(false);
+    });
+  });
+
+  describe("validateEcuadorCedula", () => {
+    it("should validate cédulas with correct check digits and provinces", () => {
+      expect(validateEcuadorCedula("1712345675")).toBe(true);
+      expect(validateEcuadorCedula("1714307103")).toBe(true);
+      expect(validateEcuadorCedula("3012345678")).toBe(true);
+      expect(validateEcuadorCedula("5012345673")).toBe(true);
+    });
+
+    it("should reject invalid provinces, third digit and check digit", () => {
+      expect(validateEcuadorCedula("1712345670")).toBe(false);
+      expect(validateEcuadorCedula("1714307104")).toBe(false);
+      expect(validateEcuadorCedula("2512345675")).toBe(false);
+      expect(validateEcuadorCedula("1792345678")).toBe(false);
+      expect(validateEcuadorCedula("171234567")).toBe(false);
+    });
+  });
+
+  describe("validateUruguayCedula", () => {
+    it("should validate cédulas with correct check digits", () => {
+      expect(validateUruguayCedula("1.234.567-2")).toBe(true);
+      expect(validateUruguayCedula("1.430.710-3")).toBe(true);
+    });
+
+    it("should reject invalid check digits and lengths", () => {
+      expect(validateUruguayCedula("1.234.567-8")).toBe(false);
+      expect(validateUruguayCedula("1.234.567")).toBe(false);
     });
   });
 });
