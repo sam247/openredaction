@@ -4,6 +4,13 @@
  */
 
 import type { PIIPattern } from "../../types";
+import {
+  validateArgentinaCUIT,
+  validateColombiaNIT,
+  validateEcuadorCedula,
+  validatePeruRUC,
+  validateUruguayCedula,
+} from "../../validators";
 
 /**
  * Argentina DNI (Documento Nacional de Identidad)
@@ -11,7 +18,9 @@ import type { PIIPattern } from "../../types";
  */
 export const ARGENTINA_DNI: PIIPattern = {
   type: "ARGENTINA_DNI",
-  regex: /\b(\d{7,8})\b/g,
+  // Standalone digits only, and not the body of a CUIT/CUIL (XX-XXXXXXXX-X).
+  // A label joined by a hyphen ("DNI-30123456") still matches.
+  regex: /\b(?<!\d{2}-)(\d{7,8})(?!-\d\b)\b/g,
   placeholder: "[AR_DNI_{n}]",
   priority: 90,
   severity: "high",
@@ -38,8 +47,7 @@ export const ARGENTINA_CUIT: PIIPattern = {
   severity: "high",
   description: "Argentina CUIT/CUIL (Tax ID)",
   validator: (value: string, context: string) => {
-    const digits = value.replace(/-/g, "");
-    if (digits.length !== 11) return false;
+    if (!validateArgentinaCUIT(value)) return false;
 
     return /argentina|cuit|cuil|tax|impuesto|tributario/i.test(context);
   },
@@ -91,7 +99,8 @@ export const CHILE_RUT: PIIPattern = {
  */
 export const COLOMBIA_CEDULA: PIIPattern = {
   type: "COLOMBIA_CEDULA",
-  regex: /\b(?:CC|CÉDULA|CEDULA)[-\s]?(?:NO|NUM)?[-\s]?[:#]?\s*(\d{6,10})\b/gi,
+  regex:
+    /\b(?:CC|C[EÉ]DULA(?:\s+DE\s+CIUDADAN[IÍ]A)?)[-\s]?(?:NO|NUM)?[-\s]?[:#]?\s*(\d{6,10})\b/gi,
   placeholder: "[CO_CC_{n}]",
   priority: 90,
   severity: "high",
@@ -100,7 +109,9 @@ export const COLOMBIA_CEDULA: PIIPattern = {
     const len = value.length;
     if (len < 6 || len > 10) return false;
 
-    return /colombia|colombian|cédula|cedula|ciudadanía|cc\s/i.test(context);
+    // "Cédula" alone is used across Latin America. Require a Colombian
+    // signal so Ecuador, Peru and Uruguay documents are not labelled as CO.
+    return /colombia|colombian|ciudadan[ií]a|\bcc\b/i.test(context);
   },
 };
 
@@ -116,8 +127,7 @@ export const COLOMBIA_NIT: PIIPattern = {
   severity: "high",
   description: "Colombia NIT (Tax ID)",
   validator: (value: string, context: string) => {
-    const digits = value.replace(/-/g, "");
-    if (digits.length !== 10) return false;
+    if (!validateColombiaNIT(value)) return false;
 
     return /colombia|nit|tax|impuesto|tributario|empresa/i.test(context);
   },
@@ -155,11 +165,7 @@ export const PERU_RUC: PIIPattern = {
   severity: "high",
   description: "Peru RUC (Tax ID)",
   validator: (value: string, context: string) => {
-    if (value.length !== 11) return false;
-
-    // RUC starts with 10, 15, 17, or 20
-    const prefix = value.substring(0, 2);
-    if (!["10", "15", "17", "20"].includes(prefix)) return false;
+    if (!validatePeruRUC(value)) return false;
 
     return /peru|perú|ruc|tax|sunat|tributario/i.test(context);
   },
@@ -171,7 +177,8 @@ export const PERU_RUC: PIIPattern = {
  */
 export const VENEZUELA_CEDULA: PIIPattern = {
   type: "VENEZUELA_CEDULA",
-  regex: /\b([VE]-\d{1,8})\b/gi,
+  // Do not match the leading part of a RIF such as V-12345678-1.
+  regex: /\b([VE]-\d{1,8})(?!-\d)\b/gi,
   placeholder: "[VE_CI_{n}]",
   priority: 90,
   severity: "high",
@@ -195,7 +202,9 @@ export const VENEZUELA_CEDULA: PIIPattern = {
  */
 export const VENEZUELA_RIF: PIIPattern = {
   type: "VENEZUELA_RIF",
-  regex: /\b([VEJG]-\d{8,9}-\d{1})\b/gi,
+  // RIF is a letter, eight body digits and a check digit. The widely used
+  // mod-11 check digit is not enforced: SENIAT has not published the rule.
+  regex: /\b([VEJG]-\d{8}-\d{1})\b/gi,
   placeholder: "[VE_RIF_{n}]",
   priority: 90,
   severity: "high",
@@ -221,15 +230,7 @@ export const ECUADOR_CEDULA: PIIPattern = {
   severity: "high",
   description: "Ecuador Cédula de Identidad",
   validator: (value: string, context: string) => {
-    if (value.length !== 10) return false;
-
-    // Province code (first 2 digits) should be 01-24
-    const province = parseInt(value.substring(0, 2));
-    if (province < 1 || province > 24) return false;
-
-    // Third digit should be 0-6 (0-5 for persons, 6 for public sector, 9 for legal entities)
-    const thirdDigit = parseInt(value[2]);
-    if (thirdDigit > 6 && thirdDigit !== 9) return false;
+    if (!validateEcuadorCedula(value)) return false;
 
     return /ecuador|ecuadorian|cédula|cedula|identidad/i.test(context);
   },
@@ -247,23 +248,24 @@ export const URUGUAY_CEDULA: PIIPattern = {
   severity: "high",
   description: "Uruguay Cédula de Identidad",
   validator: (value: string, context: string) => {
-    const digits = value.replace(/[.-]/g, "");
-    if (digits.length !== 8) return false;
+    if (!validateUruguayCedula(value)) return false;
 
     return /uruguay|uruguayan|cédula|cedula|identidad/i.test(context);
   },
 };
 
 export const latinAmericaPatterns: PIIPattern[] = [
-  ARGENTINA_DNI,
+  // Longer, more specific formats run before shorter plain-digit patterns
+  // that can match inside them.
   ARGENTINA_CUIT,
+  ARGENTINA_DNI,
   CHILE_RUT,
-  COLOMBIA_CEDULA,
   COLOMBIA_NIT,
-  PERU_DNI,
+  COLOMBIA_CEDULA,
   PERU_RUC,
-  VENEZUELA_CEDULA,
+  PERU_DNI,
   VENEZUELA_RIF,
+  VENEZUELA_CEDULA,
   ECUADOR_CEDULA,
   URUGUAY_CEDULA,
 ];

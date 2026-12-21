@@ -437,6 +437,146 @@ export function validateAadhaar(aadhaar: string, _context?: string): boolean {
 }
 
 /**
+ * Argentina CUIT/CUIL — weighted mod-11 check digit.
+ * Prefixes: 20, 23, 24, 27 (people); 30, 33, 34 (legal entities).
+ * A result of 10 has no valid check digit and is rejected, matching ARCA's validator.
+ */
+export function validateArgentinaCUIT(
+  cuit: string,
+  _context?: string,
+): boolean {
+  const cleaned = cuit.replace(/[\s.-]/g, "");
+  if (!/^\d{11}$/.test(cleaned)) {
+    return false;
+  }
+
+  const validPrefixes = ["20", "23", "24", "27", "30", "33", "34"];
+  if (!validPrefixes.includes(cleaned.substring(0, 2))) {
+    return false;
+  }
+
+  const weights = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
+  let sum = 0;
+  for (let i = 0; i < 10; i++) {
+    sum += parseInt(cleaned[i], 10) * weights[i];
+  }
+
+  const result = 11 - (sum % 11);
+  if (result === 10) {
+    return false;
+  }
+  const checkDigit = result === 11 ? 0 : result;
+  return checkDigit === parseInt(cleaned[10], 10);
+}
+
+/**
+ * Colombia NIT — DIAN mod-11 verification digit (Orden Administrativa 4 de 1989).
+ * The nine body digits are weighted from the right with 3, 7, 13 ... 41.
+ */
+export function validateColombiaNIT(nit: string, _context?: string): boolean {
+  const cleaned = nit.replace(/[\s.-]/g, "");
+  if (!/^\d{10}$/.test(cleaned)) {
+    return false;
+  }
+
+  const weights = [3, 7, 13, 17, 19, 23, 29, 37, 41];
+  const body = cleaned.substring(0, 9);
+  let sum = 0;
+  for (let i = 0; i < 9; i++) {
+    sum += parseInt(body[8 - i], 10) * weights[i];
+  }
+
+  const remainder = sum % 11;
+  const checkDigit = remainder < 2 ? remainder : 11 - remainder;
+  return checkDigit === parseInt(cleaned[9], 10);
+}
+
+/**
+ * Peru RUC — SUNAT mod-11 check digit.
+ * Prefixes: 10, 15, 17, 20.
+ */
+export function validatePeruRUC(ruc: string, _context?: string): boolean {
+  const cleaned = ruc.replace(/[\s.-]/g, "");
+  if (!/^\d{11}$/.test(cleaned)) {
+    return false;
+  }
+
+  const validPrefixes = ["10", "15", "17", "20"];
+  if (!validPrefixes.includes(cleaned.substring(0, 2))) {
+    return false;
+  }
+
+  const weights = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
+  let sum = 0;
+  for (let i = 0; i < 10; i++) {
+    sum += parseInt(cleaned[i], 10) * weights[i];
+  }
+
+  const checkDigit = (11 - (sum % 11)) % 10;
+  return checkDigit === parseInt(cleaned[10], 10);
+}
+
+/**
+ * Ecuador Cédula de Identidad — mod-10 check digit.
+ * Provinces 01-24 plus 30 and 50 for citizens registered abroad; third digit 0-6.
+ */
+export function validateEcuadorCedula(
+  cedula: string,
+  _context?: string,
+): boolean {
+  const cleaned = cedula.replace(/[\s.-]/g, "");
+  if (!/^\d{10}$/.test(cleaned)) {
+    return false;
+  }
+
+  const province = parseInt(cleaned.substring(0, 2), 10);
+  const validProvince =
+    (province >= 1 && province <= 24) || province === 30 || province === 50;
+  if (!validProvince) {
+    return false;
+  }
+
+  if (parseInt(cleaned[2], 10) > 6) {
+    return false;
+  }
+
+  let sum = 0;
+  for (let i = 0; i < 9; i++) {
+    let product = parseInt(cleaned[i], 10) * (i % 2 === 0 ? 2 : 1);
+    if (product > 9) {
+      product -= 9;
+    }
+    sum += product;
+  }
+
+  const checkDigit = (10 - (sum % 10)) % 10;
+  return checkDigit === parseInt(cleaned[9], 10);
+}
+
+/**
+ * Uruguay Cédula de Identidad — mod-10 check digit.
+ * Seven body digits weighted by 2, 9, 8, 7, 6, 3, 4.
+ */
+export function validateUruguayCedula(
+  cedula: string,
+  _context?: string,
+): boolean {
+  const cleaned = cedula.replace(/[\s.-]/g, "");
+  if (!/^\d{8}$/.test(cleaned)) {
+    return false;
+  }
+
+  const weights = [2, 9, 8, 7, 6, 3, 4];
+  let sum = 0;
+  for (let i = 0; i < 7; i++) {
+    sum += parseInt(cleaned[i], 10) * weights[i];
+  }
+
+  const checkDigit = (10 - (sum % 10)) % 10;
+  return checkDigit === parseInt(cleaned[7], 10);
+}
+
+/**
  * Context-aware name validator to reduce false positives
  */
 export function validateName(name: string, context: string): boolean {
