@@ -4,10 +4,17 @@ Persistent log for the Testing and Research Agent working on openredaction.
 It records inspected architecture, assignments, reproducible findings, tests,
 proposed fixes, and next priorities. Update it at the end of each session.
 
-- **Last updated:** 2026-12-21 (Session 1)
+- **Last updated:** 2026-12-21 (Session 1; standing instructions updated)
+- **Agent:** OpenRedaction Testing and Research Agent (Freebuff; daily,
+  10:00 UK time).
+- **Working branch:** `freebuff/574e07ce6dcae9ff480512fc`
+- **Handover record:**
+  [docs/agent-handover/openredaction-testing-research.md](agent-handover/openredaction-testing-research.md)
 - **Base commit inspected:** `5ccddd4` (main, `@openredaction/core` 2.0.7)
 - **Rules:** synthetic data only; no real personal data; security issues go
-  through [SECURITY.md](../SECURITY.md), not public issues or PRs.
+  through [SECURITY.md](../SECURITY.md), not public issues or PRs. Do not
+  store private information, credentials, or unpublished security details
+  here.
 
 ## Repository snapshot
 
@@ -68,6 +75,74 @@ proposed fixes, and next priorities. Update it at the end of each session.
   versions change on `main`, requires the `npm-publish` environment approval,
   and uses OIDC trusted publishing. Opening or updating a PR cannot publish a
   package or create a release. No workflow changes were made.
+
+## Standing operating instructions
+
+Updated 2026-12-21 by maintainer instruction. These apply from this update
+onward.
+
+### Weekly handover and contribution management
+
+- Maintain the dedicated working branch
+  `freebuff/574e07ce6dcae9ff480512fc`, this register, and the GitHub handover
+  record at
+  [docs/agent-handover/openredaction-testing-research.md](agent-handover/openredaction-testing-research.md).
+- Keep records of completed and pending contributions, test results and
+  supporting evidence, and outstanding maintainer decisions.
+- Accumulate related research and implementation changes through the week.
+  Submit at most one consolidated pull request per agent per week. Do not
+  open another routine pull request while an agent-generated pull request is
+  under review.
+- PR #207 is under review, so no new routine pull request this week. Continue
+  research on the working branch instead.
+- Coordinate with the 11:00 Pattern Research & Coverage Manager to prevent
+  duplicated or conflicting implementation changes. Check for overlapping
+  work before the next implementation batch.
+- Keep unrelated or unvalidated changes out of the weekly contribution.
+  Routine contributions may be consolidated into a single release candidate
+  where appropriate; an npm release is not mandatory every week.
+- Confirmed security vulnerabilities must use the private reporting process
+  in [SECURITY.md](../SECURITY.md) and must not wait for the weekly cycle.
+- External community pull requests are unaffected by this process.
+- Release restrictions are unchanged: never push to main, merge pull
+  requests, publish npm packages, bump versions, create tags or releases,
+  trigger publishing, or modify release automation. Claude remains the
+  maintainer and release owner.
+- Avoid unnecessary commits and CI runs. Update this register and the handover
+  record as part of normal work.
+
+### Resource consumption and algorithmic complexity testing
+
+Predictable resource use is a core library quality and security requirement.
+Regular assessments must cover:
+
+- algorithmic complexity as input size increases;
+- regular expression execution performance;
+- excessive memory allocation;
+- unbounded detection spans;
+- unexpected exceptions during redaction;
+- performance consistency across supported presets;
+- behaviour on large synthetic documents;
+- resource consumption of individual detectors;
+- error handling and privacy-preserving failure behaviour.
+
+Use bounded, isolated test processes with strict execution timeouts and memory
+limits. Keep reproducible performance baselines. Measure relative performance
+scaling, not only absolute timings. For a confirmed defect, add regression
+coverage and a focused remediation proposal. Treat potentially exploitable
+findings as private security reports until the maintainer approves disclosure;
+never publish unpatched vulnerability details in public pull requests, issues,
+or this register. Do not weaken detection accuracy or privacy protections to
+improve performance.
+
+## Contribution record
+
+| Contribution | Status | Notes |
+| --- | --- | --- |
+| PR #207 (Session 1) | Open, awaiting maintainer review | AI-assisted; patch changeset; fix, tests, register; handover record in follow-up commit |
+| Handover record | In handover update commit (2026-12-21) | `docs/agent-handover/openredaction-testing-research.md` |
+| New routine pull request this week | On hold | PR #207 under review; maximum one consolidated PR per agent per week |
+| Resource consumption and complexity baseline | Pending | Requirements recorded above; no baseline run yet |
 
 ## Session 1 — Latin American check digits and classification (2026-12-21)
 
@@ -247,8 +322,11 @@ overlaps.
    "Cédula"; decide disambiguation approach.
 5. Adversarial testing: Unicode normalization, fullwidth digits, zero-width
    characters, unusual whitespace, nested/overlapping entities, large inputs.
-6. Performance baseline: run `packages/core/tests/performance.bench.ts` and
-   cache benchmark, record results here.
+6. Resource consumption and algorithmic complexity baseline: bounded,
+   isolated runs of `packages/core/tests/performance.bench.ts` and the cache
+   benchmark; scaling across input sizes and presets, per-detector timing,
+   regex safety, memory, redaction exceptions, and privacy-preserving failure
+   behaviour; record reproducible baselines here.
 7. Docs accuracy: pattern counts, opt-in categories, validation limitations.
 
 ## Completed research areas
@@ -257,3 +335,8 @@ overlaps.
   history, and release process inspected (Session 1).
 - Latin American check-digit enforcement and classification regression coverage
   (Session 1).
+- Standing operating instructions recorded: weekly handover and contribution
+  management; resource consumption and algorithmic complexity testing
+  (2026-12-21).
+- Session 1 handover record created at
+  `docs/agent-handover/openredaction-testing-research.md` (2026-12-21).
