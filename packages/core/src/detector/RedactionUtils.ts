@@ -1,3 +1,5 @@
+import { foldCase, StringMatcher } from "./StringMatcher";
+
 export function escapeRegex(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -14,35 +16,144 @@ interface Redaction {
  * Each detection is replaced at its own position first. Other copies of the
  * same value are then replaced too, so a value repeated without its context
  * keyword does not leak, but only where the copy stands alone: never inside a
- * longer run of letters or digits ("NORD-12345678" inside "NORD-123456789").
+ * longer run of letters or digits ("NORD-12345678" inside "NORD-123456789"),
+ * and never inside a span that was already replaced.
+ *
+ * Runs in time linear in the text and the detected values: copies are found
+ * with one multi-string scan, not a RegExp per value, so a long or repeated
+ * value cannot make redaction slow or throw.
  */
 export function applyRedactions(text: string, detections: Redaction[]): string {
   const byStartDesc = detections
     .filter((d) => d.value)
     .sort((a, b) => b.position[0] - a.position[0]);
 
-  let redacted = text;
+  const spans: Span[] = [];
   let lowestReplacedStart = Number.POSITIVE_INFINITY;
 
   for (const { value, placeholder, position } of byStartDesc) {
     const [start, end] = position;
     const fitsUnreplaced = end <= lowestReplacedStart;
 
-    if (fitsUnreplaced && redacted.slice(start, end) === value) {
-      redacted = redacted.slice(0, start) + placeholder + redacted.slice(end);
+    if (fitsUnreplaced && text.slice(start, end) === value) {
+      spans.push({ start, end, placeholder });
       lowestReplacedStart = start;
     }
   }
 
-  for (const { value, placeholder } of byStartDesc) {
-    const standalone = new RegExp(
-      `(?<![\\p{L}\\p{N}])${escapeRegex(value)}(?![\\p{L}\\p{N}])`,
-      "giu",
-    );
-    redacted = redacted.replace(standalone, placeholder);
+  spans.reverse();
+
+  return splice(text, [
+    ...spans,
+    ...findStandaloneCopies(text, byStartDesc, spans),
+  ]);
+}
+
+interface Span {
+  start: number;
+  end: number;
+  placeholder: string;
+}
+
+const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
+
+function isLetterOrDigitAt(
+  text: string,
+  index: number,
+  before: boolean,
+): boolean {
+  if (index < 0 || index >= text.length) {
+    return false;
   }
 
-  return redacted;
+  const codePoint =
+    before && index > 0 && /[\uDC00-\uDFFF]/.test(text[index])
+      ? text.slice(index - 1, index + 1)
+      : String.fromCodePoint(text.codePointAt(index) as number);
+
+  return LETTER_OR_DIGIT.test(codePoint);
+}
+
+/**
+ * Copies of detected values outside `taken`, standing alone, leftmost and then
+ * longest first, never overlapping each other.
+ */
+function findStandaloneCopies(
+  text: string,
+  detections: Redaction[],
+  taken: Span[],
+): Span[] {
+  const placeholderFor = new Map<string, string>();
+
+  for (const { value, placeholder } of detections) {
+    const key = foldCase(value);
+
+    if (!placeholderFor.has(key)) {
+      placeholderFor.set(key, placeholder);
+    }
+  }
+
+  if (placeholderFor.size === 0) {
+    return [];
+  }
+
+  // takenBefore[i]: how many units before index i are already replaced.
+  const takenBefore = new Uint32Array(text.length + 1);
+  let takenIndex = 0;
+
+  for (let i = 0; i < text.length; i++) {
+    while (takenIndex < taken.length && taken[takenIndex].end <= i) {
+      takenIndex++;
+    }
+
+    const inTaken = takenIndex < taken.length && taken[takenIndex].start <= i;
+    takenBefore[i + 1] = takenBefore[i] + (inTaken ? 1 : 0);
+  }
+
+  const candidates = new StringMatcher(placeholderFor.keys())
+    .findAll(text)
+    .filter(
+      ({ start, end }) =>
+        !isLetterOrDigitAt(text, start - 1, true) &&
+        !isLetterOrDigitAt(text, end, false),
+    )
+    .sort((a, b) => a.start - b.start || b.end - a.end);
+
+  const copies: Span[] = [];
+  let lastEnd = 0;
+
+  for (const { start, end, needle } of candidates) {
+    const overlapsTaken = takenBefore[end] - takenBefore[start] > 0;
+
+    if (start < lastEnd || overlapsTaken) {
+      continue;
+    }
+
+    copies.push({
+      start,
+      end,
+      placeholder: placeholderFor.get(needle) as string,
+    });
+    lastEnd = end;
+  }
+
+  return copies;
+}
+
+/** Replace non-overlapping spans in one pass. */
+function splice(text: string, spans: Span[]): string {
+  const parts: string[] = [];
+  let cursor = 0;
+
+  for (const { start, end, placeholder } of spans.sort(
+    (a, b) => a.start - b.start,
+  )) {
+    parts.push(text.slice(cursor, start), placeholder);
+    cursor = end;
+  }
+  parts.push(text.slice(cursor));
+
+  return parts.join("");
 }
 
 export function restoreRedacted(

@@ -12,7 +12,7 @@ export const personalPatterns: PIIPattern[] = [
   {
     type: "EMAIL",
     regex:
-      /\b[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\b/g,
+      /\b[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\b/g,
     priority: 100,
     validator: (value: string, context: string) => {
       // Basic email validation
@@ -55,7 +55,7 @@ export const personalPatterns: PIIPattern[] = [
     // particles ("Jan van der Berg"); allowing any lowercase word turned phrases
     // like "Refund request" or "Call me on" into names.
     regex:
-      /\b(?:(?:Mr|Mrs|Ms|Miss|Dr|Prof|Professor|Sir|Madam|Lady|Lord|Rev|Father|Sister|Brother)\.?\s+)?(?!(?:Contact|Call|Email|Ask|Tell|Thank|Thanks|Dear|Hi|Hello|Hey|Please|Ping|Message|Text)\s)((?:[A-Z][a-z'’.-]+|[A-Z]{2,})(?:\s+(?:[A-Z][a-z'’.-]+|[A-Z]{2,}|(?:van|von|der|den|de|del|della|da|di|du|la|le|bin|binti|al|el|ter|ten)(?=\s+(?:[A-Z]|van|von|der|den|de|la|le)))){1,4})(?:\s+(?:Jr|Sr|II|III|IV|PhD|MD|Esq|DDS|DVM|MBA|CPA)\.?)?\b/g,
+      /\b(?:(?:Mr|Mrs|Ms|Miss|Dr|Prof|Professor|Sir|Madam|Lady|Lord|Rev|Father|Sister|Brother)\.?\s{1,3})?(?!(?:Contact|Call|Email|Ask|Tell|Thank|Thanks|Dear|Hi|Hello|Hey|Please|Ping|Message|Text)\s)((?:[A-Z][a-z'’.-]+|[A-Z]{2,})(?:\s{1,3}(?:[A-Z][a-z'’.-]+|[A-Z]{2,}|(?:van|von|der|den|de|del|della|da|di|du|la|le|bin|binti|al|el|ter|ten)(?=\s{1,3}(?:[A-Z]|van|von|der|den|de|la|le)))){1,4})(?:\s{1,3}(?:Jr|Sr|II|III|IV|PhD|MD|Esq|DDS|DVM|MBA|CPA)\.?)?\b/g,
     priority: 50,
     validator: (value: string, context: string) => {
       const words = value.trim().split(/\s+/);

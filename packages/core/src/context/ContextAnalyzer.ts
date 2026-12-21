@@ -86,26 +86,36 @@ function extractSentence(
   return text.substring(sentenceStart, sentenceEnd).trim();
 }
 
+/**
+ * How far to look for a sentence boundary. Unpunctuated text would otherwise
+ * make every detection scan the whole document (quadratic in detections).
+ */
+const MAX_SENTENCE_SCAN = 500;
+
 function findSentenceStart(text: string, pos: number): number {
+  const limit = Math.max(0, pos - MAX_SENTENCE_SCAN);
+
   // Look backwards for sentence boundary
-  for (let i = pos - 1; i >= 0; i--) {
+  for (let i = pos - 1; i >= limit; i--) {
     const char = text[i];
     if (char === "." || char === "!" || char === "?" || char === "\n") {
       return i + 1;
     }
   }
-  return 0; // Start of document
+  return limit; // Start of document, or of the scan window
 }
 
 function findSentenceEnd(text: string, pos: number): number {
+  const limit = Math.min(text.length, pos + MAX_SENTENCE_SCAN);
+
   // Look forwards for sentence boundary
-  for (let i = pos; i < text.length; i++) {
+  for (let i = pos; i < limit; i++) {
     const char = text[i];
     if (char === "." || char === "!" || char === "?" || char === "\n") {
       return i + 1;
     }
   }
-  return text.length; // End of document
+  return limit; // End of document, or of the scan window
 }
 
 /**
