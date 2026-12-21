@@ -153,6 +153,11 @@ describe("Validators", () => {
   });
 
   describe("validateEmail", () => {
+    it("still enforces the RFC 5321 length limits", () => {
+      expect(validateEmail(`${"a".repeat(64)}@example.com`)).toBe(true);
+      expect(validateEmail(`${"a".repeat(65)}@example.com`)).toBe(false);
+    });
+
     it("should validate correct emails", () => {
       expect(validateEmail("test@example.com")).toBe(true);
       expect(validateEmail("user.name+tag@example.co.uk")).toBe(true);

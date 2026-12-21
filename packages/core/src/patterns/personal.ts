@@ -3,7 +3,7 @@
  */
 
 import type { PIIPattern } from "../types";
-import { validateEmail, validateName } from "../validators";
+import { isEmailShaped, validateName } from "../validators";
 
 const STREET_SUFFIX =
   /^(?:Street|St|Road|Rd|Avenue|Ave|Lane|Ln|Drive|Dr|Close|Way|Place|Court|Crescent|Terrace|Boulevard|Blvd|Square|Gardens|Hill|Row|Mews)\.?$/;
@@ -20,8 +20,8 @@ export const personalPatterns: PIIPattern[] = [
       /(?<![a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]{256})\b[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\b/g,
     priority: 100,
     validator: (value: string, context: string) => {
-      // Basic email validation
-      if (!validateEmail(value)) {
+      // Shape only: an address too long for RFC 5321 is still personal data.
+      if (!isEmailShaped(value)) {
         return false;
       }
 

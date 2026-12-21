@@ -112,6 +112,16 @@ describe("Detection boundaries", () => {
     );
   });
 
+  it.each([65, 300])(
+    "redacts an email with a %i-character local part, beyond RFC 5321",
+    async (length) => {
+      const email = `${"a".repeat(length)}@business.co.uk`;
+      const { redacted } = await detector.detect(`Email: ${email} today`);
+
+      expect(redacted).toMatch(/^Email: \[EMAIL_\d+\] today$/);
+    },
+  );
+
   it("detects an email with a 64-character local part", async () => {
     const email = `${"a".repeat(64)}@business.co.uk`;
     const { detections } = await detector.detect(`Email: ${email}`);
