@@ -117,6 +117,15 @@ describe("INDIAN_AADHAAR detection", () => {
       ]);
     });
 
+    it("detects numbers separated by line breaks", async () => {
+      const text = `Aadhaar: ${VALID.spaced}\n2. Address line\nUIDAI: ${VALID.hyphenated}\n${VALID.compact}`;
+      expect(await detect(text)).toEqual([
+        VALID.spaced,
+        VALID.hyphenated,
+        VALID.compact,
+      ]);
+    });
+
     it("redacts the detected value", async () => {
       const result = await shield.detect(`Aadhaar: ${VALID.spaced}`);
       expect(result.redacted).not.toContain(VALID.spaced);

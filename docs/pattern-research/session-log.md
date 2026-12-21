@@ -42,6 +42,9 @@ Digital Health Agency conformance profile.
 - Boundary guards reject a match that starts or ends inside a longer digit
   group (for example, the trailing 12 digits of a 4-4-4-4 grouped number),
   including when groups are separated by repeated or mixed spaces or hyphens.
+- Separators and continuation guards use inline whitespace only, so line
+  breaks end a group. A number followed by a newline and a numbered list item,
+  and numbers on consecutive lines, are still detected.
 - Context matching no longer accepts the substring `uid` inside ordinary words
   such as "guidance"; it uses a word boundary and also accepts `uidai` and
   Hindi `आधार`.
@@ -72,19 +75,19 @@ authoritative sources, formats and proposed next steps.
 
 **Tests added / improved:**
 
-- New `packages/core/tests/aadhaar-pattern.test.ts`: 46 tests covering
+- New `packages/core/tests/aadhaar-pattern.test.ts`: 47 tests covering
   Verhoeff single-digit and adjacent-transposition errors, valid synthetic
   numbers, leading 0/1 rejection, wrong check digits, boundary cases
   (compact and grouped longer numbers with repeated/mixed separators,
-  adjacent letters, trailing punctuation), formatting variations (space,
-  hyphen, NBSP), context (English, Hindi, UIDAI, standalone UID, "guidance"
-  false unlock), false positives, redaction, and a bounded-resource scan that
-  runs both the regex and validator on 1,000 near-matching numbers.
+  adjacent letters, trailing punctuation, line breaks), formatting variations
+  (space, hyphen, NBSP), context (English, Hindi, UIDAI, standalone UID,
+  "guidance" false unlock), false positives, redaction, and a bounded-resource
+  scan that runs both the regex and validator on 1,000 near-matching numbers.
 - `packages/core/tests/validators.test.ts`: added `validateVerhoeff` and
   `validateAadhaar` checks.
 
 **Test results:** `@openredaction/core`: `bun run lint`, `bun run typecheck`
-and `bun run build` passed. Full core test suite: 35 test files passed; 2,098
+and `bun run build` passed. Full core test suite: 35 test files passed; 2,099
 tests passed plus 35 existing expected failures (`it.fails`). Root
 `bun run lint` (8/8 tasks), `bun run build` (8/8 tasks), `bun run typecheck`
 (8/8 tasks) and `bun run test` (8/8 tasks) passed after the build.
@@ -121,9 +124,10 @@ against `main`; linked to issue #75. Changeset included for `@openredaction/core
 - The leading-digit 2–9 rule comes from an archived UIDAI seeding document; a
   current UIDAI-hosted statement was not located.
 - Masked Aadhaar and 16-digit Aadhaar VID are not covered.
-- The boundary guards are conservative: a valid number followed by whitespace
-  and further digits (for example a year, or a second number separated only by
-  spaces) is not detected, to avoid captures inside 4-4-4-4 grouped numbers.
+- The boundary guards are conservative: a valid number followed by inline
+  whitespace or a hyphen and further digits (for example a year, or a second
+  number separated only by spaces or hyphens) is not detected, to avoid
+  captures inside 4-4-4-4 grouped numbers. Line breaks do not block detection.
 - Repository settings for the `npm-publish` environment (required reviewer,
   `main`-only deployment) and branch protection cannot be read from this
   environment; they must stay enabled.
