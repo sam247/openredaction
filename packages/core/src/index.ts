@@ -227,18 +227,23 @@ export {
 // Validators
 export {
   validateAadhaar,
+  validateArgentinaCUIT,
   validateAustralianTFN,
   validateCanadianSIN,
+  validateColombiaNIT,
+  validateEcuadorCedula,
   validateEmail,
   validateIBAN,
   validateLuhn,
   validateName,
   validateNHS,
   validateNINO,
+  validatePeruRUC,
   validateRoutingNumber,
   validateSortCode,
   validateSSN,
   validateSWIFTBIC,
   validateUKPassport,
+  validateUruguayCedula,
   validateVerhoeff,
 } from "./validators";
