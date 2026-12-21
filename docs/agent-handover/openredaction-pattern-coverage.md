@@ -12,6 +12,10 @@ Tracking issue: [#75](https://github.com/sam247/openredaction/issues/75)
 - **Active branch:** `freebuff/f90b48172fe920147d697392`
 - **Latest completed implementation batch commit:** `fb32076`
   (`fix(core): keep Aadhaar boundary guards within a line`)
+- **Handover update commits:** documentation-only commits on the active branch
+  after `fb32076`; run
+  `git log --oneline -- docs/agent-handover/openredaction-pattern-coverage.md`
+  to list them.
 - **Date of completed batch:** 2026-12-21
 - **Open pull request:** [#208](https://github.com/sam247/openredaction/pull/208)
   (`fix(core): harden Aadhaar validation and add pattern research registers`)
@@ -176,6 +180,10 @@ All test fixtures are synthetic. No real personal identifiers are stored.
   specifications.
 - Missing identifiers (PAN, EPIC, driving licence, passport, ABHA, UAN) have
   research notes only; no implementation or synthetic fixture set exists yet.
+- Local test runs used the branch tree only. At handover the branch was 3
+  commits behind `main` (`652371c` release and bounded-scan commits `a0e6ee1`,
+  `39cc77f`); no local merged-state test run was recorded. Use the GitHub
+  pull-request checks as the authoritative merged-state signal before merge.
 - No tests were run on real-world documents or production data, by design.
 
 ## Outstanding approvals and maintainer decisions
@@ -223,9 +231,10 @@ registers and handover are Markdown and JSON files stored in git.
   2 validator tests, patch changeset, register generator, research registers,
   release-safety record and contributor attribution. All GitHub checks pass at
   `fb32076`.
-- Handover file and the related `README.md`, `session-log.md` and
-  `docs/PUBLISHING.md` documentation updates. These are documentation-only
-  changes in the handover commit.
+- Handover file, `README.md` and `session-log.md` updates in the handover
+  documentation commits. These are documentation-only changes.
+  `docs/PUBLISHING.md` changed earlier in PR #208 (commit `7d177ee`), not in
+  the handover commit.
 - No database changes and no release automation changes are included.
 
 ## Changes that must remain on hold

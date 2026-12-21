@@ -158,7 +158,12 @@ memory profile across presets is still pending and is recorded in the handover.
 - False-positive examples.
 - False-negative regression cases.
 - Validator and checksum tests where applicable.
-- Resource-consumption check: bounded test process with strict execution timeout and memory limit; cover algorithmic scaling, regex execution, memory, unbounded spans, presets and large synthetic documents; report relative scaling rather than absolute times.
+- Resource-consumption check:
+  - run in a bounded test process with a strict execution timeout and memory
+    limit;
+  - cover algorithmic scaling, regex execution, memory allocation, unbounded
+    detection spans, performance across presets and large synthetic documents;
+  - report relative scaling rather than absolute times.
 - Changeset for user-facing package behaviour changes.
 - Do not weaken existing tests to make a change pass.
 - Keep the change independently reviewable and reproducible by the testing
