@@ -1,10 +1,21 @@
 # @openredaction/core
 
+## 2.0.9
+
+### Patch Changes
+
+- [#207](https://github.com/sam247/openredaction/pull/207) [`265a7b0`](https://github.com/sam247/openredaction/commit/265a7b0e537dbbfbc91180a7558acd080c41329d) Thanks [@sam247](https://github.com/sam247)! - Harden Latin American ID detection: enforce check digits for Argentina CUIT/CUIL, Colombia NIT, Peru RUC, Ecuador cédula and Uruguay cédula, reject all-same-digit CNPJs, and stop CUIT/RIF values from being classified as DNI/cédula.
+
+- [#208](https://github.com/sam247/openredaction/pull/208) [`7d177ee`](https://github.com/sam247/openredaction/commit/7d177ee9ed4fa05b2c7f00f95f40f9399ab008f3) Thanks [@sam247](https://github.com/sam247)! - Harden Indian AADHAAR detection: require a leading digit from 2 to 9, validate the Verhoeff check digit, support hyphen and non-breaking-space separators, reject partial matches inside longer numbers, and narrow context matching so words such as "guidance" do not unlock the pattern.
+
+- [#211](https://github.com/sam247/openredaction/pull/211) [`960c04c`](https://github.com/sam247/openredaction/commit/960c04c6755c8c29617d5b8d5fad3884e987fcdb) Thanks [@sam247](https://github.com/sam247)! - Redact email addresses whose local part is longer than 64 characters. They were matched but then rejected by the RFC 5321 length check, so they stayed in the output. `validateEmail` still enforces the RFC limits.
+
 ## 2.0.8
 
 ### Patch Changes
 
 - a0e6ee1: Security: fix denial of service in `detect()` on crafted input (GHSA-8wc7-mqpm-4xjq).
+
   - `detect()` now runs in linear time on long runs of whitespace, hyphens or dots, and on text with many detections and no punctuation.
   - Redaction no longer throws `Regular expression too large` on very long detected values. Repeated copies of a value are found in one linear scan instead of a RegExp per value, and never inside a placeholder that was already inserted.
   - NAME no longer joins words across more than three whitespace characters.
