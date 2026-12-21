@@ -1,0 +1,104 @@
+# Pattern research session log
+
+Dated record of daily pattern research sessions. Newest entries go at the top.
+
+## 2026-12-21 — Initial inventory and India: Aadhaar hardening
+
+**Assignment:** Establish the persistent pattern coverage registers, verify PR
+release safety, and harden one identifier in depth: Indian Aadhaar
+(`INDIAN_AADHAAR`).
+
+**Country / identifier family researched:** India · national identification
+number (Aadhaar).
+
+**Patterns reviewed:** `INDIAN_AADHAAR` in full. Triage review of existing
+validators recorded in `missing-identifiers.md` (Germany tax ID, French NIR,
+Israel ID, Turkey ID, South Africa ID, Egypt ID, Kuwait Civil ID, Australian
+Medicare, New Zealand IRD, Argentina CUIT, Indonesia NIK).
+
+**Confirmed accuracy improvements (INDIAN_AADHAAR):**
+
+- Validator now enforces the 12-digit structure, a leading digit from 2 to 9,
+  and the Verhoeff check digit. The previous validator only checked length,
+  digits and context, despite describing a Verhoeff checksum.
+- Regex now accepts space, hyphen, non-breaking-space or no separator between
+  the three 4-digit groups.
+- Boundary guards reject a match that starts or ends inside a longer digit
+  group (for example, the trailing 12 digits of a 4-4-4-4 grouped number).
+- Context matching no longer accepts the substring `uid` inside ordinary words
+  such as "guidance"; it uses a word boundary and also accepts `uidai` and
+  Hindi `आधार`.
+
+**Missing identifiers identified:** PAN, EPIC/Voter ID, Driving Licence, Indian
+Passport, ABHA number; UAN queued. See `missing-identifiers.md` for
+authoritative sources, formats and proposed next steps.
+
+**Authoritative sources consulted (2026-12-21):**
+
+- Aadhaar Act 2016, s.4(4) — twelve-digit identification number:
+  <https://indiacode.gov.in/server/api/core/bitstreams/afb4d7e0-3925-4b37-b1d0-e1398b13e939/content>
+- UIDAI circular on Virtual ID, UID Token and Limited KYC — VID last digit uses
+  the Verhoeff checksum "as in Aadhaar number":
+  <https://www.uidai.gov.in/images/46Circular_for_Implementation_of_Virtual_ID_UID_Token_and_Limited_KYC_0001_compressed.pdf>
+- UIDAI "Approach for Aadhaar Seeding" (June 2015, archived copy) — 12 digits,
+  cannot start with 0 or 1, Verhoeff check:
+  <https://ia801601.us.archive.org/13/items/aadhaar_seeding_june_2015_v1.1/aadhaar_seeding_june_2015_v1.1.pdf>
+- UIDAI Aadhaar Handbook 2026:
+  <https://uidai.gov.in/images/LR_Aadhaar_Handbook_2026.pdf>
+- Aadhaar (Authentication and Offline Verification) Regulations, 2021 (updated
+  2025) — masking obligations for physical copies:
+  <https://uidai.gov.in/images/The_Aadhaar_Authentication_and_Offline_Verifications_Regulations_2021-_Clean_copy-30122025.pdf>
+- India missing-identifier sources are listed in `missing-identifiers.md`
+  (Income Tax Department, Election Commission of India, MoRTH, Embassy of India
+  Yerevan / BRIC, ABDM, MoSPI).
+
+**Tests added / improved:**
+
+- New `packages/core/tests/aadhaar-pattern.test.ts`: 40 tests covering
+  Verhoeff single-digit and adjacent-transposition errors, valid synthetic
+  numbers, leading 0/1 rejection, wrong check digits, boundary cases
+  (compact and grouped longer numbers, adjacent letters), formatting variations
+  (space, hyphen, NBSP), context (English, Hindi, UIDAI, standalone UID,
+  "guidance" false unlock), false positives, redaction, and a bounded-resource
+  scan.
+- `packages/core/tests/validators.test.ts`: added `validateVerhoeff` and
+  `validateAadhaar` checks.
+
+**Test results:** `@openredaction/core`: `bun run lint`, `bun run typecheck`
+and `bun run build` passed. Full core test suite: 35 test files passed; 2,092
+tests passed plus 35 existing expected failures (`it.fails`). Root
+`bun run build` (8/8 tasks) and `bun run typecheck` (8/8 tasks) passed after the
+build.
+
+**Pull request:** opened from this chat's feature branch
+(`freebuff/f90b48172fe920147d697392`) against `main`; linked to issue #75.
+Changeset included for `@openredaction/core` (patch).
+
+**Register progress:**
+
+- Coverage register generated from `allPatterns`: 580 definitions, 576 unique
+  identifiers; 477 definitions have a validator; 4 duplicate identifiers
+  (`EMPLOYEE_ID`, `CONTRACT_REFERENCE`, `SUPPLIER_ID`, `RFQ_NUMBER`).
+- 88 unique identifiers are named in at least one test file (name-scan
+  heuristic baseline).
+- `INDIAN_AADHAAR` marked reviewed (2026-12-21).
+- Release-safety verification recorded in `README.md` and
+  `docs/PUBLISHING.md`: pull requests and feature-branch pushes cannot trigger
+  npm publishing or release workflows.
+- Session-start GitHub check: open issues #75 and #140; open pull requests:
+  #206 (Dependabot CodeQL action bump). No open pattern pull requests and no
+  overlapping work.
+
+**Blockers and uncertainties:**
+
+- Verhoeff validation is syntactic; it cannot prove UIDAI issued a number.
+- The leading-digit 2–9 rule comes from an archived UIDAI seeding document; a
+  current UIDAI-hosted statement was not located.
+- Masked Aadhaar and 16-digit Aadhaar VID are not covered.
+- Repository settings for the `npm-publish` environment (required reviewer,
+  `main`-only deployment) and branch protection cannot be read from this
+  environment; they must stay enabled.
+
+**Next planned assignment:** Europe — harden `GERMAN_TAX_ID` (ISO 7064
+MOD 11,10 check digit) and `FRENCH_SOCIAL_SECURITY` (mod-97 key and date
+rules). First queued missing-identifier candidate: India PAN.

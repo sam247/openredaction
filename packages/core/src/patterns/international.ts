@@ -4,6 +4,7 @@
  */
 
 import type { PIIPattern } from "../types";
+import { validateAadhaar } from "../validators";
 import { africaPatterns } from "./international/africa";
 import { centralAsiaPatterns } from "./international/central-asia";
 import { easternEuropePatterns } from "./international/eastern-europe";
@@ -311,26 +312,27 @@ export const POLISH_PESEL: PIIPattern = {
 
 /**
  * Indian Aadhaar Number
- * Format: 12 digits with checksum (Verhoeff algorithm)
+ * Format: 12 digits, first digit 2-9, Verhoeff check digit (last digit).
+ * Printed as three groups of four digits, sometimes with hyphens.
  */
 export const INDIAN_AADHAAR: PIIPattern = {
   type: "INDIAN_AADHAAR",
-  regex: /\b(\d{4}\s?\d{4}\s?\d{4})\b/g,
+  regex:
+    /(?<!\d[\s\u00A0-])\b([2-9]\d{3}[\s\u00A0-]?\d{4}[\s\u00A0-]?\d{4})\b(?![\s\u00A0-]?\d)/g,
   placeholder: "[IN_AADHAAR_{n}]",
   priority: 95,
   severity: "high",
   description: "Indian Aadhaar Number",
   validator: (value: string, context: string) => {
-    const cleaned = value.replace(/\s/g, "");
+    if (!validateAadhaar(value)) {
+      return false;
+    }
 
-    // Must be in Indian context
-    const relevantContext = /aadhaar|aadhar|india|indian|uid/i.test(context);
-    if (!relevantContext) return false;
-
-    // Verhoeff checksum validation (simplified)
-    // Full implementation would require multiplication and permutation tables
-    // For now, basic length and format check
-    return cleaned.length === 12 && /^\d{12}$/.test(cleaned);
+    // Must be in Indian/Aadhaar context. Use a word boundary for "uid" so
+    // words such as "guidance" do not unlock the pattern.
+    const relevantContext =
+      /aadhaar|aadhar|आधार|uidai|\buid\b|india|indian/i.test(context);
+    return relevantContext;
   },
 };
 

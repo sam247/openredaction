@@ -367,6 +367,74 @@ export function validateAustralianTFN(tfn: string, _context?: string): boolean {
 }
 
 /**
+ * Verhoeff checksum tables (dihedral group D5).
+ * The checksum detects every single-digit error and every adjacent transposition.
+ */
+const VERHOEFF_D: readonly (readonly number[])[] = [
+  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  [1, 2, 3, 4, 0, 6, 7, 8, 9, 5],
+  [2, 3, 4, 0, 1, 7, 8, 9, 5, 6],
+  [3, 4, 0, 1, 2, 8, 9, 5, 6, 7],
+  [4, 0, 1, 2, 3, 9, 5, 6, 7, 8],
+  [5, 9, 8, 7, 6, 0, 4, 3, 2, 1],
+  [6, 5, 9, 8, 7, 1, 0, 4, 3, 2],
+  [7, 6, 5, 9, 8, 2, 1, 0, 4, 3],
+  [8, 7, 6, 5, 9, 3, 2, 1, 0, 4],
+  [9, 8, 7, 6, 5, 4, 3, 2, 1, 0],
+];
+
+const VERHOEFF_P: readonly (readonly number[])[] = [
+  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  [1, 5, 7, 6, 2, 8, 3, 0, 9, 4],
+  [5, 8, 0, 3, 7, 9, 6, 1, 4, 2],
+  [8, 9, 1, 6, 0, 4, 3, 5, 2, 7],
+  [9, 4, 5, 3, 1, 2, 6, 8, 7, 0],
+  [4, 2, 8, 6, 5, 7, 3, 9, 0, 1],
+  [2, 7, 9, 3, 8, 0, 6, 4, 1, 5],
+  [7, 0, 4, 6, 9, 1, 3, 2, 5, 8],
+];
+
+/**
+ * Verhoeff checksum validation.
+ * Returns true when the digit string ends in a valid Verhoeff check digit.
+ */
+export function validateVerhoeff(value: string, _context?: string): boolean {
+  if (!/^\d+$/.test(value)) {
+    return false;
+  }
+
+  let checksum = 0;
+  const digits = value.split("").reverse();
+
+  for (let i = 0; i < digits.length; i++) {
+    checksum = VERHOEFF_D[checksum][VERHOEFF_P[i % 8][Number(digits[i])]];
+  }
+
+  return checksum === 0;
+}
+
+/**
+ * Indian Aadhaar number validator.
+ * 12 digits, first digit 2-9, last digit is a Verhoeff check digit.
+ *
+ * References:
+ * - Aadhaar Act 2016 s.4(4) (twelve-digit identification number)
+ * - UIDAI circular on Virtual ID (Verhoeff checksum "as in Aadhaar number")
+ * - UIDAI Aadhaar seeding guidance (number cannot start with 0 or 1)
+ *
+ * This is a syntactic check and does not prove that UIDAI issued the number.
+ */
+export function validateAadhaar(aadhaar: string, _context?: string): boolean {
+  const cleaned = aadhaar.replace(/[\s\u00A0-]/g, "");
+
+  if (!/^[2-9]\d{11}$/.test(cleaned)) {
+    return false;
+  }
+
+  return validateVerhoeff(cleaned);
+}
+
+/**
  * Context-aware name validator to reduce false positives
  */
 export function validateName(name: string, context: string): boolean {

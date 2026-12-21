@@ -43,6 +43,17 @@ Routine pushes to `main` do **not** request approval. A lightweight `decide` job
 - `packages/*/package.json` versions changed in the push (typical Version Packages merge), or
 - someone ran **Publish → workflow_dispatch** with a reason
 
+### Pull request safety
+
+Verified on 2026-12-21 against the workflow files in `.github/workflows`: pull
+requests run only `ci.yml` (lint, tests, build, consumer smoke) and `codeql.yml`.
+Neither workflow triggers publishing or grants OIDC publish permission.
+`publish.yml`, `release.yml` and `deprecate-broken.yml` run only on pushes to
+`main` or manual dispatch, and the publish job waits on the `npm-publish`
+environment approval. Opening or updating a pull request, or pushing to a
+feature branch, cannot publish to npm. Keep the `npm-publish` required reviewer
+and `main`-only deployment restriction enabled in repository settings.
+
 ### Approval flow
 
 1. Merge a feature PR that includes a changeset
