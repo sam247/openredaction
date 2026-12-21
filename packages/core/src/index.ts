@@ -226,6 +226,7 @@ export {
 
 // Validators
 export {
+  validateAadhaar,
   validateAustralianTFN,
   validateCanadianSIN,
   validateEmail,
@@ -239,4 +240,5 @@ export {
   validateSSN,
   validateSWIFTBIC,
   validateUKPassport,
+  validateVerhoeff,
 } from "./validators";

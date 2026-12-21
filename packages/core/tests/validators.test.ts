@@ -2,6 +2,7 @@ import { getCountrySpecifications } from "ibantools";
 import { describe, expect, it } from "vitest";
 import {
   IBAN_LENGTHS,
+  validateAadhaar,
   validateAustralianTFN,
   validateCanadianSIN,
   validateEmail,
@@ -13,6 +14,7 @@ import {
   validateSortCode,
   validateSSN,
   validateSWIFTBIC,
+  validateVerhoeff,
 } from "../src/validators";
 
 describe("Validators", () => {
@@ -246,6 +248,19 @@ describe("Validators", () => {
     it("should reject invalid TFNs", () => {
       expect(validateAustralianTFN("12345678")).toBe(false);
       expect(validateAustralianTFN("123456789")).toBe(false);
+    });
+  });
+
+  describe("validateVerhoeff and validateAadhaar", () => {
+    it("validates Verhoeff check digits", () => {
+      expect(validateVerhoeff("2363")).toBe(true);
+      expect(validateVerhoeff("2364")).toBe(false);
+    });
+
+    it("validates synthetic Aadhaar numbers", () => {
+      expect(validateAadhaar("2345 6789 0124")).toBe(true);
+      expect(validateAadhaar("2345 6789 0125")).toBe(false);
+      expect(validateAadhaar("1234 5678 9010")).toBe(false);
     });
   });
 });
