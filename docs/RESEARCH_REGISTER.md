@@ -147,9 +147,16 @@ overlaps.
 - Before: 34 files, 2,050 passed, 35 expected fail.
 - After: 35 files, 2,127 passed (+77), 35 expected fail;
   `tsc --noEmit`, Biome, targeted tests pass.
-- `packages/core` build and attw check pass. Root `turbo run lint` could not
-  run in the sandbox because `/workspace/.turbo/cache` is not writable; direct
-  core Biome lint passed.
+- Root checks pass with `TURBO_CACHE_DIR=/tmp/turbo-cache`: `bun run lint`
+  (8/8), `bun run build` (8/8, attw clean), `bun run typecheck` (8/8),
+  `bun run test` (8/8). The override is needed only because the sandbox
+  cannot write `/workspace/.turbo/cache`; CI uses the default cache path.
+
+### Pull request
+
+- PR #207: https://github.com/sam247/openredaction/pull/207 — open, awaiting
+  maintainer review. AI-assisted contribution; patch changeset included.
+- Outstanding agent-generated PRs: 1 of 3 (#207).
 
 ### Compatibility and limitations
 
