@@ -18,8 +18,9 @@ import {
  */
 export const ARGENTINA_DNI: PIIPattern = {
   type: "ARGENTINA_DNI",
-  // Avoid matching the eight-digit body of a hyphenated CUIT/CUIL.
-  regex: /(?<![-\d])(\d{7,8})(?![-\d])/g,
+  // Standalone digits only, and not the body of a CUIT/CUIL (XX-XXXXXXXX-X).
+  // A label joined by a hyphen ("DNI-30123456") still matches.
+  regex: /\b(?<!\d{2}-)(\d{7,8})(?!-\d\b)\b/g,
   placeholder: "[AR_DNI_{n}]",
   priority: 90,
   severity: "high",

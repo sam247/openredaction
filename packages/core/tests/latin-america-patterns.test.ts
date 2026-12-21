@@ -75,8 +75,15 @@ describe("Latin American ID detection", () => {
     it.each([
       ["Argentina DNI 30123456", "30123456"],
       ["DNI: 30123456", "30123456"],
+      ["DNI-30123456", "30123456"],
     ])("detects a standalone DNI: %s", async (text, value) => {
       expect(await detectAll(dni, text)).toEqual([["ARGENTINA_DNI", value]]);
+    });
+
+    it("does not extract a DNI from inside an alphanumeric code", async () => {
+      expect(
+        await detectTypes(dni, "Argentina order ABC12345678XYZ"),
+      ).not.toContain("ARGENTINA_DNI");
     });
 
     it("does not extract a DNI from a hyphenated number", async () => {
