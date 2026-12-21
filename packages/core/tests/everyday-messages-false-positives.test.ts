@@ -5,7 +5,7 @@
  *
  * Two patterns flag a large share of the set today, so they are counted instead of listed, and
  * left out of the per-message checks:
- * - NAME flags capitalised words at the start of a sentence ("Can you help me").
+ * - NAME flags capitalised product and place names ("Honda Civic", "New York").
  * - INSTAGRAM_USERNAME accepts any word when the text nearby holds one of its context words. The
  *   check also matches "ig" inside words like "big" and "light", and everyday verbs like
  *   "handle" and "follow".
@@ -26,8 +26,8 @@ import {
 
 // How many messages each of these patterns flags today.
 const broadFalsePositives: Record<string, number> = {
-  // Sentence-start capitals still match NAME. Lower is a fix.
-  NAME: 46,
+  // Product and place names still match NAME. Lower is a fix.
+  NAME: 21,
   INSTAGRAM_USERNAME: 0,
 };
 
