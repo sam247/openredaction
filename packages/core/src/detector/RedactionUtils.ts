@@ -57,6 +57,14 @@ interface Span {
 
 const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
 
+/** True when `index` falls between the two halves of a surrogate pair. */
+function splitsSurrogatePair(text: string, index: number): boolean {
+  const high = text.charCodeAt(index - 1);
+  const low = text.charCodeAt(index);
+
+  return high >= 0xd800 && high <= 0xdbff && low >= 0xdc00 && low <= 0xdfff;
+}
+
 function isLetterOrDigitAt(
   text: string,
   index: number,
@@ -110,12 +118,23 @@ function findStandaloneCopies(
     takenBefore[i + 1] = takenBefore[i] + (inTaken ? 1 : 0);
   }
 
+  // A replaced span reads as its placeholder, which starts and ends with a
+  // bracket: a copy right next to it stands alone.
+  const isWordCharAt = (index: number, before: boolean) =>
+    !isTaken(index) && isLetterOrDigitAt(text, index, before);
+  const isTaken = (index: number) =>
+    index >= 0 &&
+    index < text.length &&
+    takenBefore[index + 1] - takenBefore[index] === 1;
+
   const candidates = new StringMatcher(placeholderFor.keys())
     .findAll(text)
     .filter(
       ({ start, end }) =>
-        !isLetterOrDigitAt(text, start - 1, true) &&
-        !isLetterOrDigitAt(text, end, false),
+        !splitsSurrogatePair(text, start) &&
+        !splitsSurrogatePair(text, end) &&
+        !isWordCharAt(start - 1, true) &&
+        !isWordCharAt(end, false),
     )
     .sort((a, b) => a.start - b.start || b.end - a.end);
 

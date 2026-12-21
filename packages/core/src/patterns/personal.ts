@@ -11,8 +11,13 @@ const STREET_SUFFIX =
 export const personalPatterns: PIIPattern[] = [
   {
     type: "EMAIL",
+    // RFC 5321 caps a domain at 255 octets and "@" ends a run of these
+    // characters, so a real address never starts 256+ characters into one.
+    // Refusing such starts keeps a run with no "@" from being rescanned at
+    // every position (quadratic) without bounding the local part, which
+    // would leave part of an over-long one unredacted.
     regex:
-      /\b[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\b/g,
+      /(?<![a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]{256})\b[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\b/g,
     priority: 100,
     validator: (value: string, context: string) => {
       // Basic email validation

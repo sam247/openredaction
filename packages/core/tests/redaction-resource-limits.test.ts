@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { allPatterns, OpenRedaction } from "../src";
-import { applyRedactions } from "../src/detector/RedactionUtils";
+import {
+  applyRedactions,
+  restoreRedacted,
+} from "../src/detector/RedactionUtils";
 
 // Synthetic, adversarial inputs only. Budgets are far above the fixed timings
 // (single-digit ms to a few hundred ms) and far below the quadratic ones
@@ -124,6 +127,22 @@ describe("Detection boundaries", () => {
     return new RegExp(pattern?.regex.source ?? "$^", pattern?.regex.flags);
   };
 
+  it("matches an over-long local part whole, never a suffix of it", () => {
+    const regex = regexFor("EMAIL");
+    const plain = `${"a".repeat(300)}@business.co.uk`;
+    const dotted = `${"first.".repeat(60)}last@business.co.uk`;
+
+    expect(`x ${plain} y`.match(regex)).toEqual([plain]);
+    expect(`x ${dotted} y`.match(regex)).toEqual([dotted]);
+  });
+
+  it("matches emails glued together with punctuation", () => {
+    expect("a@b.com+c@d.com".match(regexFor("EMAIL"))).toEqual([
+      "a@b.com",
+      "+c@d.com",
+    ]);
+  });
+
   it("keeps UK driving licence labels and separators", () => {
     const regex = regexFor("DRIVING_LICENSE_UK");
 
@@ -175,6 +194,70 @@ describe("applyRedactions reliability", () => {
     ]);
 
     expect(redacted).toBe("[ID_1] 𝐀X1 [ID_1]");
+  });
+
+  it("treats a replaced span as a boundary, like the placeholder it becomes", () => {
+    const redacted = applyRedactions("a.A.A", [
+      { value: ".A", placeholder: "[T_0]", position: [1, 3] },
+    ]);
+
+    expect(redacted).toBe("a[T_0][T_0]");
+  });
+
+  it("never matches half of a surrogate pair", () => {
+    const redacted = applyRedactions("x😀 😀", [
+      { value: "\ude00", placeholder: "[T_0]", position: [2, 3] },
+    ]);
+
+    expect(redacted).toBe("x\ud83d[T_0] 😀");
+  });
+
+  it("uses one placeholder for repeated identical values", () => {
+    const redacted = applyRedactions("ID-77, ID-77 and ID-77", [
+      { value: "ID-77", placeholder: "[ID_1]", position: [0, 5] },
+      { value: "ID-77", placeholder: "[ID_1]", position: [7, 12] },
+    ]);
+
+    expect(redacted).toBe("[ID_1], [ID_1] and [ID_1]");
+  });
+
+  it("prefers the longest copy when values nest", () => {
+    const redacted = applyRedactions("Ana Lima; Ana; Ana Lima", [
+      { value: "Ana Lima", placeholder: "[NAME_1]", position: [0, 8] },
+      { value: "Ana", placeholder: "[NAME_2]", position: [10, 13] },
+    ]);
+
+    expect(redacted).toBe("[NAME_1]; [NAME_2]; [NAME_1]");
+  });
+
+  it("restores the original text exactly", () => {
+    const text = "Email ana@business.co.uk, again ana@business.co.uk; ref X1.";
+    const map = { "[EMAIL_1]": "ana@business.co.uk", "[ID_2]": "X1" };
+    const redacted = applyRedactions(text, [
+      {
+        value: "ana@business.co.uk",
+        placeholder: "[EMAIL_1]",
+        position: [6, 24],
+      },
+      { value: "X1", placeholder: "[ID_2]", position: [56, 58] },
+    ]);
+
+    expect(redacted).toBe("Email [EMAIL_1], again [EMAIL_1]; ref [ID_2].");
+    expect(restoreRedacted(redacted, map)).toBe(text);
+  });
+
+  it("restores a different-case copy with the detected casing (as before)", () => {
+    const redacted = applyRedactions("ana@business.co.uk ANA@business.co.uk", [
+      {
+        value: "ana@business.co.uk",
+        placeholder: "[EMAIL_1]",
+        position: [0, 18],
+      },
+    ]);
+
+    expect(
+      restoreRedacted(redacted, { "[EMAIL_1]": "ana@business.co.uk" }),
+    ).toBe("ana@business.co.uk ana@business.co.uk");
   });
 
   it("is linear in the number of distinct values", async () => {
