@@ -672,9 +672,11 @@ export function validateName(name: string, context: string): boolean {
 }
 
 /**
- * Email validator with DNS check capability
+ * Whether text has the shape of a deliverable email address, ignoring the
+ * RFC 5321 length limits. Redaction uses this: an over-long address is still
+ * personal data, even though no mail server would accept it.
  */
-export function validateEmail(email: string, _context?: string): boolean {
+export function isEmailShaped(email: string): boolean {
   // Basic RFC 5322 compliant regex
   const emailRegex =
     /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
@@ -683,13 +685,7 @@ export function validateEmail(email: string, _context?: string): boolean {
     return false;
   }
 
-  // Additional validations
-  const [local, domain] = email.split("@");
-
-  // Local part checks
-  if (local.length > 64 || domain.length > 255) {
-    return false;
-  }
+  const domain = email.slice(email.indexOf("@") + 1);
 
   // Domain must have at least one dot
   if (!domain.includes(".")) {
@@ -708,4 +704,18 @@ export function validateEmail(email: string, _context?: string): boolean {
   }
 
   return true;
+}
+
+/**
+ * Email validator: a well-formed address within the RFC 5321 limits
+ * (local part at most 64 octets, domain at most 255).
+ */
+export function validateEmail(email: string, _context?: string): boolean {
+  if (!isEmailShaped(email)) {
+    return false;
+  }
+
+  const [local, domain] = email.split("@");
+
+  return local.length <= 64 && domain.length <= 255;
 }
