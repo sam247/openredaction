@@ -8,6 +8,46 @@ import { isEmailShaped, validateName } from "../validators";
 const STREET_SUFFIX =
   /^(?:Street|St|Road|Rd|Avenue|Ave|Lane|Ln|Drive|Dr|Close|Way|Place|Court|Crescent|Terrace|Boulevard|Blvd|Square|Gardens|Hill|Row|Mews)\.?$/;
 
+const SQL_KEYWORD =
+  /^(?:SELECT|DISTINCT|FROM|WHERE|AND|OR|NOT|NULL|IS|IN|LIKE|BETWEEN|JOIN|LEFT|RIGHT|INNER|OUTER|ON|AS|GROUP|ORDER|BY|HAVING|LIMIT|OFFSET|ASC|DESC|COUNT|SUM|AVG|INSERT|INTO|VALUES|UPDATE|SET|DELETE|UNION|ALL)$/;
+
+const SALUTATION =
+  "(?:Mr|Mrs|Ms|Miss|Dr|Prof|Professor|Sir|Madam|Lady|Lord|Rev|Father|Sister|Brother)";
+
+// Words that keep their period inside a name: titles ("Lt. Gen. Smith") and old
+// given-name abbreviations ("Wm. Shakespeare").
+const ABBREVIATION =
+  "(?:Prof|Profa|Pr|Rev|Fr|Capt|Sgt|Maj|Cpl|Lt|Col|Gen|Brig|Gov|Sen|Rep|Det|Insp|Supt|Mx|Sr|Sra|Srta|Hr|Mme|Mlle|Hon|Adm|Pvt|Ing|Atty|Wm|Geo|Chas|Thos|Robt|Jas)\\.";
+
+// "St. John", "Ste. Marie". Not "Baker St. What": there "St." ends the sentence.
+const SAINT =
+  "Ste?\\.(?=\\s{1,3}(?!(?:What|Where|When|Which|Who|Why|How|The|This|That|These|There|It|Is|Are|He|She|We|They|You|My|Do|Does|Did|Can|Could|Would|Should|Please|And|But|If|In|On|At)\\b)[A-Z][a-z])";
+
+// A hyphenated Korean given name: one romanised syllable on each side ("Yoon-ah",
+// "Dong-hyun"). The syllable shape is what keeps "In London-based" out.
+const KOREAN_GIVEN_NAME =
+  "(?:(?:[BDGHJKLMNPRSTWY]|[CS]h)[aeiouwy]{1,4}|[AEIOUWY][aeiouwy]{0,3})(?:ng|[bghklmnprt])?-(?:[bdghjklmnprstwy]|[cs]h)?[aeiouwy]{1,4}(?:ng|[bghklmnprt])?\\b";
+
+// Opening words that never start a name. "Im" and "In" are also Korean surnames.
+const OPENING_WORD = `(?:(?:Contact|Call|Email|Ask|Tell|Thank|Thanks|Dear|Hi|Hello|Hey|Please|Ping|Message|Text|Mein|Meine|Welche)\\s|I[mn]\\s(?!\\s{0,2}${KOREAN_GIVEN_NAME}))`;
+
+// "Maria Lopez No. 123", "Maria Lopez Passport No. 123": the name ends before the label.
+const NUMBER_LABEL =
+  "(?:(?:Order|Invoice|Account|Passport|Licen[cs]e|Customer|Reference|Policy|Bestellung|Rechnung|Konto|Kunden|Vertrag|Ausweis)\\s{1,3})?N[or]\\b";
+
+const PARTICLE =
+  "(?:van|von|der|den|de|del|della|da|di|du|la|le|bin|binti|al|el|ter|ten)(?=(?:\\s{1,3}(?:van|von|der|den|de|la|le)){0,2}\\s{1,3}[A-Z])";
+
+const NAME_WORD = "[A-Z][a-z'’-]+|[A-Z]{2,}";
+
+const NAME_REGEX = new RegExp(
+  `\\b(?:${SALUTATION}\\.?\\s{1,3})?(?!${OPENING_WORD})` +
+    `((?:${NAME_WORD}|(?<!°)(?:[A-Z]\\.){1,3}|${ABBREVIATION}|(?<=\\b${SALUTATION}\\.?\\s{1,3})${SAINT})` +
+    `(?:\\s{1,3}(?!${NUMBER_LABEL})(?:${ABBREVIATION}|${SAINT}|${NAME_WORD}|(?:[A-Z]\\.){1,3}|${PARTICLE})){1,4})` +
+    "(?:\\s{1,3}(?:Jr|Sr|II|III|IV|PhD|MD|Esq|DDS|DVM|MBA|CPA)\\.?)?\\b",
+  "g",
+);
+
 export const personalPatterns: PIIPattern[] = [
   {
     type: "EMAIL",
@@ -57,10 +97,15 @@ export const personalPatterns: PIIPattern[] = [
   {
     type: "NAME",
     // Title-case or ALL-CAPS words. Lowercase words are only allowed as surname
-    // particles ("Jan van der Berg"); allowing any lowercase word turned phrases
-    // like "Refund request" or "Call me on" into names.
-    regex:
-      /\b(?:(?:Mr|Mrs|Ms|Miss|Dr|Prof|Professor|Sir|Madam|Lady|Lord|Rev|Father|Sister|Brother)\.?\s{1,3})?(?!(?:Contact|Call|Email|Ask|Tell|Thank|Thanks|Dear|Hi|Hello|Hey|Please|Ping|Message|Text)\s)((?:[A-Z][a-z'’.-]+|[A-Z]{2,})(?:\s{1,3}(?:[A-Z][a-z'’.-]+|[A-Z]{2,}|(?:van|von|der|den|de|del|della|da|di|du|la|le|bin|binti|al|el|ter|ten)(?=\s{1,3}(?:[A-Z]|van|von|der|den|de|la|le)))){1,4})(?:\s{1,3}(?:Jr|Sr|II|III|IV|PhD|MD|Esq|DDS|DVM|MBA|CPA)\.?)?\b/g,
+    // particles before a capitalised word ("Jan van der Berg"); allowing any
+    // lowercase word turned phrases like "Refund request" or "Call me on" into names.
+    // A period is only allowed after an initial, an abbreviation or "St." ("J. Smith",
+    // "Lt. Gen. Smith", "Robert St. John"), so a match can't run across a sentence end
+    // ("Bitwarden. What"). "°C." is a unit, not an initial. The salutations at the start
+    // are left out of the match; the abbreviations let "Sgt. Smith" count as two words.
+    // Opening words like "In" are skipped here, not in the validator, so the match
+    // moves one word on and "Meine Kollegin Anna Schmidt" keeps the name.
+    regex: NAME_REGEX,
     priority: 50,
     validator: (value: string, context: string) => {
       const words = value.trim().split(/\s+/);
@@ -68,6 +113,14 @@ export const personalPatterns: PIIPattern[] = [
 
       // "Patient SSN": a Title-case word next to an acronym, not a name
       if (capsWords > 0 && capsWords < words.length) {
+        return false;
+      }
+      // "U.S. E.U.": initials only, not a name
+      if (words.every((w) => /^(?:[A-Z]\.)+$/.test(w))) {
+        return false;
+      }
+      // "ORDER BY": SQL keywords, not a name
+      if (words.every((w) => SQL_KEYWORD.test(w))) {
         return false;
       }
       // "Baker Street": an address, not a person
