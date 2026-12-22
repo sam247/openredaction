@@ -50,9 +50,9 @@ uppercase/lowercase ASCII letter (`[A-Z]`), not as a checksum.
 
 ### Validator design
 
-- Normalise ASCII case to uppercase; accept the official uppercase spelling and
-  lowercase text found in free-text documents. Official cards and Protean bulk
-  input use uppercase.
+- Normalise ASCII case to uppercase; accept the official uppercase format and
+  lowercase text found in free-text documents. No primary source publishes an
+  explicit case-sensitivity rule for free text.
 - Require exactly ten characters matching
   `^[A-Z]{3}[ABCFGHJLPT][A-Z](?!0000)\d{4}[A-Z]$`.
 - Reject values embedded in longer alphanumeric tokens (including GSTIN-like
@@ -84,8 +84,9 @@ uppercase/lowercase ASCII letter (`[A-Z]`), not as a checksum.
 - Integration: detection and redaction through `OpenRedaction` with
   `patterns: ["INDIAN_PAN"]` and in the `government` category.
 - Resource check: 4,000 and 16,000 near-matching candidates; relative scaling
-  must stay below 10x for 4x input. Verified in a bounded process (256 MiB heap,
-  30 s timeout); no absolute timings are recorded in the design.
+  must stay below 10x for 4x input. Verified with a bounded test command
+  (256 MiB heap via `NODE_OPTIONS`, 30 s timeout); no absolute timings are
+  recorded in the design.
 
 ### Known limitations and open questions
 
@@ -108,7 +109,7 @@ after the region split confirmed on 2026-12-22.
 
 - ELSTER / Bayerisches Landesamt für Steuern, "Prüfung der Steuer- und
   Steueridentifikationsnummer sowie der Ordnungskriterien bei der Grundsteuer",
-  Stand 16 November 2026, sections 2.2 and 2.3:
+  Stand 16 November 2026, section 2.2 (check-digit algorithm box on page 8):
   <https://download.elster.de/download/schnittstellen/Pruefung_der_Steuer_und_Steueridentifikatsnummer.pdf>
 - Steueridentifikationsnummerverordnung (StIdV), § 1:
   <https://www.gesetze-im-internet.de/stidv/BJNR272610006.html>
@@ -132,7 +133,8 @@ after the region split confirmed on 2026-12-22.
   digits).
 - If three identical digits appear in positions 1-10, they must never stand at
   directly consecutive positions.
-- Check digit algorithm (ISO/IEC 7064 MOD 11,10; ELSTER section 2.3):
+- Check digit algorithm (ELSTER IdNr algorithm; section 2.2, algorithm box on
+  page 8):
 
   ```text
   product = 10
@@ -237,9 +239,11 @@ after the region split confirmed on 2026-12-22.
   `[0-9]{6}[0-9AB][0-9]{8}`.
 - Positions: 1 = sex (1 male, 2 female in INSEE descriptions); 2-3 = last two
   digits of birth year; 4-5 = birth month, or a special code when unknown;
-  6-7 = department (2A/2B for Corsica since 1976; 97/98 for overseas
-  departments/territories; 99 for foreign-born); 8-10 = commune or country
-  code; 11-13 = order number; 14-15 = check key.
+  6-10 = place of birth (five characters): metropolitan births use positions
+  6-7 for the department (including 2A/2B for Corsica) and 8-10 for the commune;
+  DOM births use positions 6-8 for the three-digit department (97x/98x) and
+  9-10 for the commune; foreign-born births use 6-7 = 99 and 8-10 for the
+  three-digit INSEE country code; 11-13 = order number; 14-15 = check key.
 - Check key: the complement to 97 of the remainder of the 13-character NIR
   divided by 97:
   `key = 97 - (N mod 97)`, written on two digits (`01` to `97`).

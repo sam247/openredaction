@@ -12,8 +12,8 @@ Tracking issue: [#75](https://github.com/sam247/openredaction/issues/75)
 - **Active branch:** `freebuff/f90b48172fe920147d697392`
 - **Latest completed implementation batch commit:** `d1e39fc`
   (`feat(core): add Indian PAN detection and structural validator`)
-- **Handover update commits:** documentation-only commits on the active branch
-  after `d1e39fc`; run
+- **Handover update commits:** documentation and follow-up commits on the active
+  branch after `d1e39fc`; run
   `git log --oneline -- docs/agent-handover/openredaction-pattern-coverage.md`
   to list them.
 - **Date of completed batch:** 2026-12-22
@@ -54,7 +54,7 @@ First session and batch (2026-12-21), opened as PR #208 and merged:
   `docs/pattern-research/README.md`).
 - Addressed independent audit and bot review findings before the final commit.
 - PR #208 was merged on 2026-12-21 and included in the published
-  `openredaction@2.0.8`/`2.0.9` releases.
+  `openredaction@2.0.9` release (`2.0.8` contains the earlier security fix).
 
 Second session and batch (2026-12-22), on the active branch and not yet in a
 pull request:
@@ -115,6 +115,8 @@ Implementation batch commit `d1e39fc`:
 - `packages/core/src/patterns/international.ts` — added `INDIAN_PAN` and
   registered it in `internationalPatterns`.
 - `packages/core/tests/pan-pattern.test.ts` (new) — 61 synthetic PAN tests.
+  A later audit follow-up clarified the resource-test comment only; no
+  assertion or behaviour changed.
 - `scripts/build-pattern-coverage-register.ts` — classify `PAN` names as
   `tax-id`.
 - `.changeset/india-pan-validation.md` (new) — patch changeset for
@@ -160,7 +162,7 @@ Europe design sources (consulted 2026-12-22):
 
 - ELSTER / Bayerisches Landesamt für Steuern, "Prüfung der Steuer- und
   Steueridentifikationsnummer sowie der Ordnungskriterien bei der Grundsteuer",
-  Stand 16 November 2026, sections 2.2-2.3:
+  Stand 16 November 2026, section 2.2 (check-digit algorithm box on page 8):
   <https://download.elster.de/download/schnittstellen/Pruefung_der_Steuer_und_Steueridentifikatsnummer.pdf>
 - Steueridentifikationsnummerverordnung (StIdV), § 1:
   <https://www.gesetze-im-internet.de/stidv/BJNR272610006.html>
@@ -192,11 +194,11 @@ personal identifiers are stored in the branch, registers or tests.
 - Core focused PAN test file: 61 tests passed.
 - Full core test suite: 38 test files passed; 2,271 tests passed and 35
   existing expected failures (`it.fails`).
-- Bounded PAN resource check passed in a child test process with
-  `NODE_OPTIONS=--max-old-space-size=256` and a 30 s timeout. The test requires
-  less than 10x growth when candidate count grows 4x (4,000 to 16,000); an ad
-  hoc relative check showed about 1.7x. No absolute times are reported as a
-  result.
+- Bounded PAN resource check passed with a bounded test command
+  (`NODE_OPTIONS=--max-old-space-size=256` and a 30 s timeout); the test itself
+  asserts relative scaling only. The test requires less than 10x growth when
+  candidate count grows 4x (4,000 to 16,000); an ad hoc relative check showed
+  about 1.7x. No absolute times are reported as a result.
 - Core `bun run lint`, `bun run typecheck` and `bun run build` passed; build
   reported no attw problems.
 - Monorepo: `bun run lint` 8/8, `bun run build` 8/8, `bun run typecheck` 8/8

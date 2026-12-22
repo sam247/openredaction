@@ -52,9 +52,10 @@ for `PAN`. No real PAN data is used.
 
 **Design — Europe (no code yet):** Added [`validator-designs.md`](validator-designs.md)
 with primary-source designs and synthetic test plans for `GERMAN_TAX_ID` and
-`FRENCH_SOCIAL_SECURITY`. German IdNr: 11 digits, ELSTER ISO 7064 MOD 11,10 check
-digit, no leading zero except test IDs, one repeated or tripled digit in the
-first 10 digits, no three equal consecutive digits, context gating, and
+`FRENCH_SOCIAL_SECURITY`. German IdNr: 11 digits, ELSTER check-digit algorithm
+(MOD 10/11 steps), no leading zero except test IDs, one repeated or tripled
+digit in the first 10 digits, no three equal consecutive digits, context
+gating, and
 support for grouped 2-3-3-3 display shown in the BZSt sample letter. French NIR:
 13 characters plus 2-digit key, INSEE XML shape `[0-9]{6}[0-9AB][0-9]{8}`,
 key `97 - (N mod 97)` with the INSEE Corsica adjustment for 2A/2B, grouped and
@@ -72,7 +73,7 @@ be used as test fixtures.
 - Income Tax Department — FAQs on Permanent Account Number:
   <https://www.incometaxindia.gov.in/documents/d/guest/faqs-on-permanent-account-number>
 - ELSTER — Prüfung der Steuer- und Steueridentifikationsnummer, Stand 16
-  November 2026, sections 2.2-2.3:
+  November 2026, section 2.2 (algorithm box page 8):
   <https://download.elster.de/download/schnittstellen/Pruefung_der_Steuer_und_Steueridentifikatsnummer.pdf>
 - StIdV § 1: <https://www.gesetze-im-internet.de/stidv/BJNR272610006.html>
 - Abgabenordnung § 139b:

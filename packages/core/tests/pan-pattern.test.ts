@@ -190,8 +190,9 @@ describe("INDIAN_PAN detection", () => {
       // Every candidate matches the regex shape and passes validatePAN. Only
       // the first few are near the "PAN" context, so later candidates exercise
       // the regex, the validator and the context check without creating a
-      // large detection list. Verification runs in a bounded process
-      // (256 MiB heap, 30 s timeout); this test reports relative scaling only.
+      // large detection list. Verified with a bounded test command
+      // (256 MiB heap via NODE_OPTIONS, 30 s timeout); this test reports
+      // relative scaling only.
       const build = (count: number) =>
         `PAN records. ${`${VALID.individual} `.repeat(count)}`;
 
