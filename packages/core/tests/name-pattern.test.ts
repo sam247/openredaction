@@ -29,6 +29,8 @@ describe("NAME false alarms on everyday text", () => {
   it.each([
     "Bestellung Nr. 393-7509292 kam beschädigt an.",
     "Licence No. MORGA 75 31 16 SM 9 IJ",
+    "Purchase Order No. 12345 has shipped.",
+    "Kunde Rechnung Nr. 12 ist offen.",
   ])("skips a number label: %s", async (text) => {
     expect(await names(text)).toEqual([]);
   });
@@ -44,6 +46,9 @@ describe("NAME false alarms on everyday text", () => {
     "Mein Gehalt: 4.150,00 € brutto, Steuerklasse 1.",
     "Welche Spiele laufen im Free-TV?",
     "¿Son de la tienda y de la caja?",
+    "In London-based firms, pay rose.",
+    "In Spanish-speaking countries it differs.",
+    "Im Online-Shop kaufen.",
   ])("does not start at an opening word: %s", async (text) => {
     expect(await names(text)).toEqual([]);
   });
@@ -87,6 +92,53 @@ describe("NAME finds real names", () => {
     expect((await names(text)).some((value) => value.includes(name))).toBe(
       true,
     );
+  });
+
+  it.each([
+    ["Maria Lopez No. 12345", "Maria Lopez"],
+    ["Maria Lopez Nr. 12345", "Maria Lopez"],
+    ["Maria Lopez No 12345", "Maria Lopez"],
+    ["Maria Lopez Passport No. 12345", "Maria Lopez"],
+    ["Kunde Anna Schmidt Nr. 4471", "Kunde Anna Schmidt"],
+  ])("ends the name before a number label: %s", async (text, name) => {
+    expect(await names(text)).toEqual([name]);
+  });
+
+  it.each([
+    ["Robert St. John called.", "Robert St. John"],
+    ["Dr. Robert St. John called.", "Robert St. John"],
+    ["Mr. St. John called.", "St. John"],
+    ["Louis St. Laurent was prime minister.", "Louis St. Laurent"],
+    ["Buffy Ste. Marie sang.", "Buffy Ste. Marie"],
+  ])("keeps a saint surname whole: %s", async (text, name) => {
+    expect(await names(text)).toEqual([name]);
+  });
+
+  it.each([
+    "I live on Baker St. What now?",
+    "St. Petersburg is cold in winter.",
+  ])("does not read every St. as a surname: %s", async (text) => {
+    expect(await names(text)).toEqual([]);
+  });
+
+  it.each([
+    ["Im Yoon-ah sang.", "Im Yoon-ah"],
+    ["Im Dong-hyun won gold.", "Im Dong-hyun"],
+    ["Im Kwon-taek directed it.", "Im Kwon-taek"],
+    ["In Jung-ho called.", "In Jung-ho"],
+    ["In Seoul I met Im Soo-jung yesterday.", "Im Soo-jung"],
+  ])("finds Korean surnames Im and In: %s", async (text, name) => {
+    expect(await names(text)).toEqual([name]);
+  });
+
+  it.each([
+    ["Wm. Shakespeare wrote plays.", "Wm. Shakespeare"],
+    ["Geo. Washington signed.", "Geo. Washington"],
+    ["Hon. Smith presided.", "Hon. Smith"],
+    ["Adm. Nimitz commanded.", "Adm. Nimitz"],
+    ["Atty. Santos called.", "Atty. Santos"],
+  ])("keeps an abbreviated given name or title: %s", async (text, name) => {
+    expect(await names(text)).toEqual([name]);
   });
 
   it("stops the name at the end of a sentence", async () => {
