@@ -8,6 +8,9 @@ import { isEmailShaped, validateName } from "../validators";
 const STREET_SUFFIX =
   /^(?:Street|St|Road|Rd|Avenue|Ave|Lane|Ln|Drive|Dr|Close|Way|Place|Court|Crescent|Terrace|Boulevard|Blvd|Square|Gardens|Hill|Row|Mews)\.?$/;
 
+const SQL_KEYWORD =
+  /^(?:SELECT|DISTINCT|FROM|WHERE|AND|OR|NOT|NULL|IS|IN|LIKE|BETWEEN|JOIN|LEFT|RIGHT|INNER|OUTER|ON|AS|GROUP|ORDER|BY|HAVING|LIMIT|OFFSET|ASC|DESC|COUNT|SUM|AVG|INSERT|INTO|VALUES|UPDATE|SET|DELETE|UNION|ALL)$/;
+
 export const personalPatterns: PIIPattern[] = [
   {
     type: "EMAIL",
@@ -57,10 +60,16 @@ export const personalPatterns: PIIPattern[] = [
   {
     type: "NAME",
     // Title-case or ALL-CAPS words. Lowercase words are only allowed as surname
-    // particles ("Jan van der Berg"); allowing any lowercase word turned phrases
-    // like "Refund request" or "Call me on" into names.
+    // particles before a capitalised word ("Jan van der Berg"); allowing any
+    // lowercase word turned phrases like "Refund request" or "Call me on" into names.
+    // A period is only allowed after an initial or a title ("J. Smith", "Lt. Gen. Smith"),
+    // so a match can't run across a sentence end ("Bitwarden. What"). "°C." is a
+    // unit, not an initial. The salutations at the start are left out of the match;
+    // the shorter title list inside it lets "Sgt. Smith" count as two words.
+    // Opening words like "In" are skipped here, not in the validator, so the match
+    // moves one word on and "Meine Kollegin Anna Schmidt" keeps the name.
     regex:
-      /\b(?:(?:Mr|Mrs|Ms|Miss|Dr|Prof|Professor|Sir|Madam|Lady|Lord|Rev|Father|Sister|Brother)\.?\s{1,3})?(?!(?:Contact|Call|Email|Ask|Tell|Thank|Thanks|Dear|Hi|Hello|Hey|Please|Ping|Message|Text)\s)((?:[A-Z][a-z'’.-]+|[A-Z]{2,})(?:\s{1,3}(?:[A-Z][a-z'’.-]+|[A-Z]{2,}|(?:van|von|der|den|de|del|della|da|di|du|la|le|bin|binti|al|el|ter|ten)(?=\s{1,3}(?:[A-Z]|van|von|der|den|de|la|le)))){1,4})(?:\s{1,3}(?:Jr|Sr|II|III|IV|PhD|MD|Esq|DDS|DVM|MBA|CPA)\.?)?\b/g,
+      /\b(?:(?:Mr|Mrs|Ms|Miss|Dr|Prof|Professor|Sir|Madam|Lady|Lord|Rev|Father|Sister|Brother)\.?\s{1,3})?(?!(?:Contact|Call|Email|Ask|Tell|Thank|Thanks|Dear|Hi|Hello|Hey|Please|Ping|Message|Text|In|Im|Mein|Meine|Welche)\s)((?:[A-Z][a-z'’-]+|[A-Z]{2,}|(?<!°)(?:[A-Z]\.){1,3}|(?:Prof|Profa|Pr|Rev|Fr|Capt|Sgt|Maj|Cpl|Lt|Col|Gen|Brig|Gov|Sen|Rep|Det|Insp|Supt|Mx|Sr|Sra|Srta|Hr|Mme|Mlle)\.)(?:\s{1,3}(?:(?:Prof|Profa|Pr|Rev|Fr|Capt|Sgt|Maj|Cpl|Lt|Col|Gen|Brig|Gov|Sen|Rep|Det|Insp|Supt|Mx|Sr|Sra|Srta|Hr|Mme|Mlle)\.|[A-Z][a-z'’-]+|[A-Z]{2,}|(?:[A-Z]\.){1,3}|(?:van|von|der|den|de|del|della|da|di|du|la|le|bin|binti|al|el|ter|ten)(?=(?:\s{1,3}(?:van|von|der|den|de|la|le)){0,2}\s{1,3}[A-Z]))){1,4})(?:\s{1,3}(?:Jr|Sr|II|III|IV|PhD|MD|Esq|DDS|DVM|MBA|CPA)\.?)?\b/g,
     priority: 50,
     validator: (value: string, context: string) => {
       const words = value.trim().split(/\s+/);
@@ -70,8 +79,20 @@ export const personalPatterns: PIIPattern[] = [
       if (capsWords > 0 && capsWords < words.length) {
         return false;
       }
+      // "U.S. E.U.": initials only, not a name
+      if (words.every((w) => /^(?:[A-Z]\.)+$/.test(w))) {
+        return false;
+      }
+      // "ORDER BY": SQL keywords, not a name
+      if (words.every((w) => SQL_KEYWORD.test(w))) {
+        return false;
+      }
       // "Baker Street": an address, not a person
       if (STREET_SUFFIX.test(words[words.length - 1])) {
+        return false;
+      }
+      // "Bestellung Nr.", "Licence No.": a label, not a name
+      if (/^(?:No|Nr)$/.test(words[words.length - 1])) {
         return false;
       }
       // Sentence starters are capitalised, so they match the name pattern.
