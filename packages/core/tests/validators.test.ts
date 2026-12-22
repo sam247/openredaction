@@ -8,6 +8,7 @@ import {
   validateCanadianSIN,
   validateColombiaNIT,
   validateEcuadorCedula,
+  validateEgyptNationalID,
   validateEmail,
   validateIBAN,
   validateLuhn,
@@ -16,6 +17,7 @@ import {
   validateNINO,
   validatePeruRUC,
   validateSortCode,
+  validateSouthAfricaID,
   validateSSN,
   validateSWIFTBIC,
   validateUruguayCedula,
@@ -347,6 +349,59 @@ describe("Validators", () => {
     it("should reject invalid check digits and lengths", () => {
       expect(validateUruguayCedula("1.234.567-8")).toBe(false);
       expect(validateUruguayCedula("1.234.567")).toBe(false);
+    });
+  });
+
+  describe("validateSouthAfricaID", () => {
+    it("should validate synthetic IDs with correct dates and check digits", () => {
+      expect(validateSouthAfricaID("8001015009087")).toBe(true);
+      expect(validateSouthAfricaID("800101 5009 087")).toBe(true);
+      expect(validateSouthAfricaID("9001015000085")).toBe(true);
+      expect(validateSouthAfricaID("0402295000085")).toBe(true);
+      expect(validateSouthAfricaID("0002295000083")).toBe(true);
+      expect(validateSouthAfricaID("9001015000184")).toBe(true);
+      expect(validateSouthAfricaID("9001015000283")).toBe(true);
+    });
+
+    it("should reject invalid dates, check digits and citizenship", () => {
+      expect(validateSouthAfricaID("9001015000080")).toBe(false);
+      expect(validateSouthAfricaID("0502295000082")).toBe(false);
+      expect(validateSouthAfricaID("9004315000086")).toBe(false);
+      expect(validateSouthAfricaID("9013015000080")).toBe(false);
+      expect(validateSouthAfricaID("9001005000087")).toBe(false);
+      expect(validateSouthAfricaID("9001325000080")).toBe(false);
+      expect(validateSouthAfricaID("9001015000382")).toBe(false);
+      expect(validateSouthAfricaID("123456789012")).toBe(false);
+    });
+  });
+
+  describe("validateEgyptNationalID", () => {
+    it("should validate synthetic IDs with century, date and governorate", () => {
+      expect(validateEgyptNationalID("29903150100135")).toBe(true);
+      expect(validateEgyptNationalID("30002291200468")).toBe(true);
+      expect(validateEgyptNationalID("29903058800135")).toBe(true);
+      expect(validateEgyptNationalID("29903052900135")).toBe(true);
+      expect(validateEgyptNationalID("30101011234567")).toBe(true);
+    });
+
+    it("should not enforce the unpublished check digit", () => {
+      expect(validateEgyptNationalID("29903150100130")).toBe(true);
+      expect(validateEgyptNationalID("29903150100139")).toBe(true);
+    });
+
+    it("should reject invalid centuries, dates and governorates", () => {
+      expect(validateEgyptNationalID("19903050500135")).toBe(false);
+      expect(validateEgyptNationalID("49903050500135")).toBe(false);
+      expect(validateEgyptNationalID("29913010100135")).toBe(false);
+      expect(validateEgyptNationalID("29901320100135")).toBe(false);
+      expect(validateEgyptNationalID("29902300100135")).toBe(false);
+      expect(validateEgyptNationalID("29902290100135")).toBe(false);
+      expect(validateEgyptNationalID("29903050500135")).toBe(false);
+      expect(validateEgyptNationalID("29903052000135")).toBe(false);
+      expect(validateEgyptNationalID("29903053000135")).toBe(false);
+      expect(validateEgyptNationalID("29903050000135")).toBe(false);
+      expect(validateEgyptNationalID("29903059900135")).toBe(false);
+      expect(validateEgyptNationalID("2990315010013")).toBe(false);
     });
   });
 });

@@ -577,6 +577,133 @@ export function validateUruguayCedula(
 }
 
 /**
+ * Calendar date validity shared by national ID validators.
+ */
+function isValidCalendarDate(
+  year: number,
+  month: number,
+  day: number,
+): boolean {
+  if (month < 1 || month > 12 || day < 1) {
+    return false;
+  }
+
+  const isLeapYear = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const daysInMonth = [
+    31,
+    isLeapYear ? 29 : 28,
+    31,
+    30,
+    31,
+    30,
+    31,
+    31,
+    30,
+    31,
+    30,
+    31,
+  ];
+
+  return day <= daysInMonth[month - 1];
+}
+
+/**
+ * South Africa ID number — 13 digits (YYMMDD SSSS C A Z).
+ * Identification Regulations, 1998, regulation 3: birth date, gender/serial,
+ * citizenship (0 SA citizen, 1 non-SA citizen; 2 refugee per the OECD TIN
+ * guide), population-register index and control digit. The control digit is
+ * the Luhn check digit (SARS External BRS MSC Appendix L). The index digit is
+ * usually 8 or 9; SARS notes other values can occur, so it is not enforced.
+ */
+export function validateSouthAfricaID(id: string, _context?: string): boolean {
+  const cleaned = id.replace(/[\s-]/g, "");
+  if (!/^\d{13}$/.test(cleaned)) {
+    return false;
+  }
+
+  // YYMMDD uses a two-digit year. 2000 + YY gives the same month lengths as
+  // the 1900s except for 29 February 1900; 2000 was a leap year.
+  const year = 2000 + parseInt(cleaned.substring(0, 2), 10);
+  const month = parseInt(cleaned.substring(2, 4), 10);
+  const day = parseInt(cleaned.substring(4, 6), 10);
+  if (!isValidCalendarDate(year, month, day)) {
+    return false;
+  }
+
+  const citizenship = cleaned[10];
+  if (citizenship !== "0" && citizenship !== "1" && citizenship !== "2") {
+    return false;
+  }
+
+  return validateLuhnDigits(cleaned);
+}
+
+/**
+ * Egypt national ID — 14 digits
+ * ([century][YY][MM][DD][governorate][serial][check]).
+ * Executive Regulations of Civil Status Law 143/1994, article 3: century digit,
+ * six-digit birth date, two-digit governorate of birth, four-digit serial and
+ * an optional verification digit. Century 2 = 1900-1999, 3 = 2000-2099.
+ * Governorate codes: 01-04, 11-19, 21-29, 31-35 and 88 (born outside Egypt).
+ * The check digit algorithm is not published, so it is not enforced.
+ */
+const EGYPT_GOVERNORATE_CODES: ReadonlySet<string> = new Set([
+  "01",
+  "02",
+  "03",
+  "04",
+  "11",
+  "12",
+  "13",
+  "14",
+  "15",
+  "16",
+  "17",
+  "18",
+  "19",
+  "21",
+  "22",
+  "23",
+  "24",
+  "25",
+  "26",
+  "27",
+  "28",
+  "29",
+  "31",
+  "32",
+  "33",
+  "34",
+  "35",
+  "88",
+]);
+
+export function validateEgyptNationalID(
+  id: string,
+  _context?: string,
+): boolean {
+  const cleaned = id.replace(/[\s-]/g, "");
+  if (!/^\d{14}$/.test(cleaned)) {
+    return false;
+  }
+
+  const century = cleaned[0];
+  if (century !== "2" && century !== "3") {
+    return false;
+  }
+
+  const year =
+    (century === "2" ? 1900 : 2000) + parseInt(cleaned.substring(1, 3), 10);
+  const month = parseInt(cleaned.substring(3, 5), 10);
+  const day = parseInt(cleaned.substring(5, 7), 10);
+  if (!isValidCalendarDate(year, month, day)) {
+    return false;
+  }
+
+  return EGYPT_GOVERNORATE_CODES.has(cleaned.substring(7, 9));
+}
+
+/**
  * Context-aware name validator to reduce false positives
  */
 export function validateName(name: string, context: string): boolean {

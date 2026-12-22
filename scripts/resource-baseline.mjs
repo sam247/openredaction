@@ -1,0 +1,506 @@
+#!/usr/bin/env node
+/**
+ * Bounded resource-consumption baseline for @openredaction/core.
+ *
+ * Every measurement runs in an isolated Node process with a V8 heap limit and
+ * a hard kill timeout. The baseline reports relative scaling across input
+ * sizes and presets, per-detector cost for African patterns, adversarial
+ * regex inputs and failure behaviour. A timed-out or failed case is reported
+ * and makes the script exit non-zero.
+ *
+ * Usage (from the repository root):
+ *   (cd packages/core && bun run build)
+ *   node scripts/resource-baseline.mjs
+ */
+
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const SCRIPT_PATH = fileURLToPath(import.meta.url);
+const HEAP_LIMIT_MB = 256;
+const CASE_TIMEOUT_MS = 30_000;
+const MIB = 1024 * 1024;
+const SIZES = [16 * 1024, 64 * 1024, 256 * 1024, MIB];
+const PRESETS = ["default", "government", "all"];
+const AFRICA_TYPES = [
+  "SOUTH_AFRICA_ID",
+  "NIGERIA_BVN",
+  "NIGERIA_NIN",
+  "KENYA_NATIONAL_ID",
+  "KENYA_KRA_PIN",
+  "EGYPT_NATIONAL_ID",
+  "GHANA_CARD",
+  "MOROCCO_NATIONAL_ID",
+];
+const DETECTOR_CANDIDATES = 500;
+
+const RECORD = [
+  "Synthetic record",
+  "Email: person@acme.invalid",
+  "Phone: +44 7700 900123",
+  "Card: 4532 0151 1283 0366",
+  "IBAN: GB82 WEST 1234 5698 7654 32",
+  "SSN: 123-45-6789",
+  "South Africa ID: 8001015009087",
+  "Egypt national ID: 29903150100135",
+  "Kenya national ID: 12345678",
+  "Nigeria NIN: 12345678901",
+  "Ghana Card: GHA-123456789-0",
+  "Morocco CNIE: AB123456",
+  "",
+].join("\n");
+
+const DETECTOR_FIXTURES = {
+  SOUTH_AFRICA_ID: { label: "South Africa ID: ", value: "8001015009087" },
+  NIGERIA_BVN: { label: "BVN: ", value: "12345678901" },
+  NIGERIA_NIN: { label: "Nigeria NIN: ", value: "12345678901" },
+  KENYA_NATIONAL_ID: { label: "Kenya national ID: ", value: "12345678" },
+  KENYA_KRA_PIN: { label: "KRA PIN: ", value: "A123456789Z" },
+  EGYPT_NATIONAL_ID: {
+    label: "Egypt national ID: ",
+    value: "29903150100135",
+  },
+  GHANA_CARD: { label: "Ghana Card: ", value: "GHA-123456789-0" },
+  MOROCCO_NATIONAL_ID: { label: "Morocco CNIE: ", value: "AB123456" },
+};
+
+const ADVERSARIAL_CASES = [
+  {
+    name: "long-digit-run-1MiB",
+    specKind: "digits",
+    length: MIB,
+    preset: "government",
+  },
+  {
+    name: "near-miss-ids-2500",
+    specKind: "near-miss",
+    repeats: 2500,
+    preset: "government",
+  },
+  {
+    name: "long-letter-run-1MiB",
+    specKind: "letters",
+    length: MIB,
+    preset: "government",
+  },
+];
+
+function buildDocument(bytes) {
+  return RECORD.repeat(Math.ceil(bytes / RECORD.length)).slice(0, bytes);
+}
+
+function makeDetector(core, preset) {
+  if (preset === "default") {
+    return new core.OpenRedaction();
+  }
+  if (preset === "government") {
+    return new core.OpenRedaction({ categories: ["government"] });
+  }
+  if (preset === "all") {
+    const types = [...new Set(core.allPatterns.map((pattern) => pattern.type))];
+    return new core.OpenRedaction({ patterns: types });
+  }
+  throw new Error(`Unknown preset: ${preset}`);
+}
+
+async function runScale(core, job) {
+  const detector = makeDetector(core, job.preset);
+  await detector.detect(RECORD);
+
+  const text = buildDocument(job.bytes);
+  const iterations = job.bytes >= MIB ? 2 : 3;
+  const times = [];
+  let detections = 0;
+
+  for (let i = 0; i < iterations; i++) {
+    const started = performance.now();
+    const result = await detector.detect(text);
+    times.push(performance.now() - started);
+    detections = result.detections.length;
+  }
+
+  times.sort((a, b) => a - b);
+  const medianMs = times[Math.floor(times.length / 2)];
+
+  return {
+    kind: "scale",
+    preset: job.preset,
+    bytes: Buffer.byteLength(text, "utf8"),
+    iterations,
+    medianMs,
+    minMs: times[0],
+    maxMs: times[times.length - 1],
+    detections,
+    peakRssMiB: process.resourceUsage().maxRSS / 1024,
+    heapUsedMiB: process.memoryUsage().heapUsed / MIB,
+  };
+}
+
+async function runDetector(core, job) {
+  const fixture = DETECTOR_FIXTURES[job.type];
+  if (!fixture) {
+    throw new Error(`Unknown detector: ${job.type}`);
+  }
+
+  const line = `${fixture.label}${fixture.value}\n`;
+  const text = line.repeat(job.candidates);
+  const detector = new core.OpenRedaction({ patterns: [job.type] });
+  await detector.detect(line);
+
+  const times = [];
+  let detections = 0;
+  for (let i = 0; i < 3; i++) {
+    const started = performance.now();
+    const result = await detector.detect(text);
+    times.push(performance.now() - started);
+    detections = result.detections.length;
+  }
+
+  times.sort((a, b) => a - b);
+  const medianMs = times[1];
+
+  return {
+    kind: "detector",
+    type: job.type,
+    candidates: job.candidates,
+    bytes: Buffer.byteLength(text, "utf8"),
+    medianMs,
+    msPer1k: (medianMs / job.candidates) * 1000,
+    detections,
+    peakRssMiB: process.resourceUsage().maxRSS / 1024,
+  };
+}
+
+async function runAdversarial(core, job) {
+  let text;
+  if (job.specKind === "digits") {
+    text = "1234567890".repeat(Math.ceil(job.length / 10)).slice(0, job.length);
+  } else if (job.specKind === "letters") {
+    text = "a".repeat(job.length);
+  } else if (job.specKind === "near-miss") {
+    const line =
+      "South Africa ID: 9001015000080\nEgypt national ID: 29903050500135\n";
+    text = line.repeat(job.repeats);
+  } else {
+    throw new Error(`Unknown adversarial input: ${job.specKind}`);
+  }
+
+  const detector = makeDetector(core, job.preset);
+  await detector.detect(RECORD);
+
+  const started = performance.now();
+  const result = await detector.detect(text);
+  const elapsedMs = performance.now() - started;
+
+  return {
+    kind: "adversarial",
+    name: job.name,
+    bytes: Buffer.byteLength(text, "utf8"),
+    elapsedMs,
+    detections: result.detections.length,
+    peakRssMiB: process.resourceUsage().maxRSS / 1024,
+  };
+}
+
+async function runFailure(core) {
+  const sensitiveMarker = "person@acme.invalid";
+  const limited = new core.OpenRedaction({ maxInputSize: 1024 });
+  const oversized = `Synthetic contact ${sensitiveMarker} ${"x".repeat(4096)}`;
+
+  let blocked = false;
+  let sanitized = false;
+  let errorMessage = "";
+  try {
+    await limited.detect(oversized);
+  } catch (error) {
+    blocked = true;
+    errorMessage = error instanceof Error ? error.message : String(error);
+    sanitized =
+      !errorMessage.includes(sensitiveMarker) &&
+      !errorMessage.includes("Synthetic contact");
+  }
+
+  const detector = new core.OpenRedaction();
+  const result = await detector.detect(`Contact ${sensitiveMarker}`);
+
+  return {
+    kind: "failure",
+    blocked,
+    sanitized,
+    redactedRemovesMarker: !result.redacted.includes(sensitiveMarker),
+    errorMessage,
+  };
+}
+
+async function runWorkerJob(job) {
+  const core = await import(
+    new URL("../packages/core/dist/index.mjs", import.meta.url).href
+  );
+
+  if (job.kind === "scale") {
+    return runScale(core, job);
+  }
+  if (job.kind === "detector") {
+    return runDetector(core, job);
+  }
+  if (job.kind === "adversarial") {
+    return runAdversarial(core, job);
+  }
+  if (job.kind === "failure") {
+    return runFailure(core);
+  }
+  throw new Error(`Unknown job kind: ${job.kind}`);
+}
+
+function runIsolated(job) {
+  const proc = spawnSync(
+    process.execPath,
+    [
+      `--max-old-space-size=${HEAP_LIMIT_MB}`,
+      SCRIPT_PATH,
+      "--worker",
+      JSON.stringify(job),
+    ],
+    {
+      encoding: "utf8",
+      timeout: CASE_TIMEOUT_MS,
+      killSignal: "SIGKILL",
+      maxBuffer: 4 * MIB,
+    },
+  );
+
+  if (proc.error) {
+    return { ok: false, error: proc.error.message };
+  }
+  if (proc.status !== 0) {
+    const stderr = (proc.stderr ?? "").trim().slice(0, 500);
+    return {
+      ok: false,
+      error: `worker exited with status ${proc.status}: ${stderr}`,
+    };
+  }
+
+  try {
+    const lastLine = proc.stdout.trim().split("\n").at(-1) ?? "";
+    return { ok: true, data: JSON.parse(lastLine) };
+  } catch (error) {
+    return {
+      ok: false,
+      error: `invalid worker output: ${error.message}`,
+    };
+  }
+}
+
+function formatNumber(value, digits = 2) {
+  return Number.isFinite(value) ? value.toFixed(digits) : "n/a";
+}
+
+function printScaling(results, failures) {
+  console.log("\nInput-size scaling (median of 2-3 runs per isolated process)");
+  console.log(
+    "preset     bytes     median ms  ms/MiB  detections  peak RSS MiB",
+  );
+
+  for (const row of results) {
+    console.log(
+      [
+        row.preset.padEnd(10),
+        String(row.bytes).padStart(8),
+        formatNumber(row.medianMs).padStart(10),
+        formatNumber(row.medianMs / (row.bytes / MIB)).padStart(7),
+        String(row.detections).padStart(11),
+        formatNumber(row.peakRssMiB, 1).padStart(13),
+      ].join(" "),
+    );
+  }
+
+  console.log(
+    "\nRelative scaling (size ratio vs time ratio; exponent 1 = linear)",
+  );
+  for (const preset of PRESETS) {
+    const rows = results
+      .filter((row) => row.preset === preset)
+      .sort((a, b) => a.bytes - b.bytes);
+    if (rows.length !== SIZES.length) {
+      console.log(`${preset}: incomplete (${rows.length}/${SIZES.length})`);
+      continue;
+    }
+
+    const steps = [];
+    for (let i = 1; i < rows.length; i++) {
+      const sizeRatio = rows[i].bytes / rows[i - 1].bytes;
+      const timeRatio =
+        rows[i - 1].medianMs > 0
+          ? rows[i].medianMs / rows[i - 1].medianMs
+          : Number.NaN;
+      steps.push(
+        `${formatNumber(sizeRatio, 0)}x size -> ${formatNumber(timeRatio)}x time`,
+      );
+    }
+
+    const fullSizeRatio = rows.at(-1).bytes / rows[0].bytes;
+    const fullTimeRatio = rows.at(-1).medianMs / rows[0].medianMs;
+    const exponent = Math.log(fullTimeRatio) / Math.log(fullSizeRatio);
+
+    console.log(
+      `${preset.padEnd(10)} ${steps.join("; ")}; exponent ${formatNumber(exponent)}`,
+    );
+  }
+
+  if (failures.length > 0) {
+    console.log("\nScaling failures:");
+    for (const failure of failures) {
+      console.log(`- ${failure}`);
+    }
+  }
+}
+
+function printDetectors(results, failures) {
+  console.log(
+    "\nAfrican detectors (500 labelled candidates, isolated process)",
+  );
+  console.log(
+    "detector              median ms  ms/1k   detections  peak RSS MiB",
+  );
+
+  for (const row of results) {
+    console.log(
+      [
+        row.type.padEnd(21),
+        formatNumber(row.medianMs).padStart(9),
+        formatNumber(row.msPer1k).padStart(6),
+        String(row.detections).padStart(11),
+        formatNumber(row.peakRssMiB, 1).padStart(13),
+      ].join(" "),
+    );
+  }
+
+  if (failures.length > 0) {
+    console.log("\nDetector failures:");
+    for (const failure of failures) {
+      console.log(`- ${failure}`);
+    }
+  }
+}
+
+function printAdversarial(results, failures) {
+  console.log("\nAdversarial inputs (government preset, isolated process)");
+  console.log(
+    "case                    bytes     elapsed ms  detections  peak RSS MiB",
+  );
+
+  for (const row of results) {
+    console.log(
+      [
+        row.name.padEnd(23),
+        String(row.bytes).padStart(8),
+        formatNumber(row.elapsedMs).padStart(12),
+        String(row.detections).padStart(11),
+        formatNumber(row.peakRssMiB, 1).padStart(13),
+      ].join(" "),
+    );
+  }
+
+  if (failures.length > 0) {
+    console.log("\nAdversarial failures:");
+    for (const failure of failures) {
+      console.log(`- ${failure}`);
+    }
+  }
+}
+
+function main() {
+  const failures = [];
+  const scale = [];
+  const detectors = [];
+  const adversarial = [];
+
+  for (const preset of PRESETS) {
+    for (const bytes of SIZES) {
+      const result = runIsolated({ kind: "scale", preset, bytes });
+      if (result.ok) {
+        scale.push(result.data);
+      } else {
+        failures.push(`scale ${preset} ${bytes} bytes: ${result.error}`);
+      }
+    }
+  }
+
+  for (const type of AFRICA_TYPES) {
+    const result = runIsolated({
+      kind: "detector",
+      type,
+      candidates: DETECTOR_CANDIDATES,
+    });
+    if (result.ok) {
+      detectors.push(result.data);
+    } else {
+      failures.push(`detector ${type}: ${result.error}`);
+    }
+  }
+
+  for (const adversarialCase of ADVERSARIAL_CASES) {
+    const result = runIsolated({ kind: "adversarial", ...adversarialCase });
+    if (result.ok) {
+      adversarial.push(result.data);
+    } else {
+      failures.push(`adversarial ${adversarialCase.name}: ${result.error}`);
+    }
+  }
+
+  const failureResult = runIsolated({ kind: "failure" });
+  const failureData = failureResult.ok ? failureResult.data : null;
+  if (!failureResult.ok) {
+    failures.push(`failure behaviour: ${failureResult.error}`);
+  }
+
+  console.log(
+    `Node ${process.version}, heap limit ${HEAP_LIMIT_MB} MiB, timeout ${CASE_TIMEOUT_MS} ms per case`,
+  );
+  printScaling(scale, []);
+  printDetectors(detectors, []);
+  printAdversarial(adversarial, []);
+
+  console.log("\nFailure behaviour");
+  if (failureData) {
+    console.log(
+      `oversized blocked: ${failureData.blocked}; error sanitized: ${failureData.sanitized}; redaction removes email: ${failureData.redactedRemovesMarker}`,
+    );
+    if (
+      !failureData.blocked ||
+      !failureData.sanitized ||
+      !failureData.redactedRemovesMarker
+    ) {
+      failures.push("failure behaviour check did not pass");
+    }
+  }
+
+  const detectorMismatches = detectors.filter(
+    (row) => row.detections !== row.candidates,
+  );
+  for (const row of detectorMismatches) {
+    failures.push(
+      `detector ${row.type}: expected ${row.candidates} detections, got ${row.detections}`,
+    );
+  }
+
+  if (failures.length > 0) {
+    console.log("\nFailures:");
+    for (const failure of failures) {
+      console.log(`- ${failure}`);
+    }
+    process.exitCode = 1;
+  } else {
+    console.log(
+      "\nAll bounded baseline cases completed without timeout or memory failure.",
+    );
+  }
+}
+
+if (process.argv[2] === "--worker") {
+  const job = JSON.parse(process.argv[3] ?? "{}");
+  const result = await runWorkerJob(job);
+  process.stdout.write(`${JSON.stringify(result)}\n`);
+} else {
+  main();
+}

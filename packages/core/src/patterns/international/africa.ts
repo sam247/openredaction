@@ -4,14 +4,19 @@
  */
 
 import type { PIIPattern } from "../../types";
+import {
+  validateEgyptNationalID,
+  validateSouthAfricaID,
+} from "../../validators";
 
 /**
  * South Africa ID Number (RSA ID)
- * Format: 13 digits (YYMMDDSSSSCZZ)
+ * Format: 13 digits (YYMMDDSSSSCAZ)
  * YY: Birth year, MM: Month, DD: Day
- * SSSS: Sequence number (odd=male, even=female)
- * C: Citizenship (0=SA, 1=non-SA)
- * ZZ: Checksum (Luhn algorithm)
+ * SSSS: Gender and serial number (digit 7: 0-4 female, 5-9 male)
+ * C: Citizenship (0=SA, 1=non-SA, 2=refugee)
+ * A: Population-register index (usually 8 or 9)
+ * Z: Control digit (Luhn checksum)
  */
 export const SOUTH_AFRICA_ID: PIIPattern = {
   type: "SOUTH_AFRICA_ID",
@@ -21,25 +26,12 @@ export const SOUTH_AFRICA_ID: PIIPattern = {
   severity: "high",
   description: "South African ID number (13 digits with date and checksum)",
   validator: (value: string, context: string) => {
-    if (value.length !== 13) return false;
+    if (!validateSouthAfricaID(value)) return false;
 
     // Context validation required
-    if (
-      !/south[- ]?africa|rsa|za|national[- ]?id|identity|id[- ]?number/i.test(
-        context,
-      )
-    ) {
-      return false;
-    }
-
-    // Basic date validation (YYMMDD)
-    const month = parseInt(value.substring(2, 4));
-    const day = parseInt(value.substring(4, 6));
-
-    if (month < 1 || month > 12) return false;
-    if (day < 1 || day > 31) return false;
-
-    return true;
+    return /south[- ]?africa|\brsa\b|\bza\b|national[- ]?id|identity|id[- ]?number/i.test(
+      context,
+    );
   },
 };
 
@@ -58,8 +50,9 @@ export const NIGERIA_NIN: PIIPattern = {
   validator: (value: string, context: string) => {
     if (value.length !== 11) return false;
 
-    // Context validation required
-    return /nigeria|nin|national[- ]?id|identity|nigerian/i.test(context);
+    // Country or NIN signal required; a generic "national ID" label is
+    // ambiguous and belongs to other countries' patterns too.
+    return /nigeria|nigerian|\bnin\b/i.test(context);
   },
 };
 
@@ -72,7 +65,9 @@ export const NIGERIA_BVN: PIIPattern = {
   type: "NIGERIA_BVN",
   regex: /\bBVN[-\s]?(?:NO|NUM|NUMBER)?[-\s]?[:#]?\s*(\d{11})\b/gi,
   placeholder: "[NG_BVN_{n}]",
-  priority: 90,
+  // Same priority as NIN; BVN comes first in africaPatterns so a labelled
+  // BVN is not claimed by the generic 11-digit NIN pattern first.
+  priority: 95,
   severity: "high",
   description: "Nigeria Bank Verification Number",
   validator: (value: string, context: string) => {
@@ -99,8 +94,10 @@ export const KENYA_NATIONAL_ID: PIIPattern = {
     const length = value.length;
     if (length < 7 || length > 8) return false;
 
-    // Context validation required
-    return /kenya|kenyan|national[- ]?id|identity/i.test(context);
+    // Require a Kenyan signal: a generic "national ID" label belongs to
+    // many countries and would otherwise take 8-digit numbers from other
+    // regions before their own patterns run.
+    return /kenya|kenyan/i.test(context);
   },
 };
 
@@ -127,37 +124,23 @@ export const KENYA_KRA_PIN: PIIPattern = {
 
 /**
  * Egypt National ID
- * Format: 14 digits (YYYYMMDDLLLCCG)
- * YYYY: Birth year, MM: Month, DD: Day
- * LLL: Location code, CC: Sequence, G: Gender
+ * Format: 14 digits ([century][YY][MM][DD][governorate][serial][check])
+ * Century: 2 = 1900-1999, 3 = 2000-2099
+ * Governorate: 01-04, 11-19, 21-29, 31-35, 88 (born outside Egypt)
+ * Check digit: optional verification number; algorithm not published
  */
 export const EGYPT_NATIONAL_ID: PIIPattern = {
   type: "EGYPT_NATIONAL_ID",
-  regex: /\b([12]\d{13})\b/g,
+  regex: /\b([23]\d{13})\b/g,
   placeholder: "[EG_ID_{n}]",
   priority: 90,
   severity: "high",
   description: "Egypt National ID (14 digits)",
   validator: (value: string, context: string) => {
-    if (value.length !== 14) return false;
+    if (!validateEgyptNationalID(value)) return false;
 
     // Context validation required
-    if (!/egypt|egyptian|national[- ]?id|identity/i.test(context)) {
-      return false;
-    }
-
-    // Basic format validation - first digit should be 1 or 2 (century)
-    const century = parseInt(value[0]);
-    if (century !== 1 && century !== 2) return false;
-
-    // Basic date validation (YYMMDD portion)
-    const month = parseInt(value.substring(5, 7));
-    const day = parseInt(value.substring(7, 9));
-
-    if (month < 1 || month > 12) return false;
-    if (day < 1 || day > 31) return false;
-
-    return true;
+    return /egypt|egyptian|national[- ]?id|identity/i.test(context);
   },
 };
 
@@ -201,16 +184,18 @@ export const MOROCCO_NATIONAL_ID: PIIPattern = {
     const length = value.length;
     if (length < 6 || length > 10) return false;
 
-    // Context validation required
-    return /morocco|moroccan|cnie|national[- ]?id|identity/i.test(context);
+    // "ID" is a generic label. Require a Moroccan or CNIE signal so another
+    // country's national ID is not classified as Moroccan.
+    return /morocco|moroccan|cnie/i.test(context);
   },
 };
 
 // Export all Africa patterns
 export const africaPatterns: PIIPattern[] = [
   SOUTH_AFRICA_ID,
-  NIGERIA_NIN,
+  // BVN runs before NIN so a labelled BVN is not classified as an NIN.
   NIGERIA_BVN,
+  NIGERIA_NIN,
   KENYA_NATIONAL_ID,
   KENYA_KRA_PIN,
   EGYPT_NATIONAL_ID,
