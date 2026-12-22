@@ -43,8 +43,8 @@ describe("African ID detection", () => {
     });
 
     it.each([
-      ["wrong check digit", "South Africa ID: 9001015000080"],
-      ["wrong check digit", "South Africa ID: 8001015009086"],
+      ["wrong check digit 0 (expected 5)", "South Africa ID: 9001015000080"],
+      ["wrong check digit 6 (expected 7)", "South Africa ID: 8001015009086"],
       ["29 February in a non-leap year", "South Africa ID: 0502295000082"],
       ["31 April", "South Africa ID: 9004315000086"],
       ["month 13", "South Africa ID: 9013015000080"],

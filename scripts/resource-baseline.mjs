@@ -19,6 +19,7 @@ import { fileURLToPath } from "node:url";
 const SCRIPT_PATH = fileURLToPath(import.meta.url);
 const HEAP_LIMIT_MB = 256;
 const CASE_TIMEOUT_MS = 30_000;
+const MAX_SCALING_EXPONENT = 1.3;
 const MIB = 1024 * 1024;
 const SIZES = [16 * 1024, 64 * 1024, 256 * 1024, MIB];
 const PRESETS = ["default", "government", "all"];
@@ -89,6 +90,14 @@ function buildDocument(bytes) {
   return RECORD.repeat(Math.ceil(bytes / RECORD.length)).slice(0, bytes);
 }
 
+function median(values) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 0
+    ? (sorted[middle - 1] + sorted[middle]) / 2
+    : sorted[middle];
+}
+
 function makeDetector(core, preset) {
   if (preset === "default") {
     return new core.OpenRedaction();
@@ -119,8 +128,7 @@ async function runScale(core, job) {
     detections = result.detections.length;
   }
 
-  times.sort((a, b) => a - b);
-  const medianMs = times[Math.floor(times.length / 2)];
+  const medianMs = median(times);
 
   return {
     kind: "scale",
@@ -128,11 +136,8 @@ async function runScale(core, job) {
     bytes: Buffer.byteLength(text, "utf8"),
     iterations,
     medianMs,
-    minMs: times[0],
-    maxMs: times[times.length - 1],
     detections,
     peakRssMiB: process.resourceUsage().maxRSS / 1024,
-    heapUsedMiB: process.memoryUsage().heapUsed / MIB,
   };
 }
 
@@ -156,8 +161,7 @@ async function runDetector(core, job) {
     detections = result.detections.length;
   }
 
-  times.sort((a, b) => a - b);
-  const medianMs = times[1];
+  const medianMs = median(times);
 
   return {
     kind: "detector",
@@ -295,7 +299,7 @@ function formatNumber(value, digits = 2) {
   return Number.isFinite(value) ? value.toFixed(digits) : "n/a";
 }
 
-function printScaling(results, failures) {
+function printScaling(results) {
   console.log("\nInput-size scaling (median of 2-3 runs per isolated process)");
   console.log(
     "preset     bytes     median ms  ms/MiB  detections  peak RSS MiB",
@@ -315,7 +319,7 @@ function printScaling(results, failures) {
   }
 
   console.log(
-    "\nRelative scaling (size ratio vs time ratio; exponent 1 = linear)",
+    `\nRelative scaling (size ratio vs time ratio; exponent 1 = linear; budget <= ${MAX_SCALING_EXPONENT.toFixed(2)})`,
   );
   for (const preset of PRESETS) {
     const rows = results
@@ -346,16 +350,9 @@ function printScaling(results, failures) {
       `${preset.padEnd(10)} ${steps.join("; ")}; exponent ${formatNumber(exponent)}`,
     );
   }
-
-  if (failures.length > 0) {
-    console.log("\nScaling failures:");
-    for (const failure of failures) {
-      console.log(`- ${failure}`);
-    }
-  }
 }
 
-function printDetectors(results, failures) {
+function printDetectors(results) {
   console.log(
     "\nAfrican detectors (500 labelled candidates, isolated process)",
   );
@@ -374,16 +371,9 @@ function printDetectors(results, failures) {
       ].join(" "),
     );
   }
-
-  if (failures.length > 0) {
-    console.log("\nDetector failures:");
-    for (const failure of failures) {
-      console.log(`- ${failure}`);
-    }
-  }
 }
 
-function printAdversarial(results, failures) {
+function printAdversarial(results) {
   console.log("\nAdversarial inputs (government preset, isolated process)");
   console.log(
     "case                    bytes     elapsed ms  detections  peak RSS MiB",
@@ -399,13 +389,6 @@ function printAdversarial(results, failures) {
         formatNumber(row.peakRssMiB, 1).padStart(13),
       ].join(" "),
     );
-  }
-
-  if (failures.length > 0) {
-    console.log("\nAdversarial failures:");
-    for (const failure of failures) {
-      console.log(`- ${failure}`);
-    }
   }
 }
 
@@ -423,6 +406,23 @@ function main() {
       } else {
         failures.push(`scale ${preset} ${bytes} bytes: ${result.error}`);
       }
+    }
+  }
+
+  for (const preset of PRESETS) {
+    const rows = scale
+      .filter((row) => row.preset === preset)
+      .sort((a, b) => a.bytes - b.bytes);
+    if (rows.length !== SIZES.length) {
+      continue;
+    }
+    const exponent =
+      Math.log(rows.at(-1).medianMs / rows[0].medianMs) /
+      Math.log(rows.at(-1).bytes / rows[0].bytes);
+    if (!Number.isFinite(exponent) || exponent > MAX_SCALING_EXPONENT) {
+      failures.push(
+        `scale ${preset}: exponent ${formatNumber(exponent)} exceeds near-linear budget ${MAX_SCALING_EXPONENT.toFixed(2)}`,
+      );
     }
   }
 
@@ -457,9 +457,9 @@ function main() {
   console.log(
     `Node ${process.version}, heap limit ${HEAP_LIMIT_MB} MiB, timeout ${CASE_TIMEOUT_MS} ms per case`,
   );
-  printScaling(scale, []);
-  printDetectors(detectors, []);
-  printAdversarial(adversarial, []);
+  printScaling(scale);
+  printDetectors(detectors);
+  printAdversarial(adversarial);
 
   console.log("\nFailure behaviour");
   if (failureData) {

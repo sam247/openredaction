@@ -10,14 +10,16 @@ information, credentials, or unpublished security details here.
 - **Runtime:** Freebuff AI coding agent (AI-assisted)
 - **Repository:** `sam247/openredaction`
 - **Active branch:** `freebuff/574e07ce6dcae9ff480512fc`
-- **Latest completed merged batch commit:** `61f8f59` — merge commit of PR #207
-  (Session 1), merged by the maintainer on 2026-12-21 at 14:15:49 UTC.
-- **Current batch:** Session 2 (2026-12-22) is committed on the working branch
-  in the same commit that adds this handover. The handover cannot contain the
-  hash of the commit that adds it; find the batch with
-  `git log --oneline -- docs/agent-handover/openredaction-testing-research.md`.
-- **Date of completed batch:** 2026-12-21 for merged PR #207; 2026-12-22 for
-  the Session 2 batch on the working branch.
+- **Latest completed batch commit:** `696c4d0` — Session 2 African identifier
+  work (implementation, tests, baseline harness, register and handover),
+  committed on the working branch on 2026-12-22. Session 1 is merged in
+  `61f8f59`.
+- **Current follow-up batch:** the audit-fix commit (2026-12-22) on the working
+  branch adds this handover update and the session record corrections. The
+  handover cannot contain the hash of the commit that adds it; find the batch
+  with `git log --oneline -- docs/agent-handover/openredaction-testing-research.md`.
+- **Date of completed batch:** 2026-12-22 for Session 2 (`696c4d0` and this
+  follow-up); 2026-12-21 for merged PR #207.
 - **Base commit inspected:** `5ae9241` (`main`, `@openredaction/core` 2.0.9)
 - **Research register:**
   [docs/RESEARCH_REGISTER.md](../RESEARCH_REGISTER.md)
@@ -58,11 +60,12 @@ instructions**:
   2026-12-21 at 13:52:54 UTC (Aadhaar Verhoeff validation and coverage
   registers). No Africa overlap. PR #211 merged at `2ab2333`; main is
   `5ae9241`.
-- **Ready on branch, no PR yet (Session 2):** African identifier validation
-  (South Africa and Egypt), Nigeria/Kenya/Morocco context fixes, the first
-  African pattern test suite, the bounded resource baseline harness, register
-  and handover updates, and a patch changeset. Keep this batch ready for one
-  consolidated PR in the week of 2026-12-28.
+- **Ready on branch, no PR yet (Session 2):** initial commit `696c4d0` plus
+  the audit-fix follow-up add African identifier validation (South Africa and
+  Egypt), Nigeria/Kenya/Morocco context fixes, the first African pattern test
+  suite, the bounded resource baseline harness, register and handover updates,
+  and a patch changeset. Keep this batch ready for one consolidated PR in the
+  week of 2026-12-28.
 - **Open agent-generated PRs:** 0.
 - **On hold:** any new routine PR before 2026-12-28; resource-scaling
   remediation pending maintainer approval; Middle East checksum/context work
@@ -80,7 +83,7 @@ instructions**:
 
 ## Pages or records changed
 
-### Session 2 batch (current commit on branch, 2026-12-22)
+### Session 2 batch (commits `696c4d0` and audit-fix follow-up, 2026-12-22)
 
 - `packages/core/src/validators/index.ts` — added private
   `isValidCalendarDate`, exported `validateSouthAfricaID` and
@@ -88,15 +91,16 @@ instructions**:
 - `packages/core/src/index.ts` — re-exported both new validators.
 - `packages/core/src/patterns/international/africa.ts` — enforced validators,
   fixed Egypt century/date/governorate handling, word-boundary South Africa
-  context, BVN-before-NIN priority/order, tightened NIN/Kenya/Morocco contexts,
-  updated comments.
-- `packages/core/tests/validators.test.ts` — added 15 validator tests (65
-  total in the file).
+  context, BVN priority 96 and BVN-before-NIN order, tightened NIN/Kenya/Morocco
+  contexts, updated comments.
+- `packages/core/tests/validators.test.ts` — added 5 validator tests (2 South
+  Africa, 3 Egypt; 60 before, 65 total in the file).
 - `packages/core/tests/africa-patterns.test.ts` — new 83-test suite covering all
   8 African patterns.
 - `.changeset/harden-africa-id-validation.md` — patch changeset for
   `@openredaction/core`.
-- `scripts/resource-baseline.mjs` — new bounded baseline harness.
+- `scripts/resource-baseline.mjs` — new bounded baseline harness with true
+  median, 1.30 exponent budget and timeout checks.
 - `docs/RESEARCH_REGISTER.md` — Session 2 record, merge/release status,
   baseline table, remediation proposal, coordination review, updated
   priorities.
@@ -141,14 +145,16 @@ Detailed sources, defects and evidence are in
 - **Confirmed Session 2 defects:** South Africa lacked Luhn and calendar date
   validation; `za`/`rsa` context matched inside words; Egypt had century 1/2
   and wrong month/day offsets with no governorate check; BVN was classified as
-  NIN because NIN's higher priority ran first; NIN matched `nin` inside
-  "beginning"; Kenya and Morocco accepted generic "national ID"/"ID" context;
-  `TURKEY_ID` generic "national ID" context claimed adjacent 11-digit Nigerian
-  values in the integration document (deferred to the Middle East session).
+  NIN because NIN's higher priority ran first (fixed with BVN priority 96);
+  NIN matched `nin` inside "beginning"; Kenya and Morocco accepted generic
+  "national ID"/"ID" context; `TURKEY_ID` generic "national ID" context
+  claimed adjacent 11-digit Nigerian values in the integration document
+  (deferred to the Middle East session; the test separates records by more
+  than the 50-character context window).
 - **Repository evidence:** 580 patterns (576 unique), 111 default, 96
   government, 76 international. Session 1's 12 Latin American patterns,
-  Session 2's 8 African patterns and 7 Middle East patterns leave 49 of 76
-  international patterns without dedicated cases; PR #208 also covers Aadhaar.
+  Session 2's 8 African patterns, 7 Middle East patterns and Aadhaar (PR #208)
+  leave 48 of 76 international patterns without dedicated cases.
 - **Workflow safety:** PR events trigger CI and CodeQL only. Publishing requires
   a push to `main`, package version changes, the `npm-publish` environment
   approval, and OIDC trusted publishing. Opening or updating a PR cannot
@@ -157,21 +163,23 @@ Detailed sources, defects and evidence are in
 ## Resource consumption and complexity baseline
 
 Run on 2026-12-22 with Node v24.22.1, `--max-old-space-size=256`, 30,000 ms
-timeout per isolated case, median of 2-3 runs. Full table and reproduction
-command are in the register.
+timeout per isolated case, true median of 2-3 runs (even counts averaged).
+Full table and reproduction command are in the register.
 
-- **Scaling:** default 16 KiB -> 1 MiB: 26.14 ms -> 11,534.04 ms (exponent
-  1.46; 4x size steps gave 7.15x, 6.96x, 8.87x time). Government: 16.55 ms ->
-  10,602.06 ms (exponent 1.55; steps 3.97x, 10.90x, 14.79x). `all` completed
-  16 KiB, 64 KiB and 256 KiB, but 1 MiB exceeded the 30 s timeout.
-- **Memory:** peak RSS at 1 MiB was 215.1 MiB (default) and 248.2 MiB
-  (government) against the 256 MiB heap limit.
+- **Scaling:** default 16 KiB -> 1 MiB: 28.90 ms -> 10,663.47 ms (exponent
+  1.42; 4x size steps gave 7.15x, 6.17x, 8.36x time). Government: 13.15 ms ->
+  8,384.83 ms (exponent 1.55; steps 5.00x, 10.79x, 11.82x). `all` completed
+  16 KiB, 64 KiB and 256 KiB, but 1 MiB exceeded the 30 s timeout. The
+  configured near-linear budget is exponent 1.30; default and government
+  exceed it.
+- **Memory:** peak RSS at 1 MiB was 189.9 MiB (default) and 265.8 MiB
+  (government) under the 256 MiB old-space limit.
 - **African detectors:** 500/500 detections each for all 8 detectors; median
-  8.76–13.96 ms for 500 candidates (17.52–27.92 ms/1k); peak RSS 71.9–73.7
+  9.27–13.70 ms for 500 candidates (18.55–27.39 ms/1k); peak RSS 72.1–73.4
   MiB.
-- **Adversarial (government):** 1 MiB digit run 127.44 ms, 0 detections; 2,500
-  near-miss ID pairs 34.57 ms, 0 detections; 1 MiB letter run 40.56 ms, 0
-  detections; peak RSS 59.3–73.1 MiB.
+- **Adversarial (government):** 1 MiB digit run 64.88 ms, 0 detections; 2,500
+  near-miss ID pairs 28.77 ms, 0 detections; 1 MiB letter run 34.68 ms, 0
+  detections; peak RSS 59.3–73.2 MiB.
 - **Failure behaviour:** oversized input blocked; error sanitized (no input
   echo); redaction removes the synthetic email. All true.
 - **Finding and proposal:** multi-pattern scaling is superlinear; a CPU
@@ -179,10 +187,10 @@ command are in the register.
   `PatternManager.overlapsWithExisting` (linear scan of accepted ranges per
   candidate match). Proposed remediation: indexed overlap lookup (sorted
   disjoint intervals with binary search or an input-bounded occupancy index)
-  preserving pattern priority, match order and first-match semantics; add
-  regression coverage and rerun. Not implemented; approval required.
-  `scripts/resource-baseline.mjs` exits non-zero while the `all` 1 MiB timeout
-  is open.
+  preserving pattern priority, match order and first-match semantics; keep the
+  1.30 exponent budget and 30 s timeout as regression coverage and rerun. Not
+  implemented; approval required. `scripts/resource-baseline.mjs` exits
+  non-zero for the `all` 1 MiB timeout and the two exponent budget failures.
 
 ## Validation completed
 
@@ -196,8 +204,9 @@ command are in the register.
   passed).
 - `scripts/resource-baseline.mjs` ran every bounded case; failure behaviour
   checks passed; all 8 African detectors returned 500/500 detections; the
-  `all` 1 MiB case hit the 30 s timeout and the script exited 1 while the
-  resource defect remains open.
+  `all` 1 MiB case hit the 30 s timeout and default/government exceeded the
+  1.30 exponent budget, so the script exited 1 while those findings remain
+  open.
 - `git diff --check` was clean. No real personal data used; all fixtures are
   synthetic.
 - Workflow safety check remains as recorded in Session 1; no workflow files
@@ -211,7 +220,8 @@ command are in the register.
 - Node 20, 22 and 26 matrix was not run locally (local Node is v24.22.1);
   only Node 24 core tests and baseline ran.
 - Resource-scaling remediation was not implemented; the `all` 1 MiB case timed
-  out and that case is not validated after a fix.
+  out and default/government exceed the 1.30 exponent budget, so those cases
+  are not validated after a fix.
 - The local pre-push hook cannot run with the default Turbo cache path (see
   **Container cache limitation**); the root checks passed with the override.
 - No maintainer review, merge, version bump, publish, tag, or release was
@@ -316,7 +326,11 @@ changes are required.
 ## Security status
 
 - No confirmed exploitable vulnerability in Session 2. The resource-scaling
-  performance defect is recorded with measured baselines and a remediation
-  proposal; it does not bypass detection or redaction. No unpublished security
-  details are recorded here. Future findings follow the private reporting
-  process in [SECURITY.md](../../SECURITY.md).
+  finding is triaged as a performance/resource defect, not a vulnerability:
+  input is bounded by `maxInputSize` (10 MiB default), per-execution regex
+  timeouts and per-pattern match caps remain active, and no confidentiality or
+  integrity bypass was found. It is flagged to the maintainer in the daily
+  report for a decision on whether untrusted large-input exposure should be
+  handled as a security report. No unpublished security details are recorded
+  here. Future findings follow the private reporting process in
+  [SECURITY.md](../../SECURITY.md).

@@ -45,8 +45,8 @@ proposed fixes, and next priorities. Update it at the end of each session.
   `middle-east-patterns.test.ts` exercised 7 of the 10 Middle East patterns
   (Oman, Jordan and Lebanon had no cases), leaving 69 of the 76
   `internationalPatterns` without dedicated cases. After Session 1 (12 Latin
-  American patterns) and Session 2 (8 African patterns), 49 of the 76 still
-  have no dedicated cases. India Aadhaar is covered by merged PR #208.
+  American patterns), Session 2 (8 African patterns), 7 Middle East patterns
+  and Aadhaar (merged PR #208), 48 of the 76 still have no dedicated cases.
 
 ## Open issues and pull requests (at session start)
 
@@ -160,10 +160,10 @@ improve performance.
 | --- | --- | --- |
 | PR #207 (Session 1) | Merged 2026-12-21 | Latin American validation and tests; merge `61f8f59`; released in `@openredaction/core` 2.0.8/2.0.9 |
 | PR #208 (pattern agent) | Merged 2026-12-21 | Aadhaar Verhoeff and coverage registers; merge `370bb8a`; no Africa overlap |
-| Session 2 Africa batch | Committed on branch 2026-12-22; no PR before 28 Dec | South Africa/Egypt validation, African test suite, baseline script, register and handover |
-| Handover record | Updated in Session 2 batch commit (2026-12-22) | `docs/agent-handover/openredaction-testing-research.md` |
+| Session 2 Africa batch | Committed on branch 2026-12-22 (`696c4d0` plus audit-fix follow-up); no PR before 28 Dec | South Africa/Egypt validation, African test suite, baseline script, register and handover |
+| Handover record | Updated in Session 2 batch commits (2026-12-22) | `docs/agent-handover/openredaction-testing-research.md` |
 | New routine pull request this week | On hold | Weekly allocation used by merged PR #207; one consolidated PR ready for week of 2026-12-28 |
-| Resource consumption and complexity baseline | Completed Session 2 | `scripts/resource-baseline.mjs`; results below; `all` preset 1 MiB exceeded the 30 s timeout |
+| Resource consumption and complexity baseline | Completed Session 2 | `scripts/resource-baseline.mjs`; results below; `all` 1 MiB timeout and default/government exponent over the 1.30 budget |
 
 ## Session 1 — Latin American check digits and classification (2026-12-21)
 
@@ -321,8 +321,8 @@ review overlap with the 11:00 pattern agent; no routine PR before 2026-12-28.
 5. `"Nigeria BVN: 12345678901"` was classified as `NIGERIA_NIN`. Both patterns
    allow 11 digits and `NIGERIA_NIN` (priority 95) ran before `NIGERIA_BVN`
    (priority 90) because `DetectionEngine` sorts patterns by priority
-   descending. Array order alone did not fix it; BVN's priority was raised to
-   95 so the stable sort keeps BVN first in `africaPatterns`.
+   descending. Array order alone did not fix it; `NIGERIA_BVN` priority was
+   raised to 96 (above NIN) and it remains before NIN in `africaPatterns`.
 6. `NIGERIA_NIN` context matched `"beginning"` because `nin` had no word
    boundary. It also accepted generic "national ID"/"identity" labels, which
    are ambiguous across countries. Context now requires Nigeria/Nigerian or
@@ -350,10 +350,10 @@ review overlap with the 11:00 pattern agent; no routine PR before 2026-12-28.
   from `packages/core/src/index.ts`.
 - `packages/core/src/patterns/international/africa.ts`: enforce both
   validators; Egypt regex `[23]\d{13}`; word-boundary South Africa context;
-  BVN before NIN with priority 95; tightened NIN, Kenya and Morocco contexts;
-  updated comments; index digit 12 intentionally not enforced.
-- `packages/core/tests/validators.test.ts`: added unit tests for both
-  validators (15 new tests; 65 tests in the file).
+  BVN before NIN with BVN priority 96; tightened NIN, Kenya and Morocco
+  contexts; updated comments; index digit 12 intentionally not enforced.
+- `packages/core/tests/validators.test.ts`: added 5 unit tests for both
+  validators (2 South Africa, 3 Egypt; 60 before, 65 total in the file).
 - `packages/core/tests/africa-patterns.test.ts`: new 83-test suite for all 8
   African patterns (valid/invalid fixtures, leap years, citizenship,
   governorates, context boundaries, BVN/NIN precedence, cross-country context
@@ -362,8 +362,9 @@ review overlap with the 11:00 pattern agent; no routine PR before 2026-12-28.
 - `.changeset/harden-africa-id-validation.md`: patch changeset for
   `@openredaction/core`.
 - `scripts/resource-baseline.mjs`: bounded Node ESM baseline harness with
-  isolated processes, 256 MiB heap, 30 s timeout per case, relative scaling,
-  eight African detectors, three adversarial cases and failure behaviour.
+  isolated processes, 256 MiB heap, 30 s timeout per case, true median of
+  2-3 runs, near-linear exponent budget 1.30, eight African detectors, three
+  adversarial cases and failure behaviour.
 - `docs/RESEARCH_REGISTER.md` and
   `docs/agent-handover/openredaction-testing-research.md`: this Session 2 record
   in the same commit.
@@ -378,67 +379,75 @@ review overlap with the 11:00 pattern agent; no routine PR before 2026-12-28.
   typecheck 8/8 after build (the first run failed in `openredaction` because
   workspace dependency builds were missing; the rerun passed).
 - Baseline script completed every case except `all` 1 MiB (30 s timeout); it
-  exits non-zero while that finding is open. Results below.
+  also flags default and government exponents over the 1.30 budget and exits
+  non-zero while those findings are open. Results below.
 - Synthetic data only; no real personal data used.
 
 ### Resource consumption and complexity baseline
 
 Run 2026-12-22: Node v24.22.1, `--max-old-space-size=256`, 30,000 ms timeout
-per isolated case, median of 2-3 runs. Full reproduction:
+per isolated case, true median of 2-3 runs (even counts averaged). Full
+reproduction:
 `(cd packages/core && bun run build) && node scripts/resource-baseline.mjs`.
 
 | Preset | Bytes | Median ms | ms/MiB | Detections | Peak RSS MiB |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| default | 16,384 | 26.14 | 1,673.21 | 315 | 79.3 |
-| default | 65,536 | 186.86 | 2,989.77 | 1,257 | 85.8 |
-| default | 262,144 | 1,300.38 | 5,201.53 | 5,027 | 109.8 |
-| default | 1,048,576 | 11,534.04 | 11,534.04 | 19,250 | 215.1 |
-| government | 16,384 | 16.55 | 1,058.99 | 364 | 74.9 |
-| government | 65,536 | 65.77 | 1,052.34 | 1,463 | 84.9 |
-| government | 262,144 | 716.98 | 2,867.92 | 5,860 | 116.9 |
-| government | 1,048,576 | 10,602.06 | 10,602.06 | 23,450 | 248.2 |
-| all | 16,384 | 33.81 | 2,163.76 | 627 | 79.7 |
-| all | 65,536 | 192.60 | 3,081.65 | 2,511 | 94.2 |
-| all | 262,144 | 3,489.58 | 13,958.34 | 10,049 | 124.0 |
+| default | 16,384 | 28.90 | 1,849.74 | 315 | 79.4 |
+| default | 65,536 | 206.79 | 3,308.62 | 1,257 | 84.5 |
+| default | 262,144 | 1,274.87 | 5,099.47 | 5,027 | 114.7 |
+| default | 1,048,576 | 10,663.47 | 10,663.47 | 19,250 | 189.9 |
+| government | 16,384 | 13.15 | 841.46 | 364 | 74.0 |
+| government | 65,536 | 65.76 | 1,052.16 | 1,463 | 84.7 |
+| government | 262,144 | 709.59 | 2,838.36 | 5,860 | 122.5 |
+| government | 1,048,576 | 8,384.83 | 8,384.83 | 23,450 | 265.8 |
+| all | 16,384 | 34.34 | 2,197.85 | 627 | 80.1 |
+| all | 65,536 | 194.74 | 3,115.86 | 2,511 | 92.0 |
+| all | 262,144 | 3,583.76 | 14,335.06 | 10,049 | 124.4 |
 | all | 1,048,576 | >30,000 timeout | n/a | n/a | n/a |
 
-- Relative scaling (1 = linear): default 4x size steps gave 7.15x, 6.96x and
-  8.87x time; exponent 1.46. Government gave 3.97x, 10.90x and 14.79x time;
-  exponent 1.55. `all` was incomplete (3/4; 1 MiB timed out).
+- Relative scaling (1 = linear; configured budget exponent <= 1.30): default
+  4x size steps gave 7.15x, 6.17x and 8.36x time; exponent 1.42. Government
+  gave 5.00x, 10.79x and 11.82x time; exponent 1.55. `all` was incomplete
+  (3/4; 1 MiB timed out). The harness records near-linear budget failures for
+  default and government.
 - African detectors (500 labelled candidates each): all returned 500
-  detections; median 8.76–13.96 ms, 17.52–27.92 ms/1k, peak RSS 71.9–73.7 MiB.
-  Per detector (median ms / ms per 1k): `SOUTH_AFRICA_ID` 13.64 / 27.27;
-  `NIGERIA_BVN` 8.76 / 17.52; `NIGERIA_NIN` 11.08 / 22.16;
-  `KENYA_NATIONAL_ID` 11.59 / 23.18; `KENYA_KRA_PIN` 12.39 / 24.78;
-  `EGYPT_NATIONAL_ID` 13.52 / 27.04; `GHANA_CARD` 13.96 / 27.92;
-  `MOROCCO_NATIONAL_ID` 13.32 / 26.64.
-- Adversarial (government preset): 1 MiB digit run 127.44 ms, 0 detections;
-  2,500 near-miss ID pairs (162,500 bytes) 34.57 ms, 0 detections; 1 MiB letter
-  run 40.56 ms, 0 detections; peak RSS 59.3–73.1 MiB.
+  detections; median 9.27–13.70 ms, 18.55–27.39 ms/1k, peak RSS 72.1–73.4 MiB.
+  Per detector (median ms / ms per 1k): `SOUTH_AFRICA_ID` 13.70 / 27.39;
+  `NIGERIA_BVN` 11.46 / 22.92; `NIGERIA_NIN` 9.41 / 18.82;
+  `KENYA_NATIONAL_ID` 9.27 / 18.55; `KENYA_KRA_PIN` 13.54 / 27.08;
+  `EGYPT_NATIONAL_ID` 12.70 / 25.41; `GHANA_CARD` 12.04 / 24.08;
+  `MOROCCO_NATIONAL_ID` 11.41 / 22.82.
+- Adversarial (government preset): 1 MiB digit run 64.88 ms, 0 detections;
+  2,500 near-miss ID pairs (162,500 bytes) 28.77 ms, 0 detections; 1 MiB letter
+  run 34.68 ms, 0 detections; peak RSS 59.3–73.2 MiB.
 - Failure behaviour: oversized input blocked; error message did not echo
   content; redaction removed the synthetic email address. All true.
+- Harness exit status 1: `all` 1 MiB timeout plus near-linear budget failures
+  (default exponent 1.42, government exponent 1.55, both above 1.30).
 
 **Confirmed resource defect and remediation proposal:** multi-pattern cost
-scales superlinearly (exponents 1.46 and 1.55; `all` 1 MiB exceeded the 30 s
-bound; peak RSS approaches the 256 MiB heap limit at 1 MiB). A CPU profile of
-the default 256 KiB case attributed about 39% of samples to
-`PatternManager.overlapsWithExisting`, which scans every accepted range for
-each candidate match; an exploratory single-pattern `CREDIT_CARD` check scaled
-about linearly from 1,000 to 4,000 candidates. Proposed remediation: replace
-the linear range scan with an indexed overlap lookup (sorted disjoint
-intervals with binary search or an input-bounded occupancy index), preserving
-pattern priority, match order and first-match semantics; add a regression
-check to `scripts/resource-baseline.mjs` for near-linear scaling and the
-1 MiB `all` case, then rerun. This changes no detection accuracy or privacy
-behaviour. It is not implemented in the Africa batch; approval is needed.
+scales superlinearly (exponents 1.42 and 1.55; `all` 1 MiB exceeded the 30 s
+bound; peak RSS at 1 MiB was 189.9 MiB default and 265.8 MiB government under
+the 256 MiB old-space limit). A CPU profile of the default 256 KiB case
+attributed about 39% of samples to `PatternManager.overlapsWithExisting`,
+which scans every accepted range for each candidate match; an exploratory
+single-pattern `CREDIT_CARD` check scaled about linearly from 1,000 to 4,000
+candidates. Proposed remediation: replace the linear range scan with an
+indexed overlap lookup (sorted disjoint intervals with binary search or an
+input-bounded occupancy index), preserving pattern priority, match order and
+first-match semantics; keep the harness's 1.30 exponent budget and 30 s
+`all` 1 MiB timeout as regression coverage, then rerun. This changes no
+detection accuracy or privacy behaviour. It is not implemented in the Africa
+batch; approval is needed.
 
 ### Pull request and contribution status
 
 - PR #207 merged on 2026-12-21 at 14:15:49 UTC (`61f8f59`); PR #208 merged
   13:52:54 UTC (`370bb8a`); releases 2.0.8 and 2.0.9 published.
-- Session 2 changes are committed on the working branch with a patch changeset.
-  No routine PR is open; the weekly allocation was used by merged PR #207.
-  Keep this batch ready for one consolidated PR in the week of 2026-12-28.
+- Session 2 changes are committed on the working branch (initial commit
+  `696c4d0`, audit fixes in a follow-up commit) with a patch changeset. No
+  routine PR is open; the weekly allocation was used by merged PR #207. Keep
+  this batch ready for one consolidated PR in the week of 2026-12-28.
 - Open agent-generated PRs: 0.
 
 ### Coordination with the 11:00 pattern agent
@@ -471,7 +480,8 @@ behaviour. It is not implemented in the Africa batch; approval is needed.
   recorded for the Middle East session.
 - The resource-scaling defect and remediation are on hold pending maintainer
   approval; the baseline script exits non-zero because the `all` 1 MiB case
-  timed out.
+  timed out and default/government exponents exceed the 1.30 near-linear
+  budget.
 
 ## Confirmed issues for future sessions
 
@@ -481,9 +491,9 @@ behaviour. It is not implemented in the Africa batch; approval is needed.
 - **Egypt (fixed on Session 2 branch, pending weekly PR):** century 2/3, date
   offsets and governorate handling are corrected; regex accepts `[23]`.
 - **Nigeria, Kenya, Morocco (fixed on Session 2 branch, pending weekly PR):**
-  BVN is classified before NIN (same priority, BVN first in `africaPatterns`);
-  NIN, Kenya and Morocco contexts require a country-specific signal; `nin`
-  boundary fixed.
+  BVN is classified before NIN (BVN priority 96, above NIN 95, and BVN first
+  in `africaPatterns`); NIN, Kenya and Morocco contexts require a
+  country-specific signal; `nin` boundary fixed.
 - **Turkey:** description claims checksum; validator only checks length and
   leading digit (`12345678901` is accepted although its TC Kimlik check digits
   should be `55` for `1234567890`). Its context also accepts generic "national
@@ -499,9 +509,10 @@ behaviour. It is not implemented in the Africa batch; approval is needed.
 - **Japan:** `JAPANESE_MY_NUMBER` checksum implementation needs verification
   against the official formula; no tests.
 - **Resource scaling:** multi-pattern detection scales superlinearly
-  (exponents 1.46 default and 1.55 government over 16 KiB to 1 MiB; `all`
-  1 MiB exceeded 30 s). The hotspot and indexed-lookup remediation proposal
-  are in the Session 2 baseline section; not implemented.
+  (exponents 1.42 default and 1.55 government over 16 KiB to 1 MiB, above the
+  1.30 harness budget; `all` 1 MiB exceeded 30 s). The hotspot and
+  indexed-lookup remediation proposal are in the Session 2 baseline section;
+  not implemented.
 - **Generic labels:** `"Peru DNI: 12345678"` is classified as `ARGENTINA_DNI`
   because both validators accept generic "DNI" context and Argentina runs
   first. Need country signals or precedence rules.
@@ -543,10 +554,15 @@ behaviour. It is not implemented in the Africa batch; approval is needed.
 ## Security findings
 
 - No confirmed exploitable vulnerability in Session 2. No public GitHub
-  security advisories were found in the Session 1 check. A resource-scaling
-  performance defect was measured and recorded in the baseline section with a
-  remediation proposal; it does not bypass detection or redaction. Report any
-  future potentially exploitable finding privately per
+  security advisories were found in the Session 1 check.
+- Security triage of the resource-scaling finding: classified as a
+  performance/resource defect, not a vulnerability. Input size is bounded by
+  `maxInputSize` (10 MiB default), per-execution regex timeouts and per-pattern
+  match caps remain active, and no confidentiality or integrity bypass was
+  found. The finding is flagged to the maintainer in the daily session report
+  for a decision on whether untrusted large-input exposure should be handled as
+  a security report.
+- Report any future potentially exploitable finding privately per
   [SECURITY.md](../SECURITY.md); do not store exploit details here.
 
 ## Next research priorities
@@ -587,3 +603,6 @@ behaviour. It is not implemented in the Africa batch; approval is needed.
   completed on branch (Session 2, 2026-12-22).
 - Coordination check with the 11:00 pattern agent recorded: India PAN research
   next, Europe on hold, no Africa file overlap (2026-12-22).
+- Independent audit of Session 2 completed; record counts, BVN priority,
+  baseline median/budget coverage and security triage corrected on the branch
+  (2026-12-22).

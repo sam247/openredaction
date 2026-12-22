@@ -65,9 +65,9 @@ export const NIGERIA_BVN: PIIPattern = {
   type: "NIGERIA_BVN",
   regex: /\bBVN[-\s]?(?:NO|NUM|NUMBER)?[-\s]?[:#]?\s*(\d{11})\b/gi,
   placeholder: "[NG_BVN_{n}]",
-  // Same priority as NIN; BVN comes first in africaPatterns so a labelled
-  // BVN is not claimed by the generic 11-digit NIN pattern first.
-  priority: 95,
+  // Higher priority than NIN so a labelled BVN wins without relying on array
+  // order; BVN also stays before NIN in africaPatterns.
+  priority: 96,
   severity: "high",
   description: "Nigeria Bank Verification Number",
   validator: (value: string, context: string) => {
