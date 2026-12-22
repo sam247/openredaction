@@ -6,12 +6,12 @@ Inventory of every runtime pattern in `allPatterns` for GitHub issue #75 ("Help 
 
 ## Summary
 
-- Pattern definitions in `allPatterns`: **580**
-- Unique pattern identifiers: **576**
-- Definitions with a validator: **477**
-- Reviewed against authoritative sources: **1** (unreviewed: **575**)
-- Named in at least one test file: **88** of 576
-- Metadata overlay entries: **1**
+- Pattern definitions in `allPatterns`: **581**
+- Unique pattern identifiers: **577**
+- Definitions with a validator: **478**
+- Reviewed against authoritative sources: **2** (unreviewed: **575**)
+- Named in at least one test file: **102** of 577
+- Metadata overlay entries: **2**
 
 ### Column notes
 
@@ -27,7 +27,7 @@ These identifiers are defined more than once. `allPatterns` keeps every definiti
 
 | Pattern | Definitions | Source files |
 | --- | --- | --- |
-| CONTRACT_REFERENCE | 2 | `packages/core/src/patterns/industries/procurement.ts`, `packages/core/src/patterns/industries/legal.ts` |
+| CONTRACT_REFERENCE | 2 | `packages/core/src/patterns/industries/legal.ts`, `packages/core/src/patterns/industries/procurement.ts` |
 | EMPLOYEE_ID | 2 | `packages/core/src/patterns/personal.ts`, `packages/core/src/patterns/industries/hr.ts` |
 | RFQ_NUMBER | 2 | `packages/core/src/patterns/industries/manufacturing.ts`, `packages/core/src/patterns/industries/procurement.ts` |
 | SUPPLIER_ID | 2 | `packages/core/src/patterns/industries/manufacturing.ts`, `packages/core/src/patterns/industries/procurement.ts` |
@@ -59,9 +59,9 @@ Grouped by source area or region. Reviewed patterns carry researched fields; unr
 | DATE_OF_BIRTH | Global | date | `packages/core/src/patterns/personal.ts`; regex + validator | — | — | None found by name | — | unreviewed | — | — | — |
 | DEVICE_UUID | Global | network | `packages/core/src/patterns/network.ts`; regex + validator | — | — | Named in 1 test file | — | unreviewed | — | — | — |
 | DISCORD_USER_ID | Global | identifier | `packages/core/src/patterns/digital-identity.ts`; regex + validator | — | — | Named in 1 test file | — | unreviewed | — | — | — |
-| DRIVING_LICENSE_UK | Global | driving-licence | `packages/core/src/patterns/government.ts`; regex + validator | — | — | None found by name | — | unreviewed | — | — | — |
+| DRIVING_LICENSE_UK | Global | driving-licence | `packages/core/src/patterns/government.ts`; regex + validator | — | — | Named in 1 test file | — | unreviewed | — | — | — |
 | DRIVING_LICENSE_US | Global | driving-licence | `packages/core/src/patterns/government.ts`; regex + validator | — | — | None found by name | — | unreviewed | — | — | — |
-| EMAIL | Global | email | `packages/core/src/patterns/personal.ts`; regex + validator | — | — | Named in 16 test files | — | unreviewed | — | — | — |
+| EMAIL | Global | email | `packages/core/src/patterns/personal.ts`; regex + validator | — | — | Named in 17 test files | — | unreviewed | — | — | — |
 | EMPLOYEE_ID | Global | employment | `packages/core/src/patterns/personal.ts`, `packages/core/src/patterns/industries/hr.ts`; regex only | — | — | Named in 1 test file | — | unreviewed | — | — | — |
 | EPIC_GAMES_ID | Global | identifier | `packages/core/src/patterns/digital-identity.ts`; regex + validator | — | — | None found by name | — | unreviewed | — | — | — |
 | FACEBOOK_ID | Global | identifier | `packages/core/src/patterns/digital-identity.ts`; regex + validator | — | — | Named in 1 test file | — | unreviewed | — | — | — |
@@ -77,7 +77,7 @@ Grouped by source area or region. Reviewed patterns carry researched fields; unr
 | LEI | Global | financial-instrument | `packages/core/src/patterns/financial.ts`; regex + validator | — | — | None found by name | — | unreviewed | — | — | — |
 | LINKEDIN_PROFILE | Global | other | `packages/core/src/patterns/digital-identity.ts`; regex + validator | — | — | Named in 1 test file | — | unreviewed | — | — | — |
 | MAC_ADDRESS | Global | network | `packages/core/src/patterns/network.ts`; regex only | — | — | None found by name | — | unreviewed | — | — | — |
-| NAME | Global | other | `packages/core/src/patterns/personal.ts`; regex + validator | — | — | Named in 6 test files | — | unreviewed | — | — | — |
+| NAME | Global | other | `packages/core/src/patterns/personal.ts`; regex + validator | — | — | Named in 7 test files | — | unreviewed | — | — | — |
 | NANO_ADDRESS | Global | crypto-wallet | `packages/core/src/patterns/financial/crypto-extended.ts`; regex only | — | — | Named in 1 test file | — | unreviewed | — | — | — |
 | NATIONAL_INSURANCE_UK | Global | national-id | `packages/core/src/patterns/government.ts`; regex + validator | — | — | None found by name | — | unreviewed | — | — | — |
 | NEAR_ADDRESS | Global | crypto-wallet | `packages/core/src/patterns/financial/crypto-extended.ts`; regex + validator | — | — | None found by name | — | unreviewed | — | — | — |
@@ -380,6 +380,7 @@ Grouped by source area or region. Reviewed patterns carry researched fields; unr
 | BAR_NUMBER | Global | identifier | `packages/core/src/patterns/industries/legal.ts`; regex only | — | — | None found by name | — | unreviewed | — | — | — |
 | CASE_NUMBER | Global | identifier | `packages/core/src/patterns/industries/legal.ts`; regex only | — | — | Named in 1 test file | — | unreviewed | — | — | — |
 | CLIENT_ID | Global | identifier | `packages/core/src/patterns/industries/legal.ts`; regex + validator | — | — | None found by name | — | unreviewed | — | — | — |
+| CONTRACT_REFERENCE | Global | identifier | `packages/core/src/patterns/industries/legal.ts`, `packages/core/src/patterns/industries/procurement.ts`; regex only | — | — | Named in 1 test file | — | unreviewed | — | — | — |
 | COURT_REPORTER_LICENSE | Global | other | `packages/core/src/patterns/industries/legal.ts`; regex only | — | — | None found by name | — | unreviewed | — | — | — |
 | DEPOSITION_REF | Global | identifier | `packages/core/src/patterns/industries/legal.ts`; regex + validator | — | — | None found by name | — | unreviewed | — | — | — |
 | DISCOVERY_NUMBER | Global | identifier | `packages/core/src/patterns/industries/legal.ts`; regex only | — | — | None found by name | — | unreviewed | — | — | — |
@@ -474,7 +475,6 @@ Grouped by source area or region. Reviewed patterns carry researched fields; unr
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | BLANKET_ORDER | Global | other | `packages/core/src/patterns/industries/procurement.ts`; regex only | — | — | None found by name | — | unreviewed | — | — | — |
 | CATALOG_NUMBER | Global | identifier | `packages/core/src/patterns/industries/procurement.ts`; regex + validator | — | — | None found by name | — | unreviewed | — | — | — |
-| CONTRACT_REFERENCE | Global | identifier | `packages/core/src/patterns/industries/procurement.ts`, `packages/core/src/patterns/industries/legal.ts`; regex only | — | — | Named in 1 test file | — | unreviewed | — | — | — |
 | FRAMEWORK_AGREEMENT | Global | other | `packages/core/src/patterns/industries/procurement.ts`; regex + validator | — | — | None found by name | — | unreviewed | — | — | — |
 | GOODS_RECEIPT | Global | other | `packages/core/src/patterns/industries/procurement.ts`; regex only | — | — | None found by name | — | unreviewed | — | — | — |
 | PCARD_REFERENCE | Global | identifier | `packages/core/src/patterns/industries/procurement.ts`; regex only | — | — | None found by name | — | unreviewed | — | — | — |
@@ -727,21 +727,21 @@ Grouped by source area or region. Reviewed patterns carry researched fields; unr
 
 | Pattern | Country / region | Family | Implementation | Authoritative reference | Validation / checksum | Existing tests | Known limitations | Status | Last reviewed | Proposed improvements | Issues / PRs |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ARGENTINA_CUIT | AR (Argentina) · Latin America | tax-id | `packages/core/src/patterns/international/latin-america.ts`; regex + validator | — | — | None found by name | — | unreviewed | — | — | — |
-| ARGENTINA_DNI | AR (Argentina) · Latin America | national-id | `packages/core/src/patterns/international/latin-america.ts`; regex + validator | — | — | None found by name | — | unreviewed | — | — | — |
-| BRAZILIAN_CNPJ | BR (Brazil) · Latin America | tax-id | `packages/core/src/patterns/international.ts`; regex + validator | — | — | None found by name | — | unreviewed | — | — | — |
-| BRAZILIAN_CPF | BR (Brazil) · Latin America | other | `packages/core/src/patterns/international.ts`; regex + validator | — | — | None found by name | — | unreviewed | — | — | — |
-| CHILE_RUT | CL (Chile) · Latin America | tax-id | `packages/core/src/patterns/international/latin-america.ts`; regex + validator | — | — | None found by name | — | unreviewed | — | — | — |
-| COLOMBIA_CEDULA | CO (Colombia) · Latin America | national-id | `packages/core/src/patterns/international/latin-america.ts`; regex + validator | — | — | None found by name | — | unreviewed | — | — | — |
-| COLOMBIA_NIT | CO (Colombia) · Latin America | tax-id | `packages/core/src/patterns/international/latin-america.ts`; regex + validator | — | — | None found by name | — | unreviewed | — | — | — |
-| ECUADOR_CEDULA | EC (Ecuador) · Latin America | national-id | `packages/core/src/patterns/international/latin-america.ts`; regex + validator | — | — | None found by name | — | unreviewed | — | — | — |
+| ARGENTINA_CUIT | AR (Argentina) · Latin America | tax-id | `packages/core/src/patterns/international/latin-america.ts`; regex + validator | — | — | Named in 1 test file | — | unreviewed | — | — | — |
+| ARGENTINA_DNI | AR (Argentina) · Latin America | national-id | `packages/core/src/patterns/international/latin-america.ts`; regex + validator | — | — | Named in 1 test file | — | unreviewed | — | — | — |
+| BRAZILIAN_CNPJ | BR (Brazil) · Latin America | tax-id | `packages/core/src/patterns/international.ts`; regex + validator | — | — | Named in 1 test file | — | unreviewed | — | — | — |
+| BRAZILIAN_CPF | BR (Brazil) · Latin America | other | `packages/core/src/patterns/international.ts`; regex + validator | — | — | Named in 1 test file | — | unreviewed | — | — | — |
+| CHILE_RUT | CL (Chile) · Latin America | tax-id | `packages/core/src/patterns/international/latin-america.ts`; regex + validator | — | — | Named in 1 test file | — | unreviewed | — | — | — |
+| COLOMBIA_CEDULA | CO (Colombia) · Latin America | national-id | `packages/core/src/patterns/international/latin-america.ts`; regex + validator | — | — | Named in 1 test file | — | unreviewed | — | — | — |
+| COLOMBIA_NIT | CO (Colombia) · Latin America | tax-id | `packages/core/src/patterns/international/latin-america.ts`; regex + validator | — | — | Named in 1 test file | — | unreviewed | — | — | — |
+| ECUADOR_CEDULA | EC (Ecuador) · Latin America | national-id | `packages/core/src/patterns/international/latin-america.ts`; regex + validator | — | — | Named in 1 test file | — | unreviewed | — | — | — |
 | MEXICAN_CURP | MX (Mexico) · Latin America | national-id | `packages/core/src/patterns/international.ts`; regex + validator | — | — | None found by name | — | unreviewed | — | — | — |
 | MEXICAN_RFC | MX (Mexico) · Latin America | tax-id | `packages/core/src/patterns/international.ts`; regex + validator | — | — | None found by name | — | unreviewed | — | — | — |
 | PERU_DNI | PE (Peru) · Latin America | national-id | `packages/core/src/patterns/international/latin-america.ts`; regex + validator | — | — | None found by name | — | unreviewed | — | — | — |
-| PERU_RUC | PE (Peru) · Latin America | tax-id | `packages/core/src/patterns/international/latin-america.ts`; regex + validator | — | — | None found by name | — | unreviewed | — | — | — |
-| URUGUAY_CEDULA | UY (Uruguay) · Latin America | national-id | `packages/core/src/patterns/international/latin-america.ts`; regex + validator | — | — | None found by name | — | unreviewed | — | — | — |
-| VENEZUELA_CEDULA | VE (Venezuela) · Latin America | national-id | `packages/core/src/patterns/international/latin-america.ts`; regex + validator | — | — | None found by name | — | unreviewed | — | — | — |
-| VENEZUELA_RIF | VE (Venezuela) · Latin America | tax-id | `packages/core/src/patterns/international/latin-america.ts`; regex + validator | — | — | None found by name | — | unreviewed | — | — | — |
+| PERU_RUC | PE (Peru) · Latin America | tax-id | `packages/core/src/patterns/international/latin-america.ts`; regex + validator | — | — | Named in 1 test file | — | unreviewed | — | — | — |
+| URUGUAY_CEDULA | UY (Uruguay) · Latin America | national-id | `packages/core/src/patterns/international/latin-america.ts`; regex + validator | — | — | Named in 1 test file | — | unreviewed | — | — | — |
+| VENEZUELA_CEDULA | VE (Venezuela) · Latin America | national-id | `packages/core/src/patterns/international/latin-america.ts`; regex + validator | — | — | Named in 1 test file | — | unreviewed | — | — | — |
+| VENEZUELA_RIF | VE (Venezuela) · Latin America | tax-id | `packages/core/src/patterns/international/latin-america.ts`; regex + validator | — | — | Named in 1 test file | — | unreviewed | — | — | — |
 
 ### Middle East
 
@@ -782,7 +782,8 @@ Grouped by source area or region. Reviewed patterns carry researched fields; unr
 
 | Pattern | Country / region | Family | Implementation | Authoritative reference | Validation / checksum | Existing tests | Known limitations | Status | Last reviewed | Proposed improvements | Issues / PRs |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| INDIAN_AADHAAR | IN (India) · South Asia | national-id | `packages/core/src/patterns/international.ts`; regex + validator | [Aadhaar Act 2016, s.3(4) (inserted by Act 14 of 2019, s.4; India Code, as on 1 July 2026)](https://indiacode.gov.in/server/api/core/bitstreams/afb4d7e0-3925-4b37-b1d0-e1398b13e939/content); [UIDAI circular on Virtual ID, UID Token and Limited KYC](https://www.uidai.gov.in/images/46Circular_for_Implementation_of_Virtual_ID_UID_Token_and_Limited_KYC_0001_compressed.pdf) (Verhoeff checksum "as in Aadhaar number"); [UIDAI Aadhaar seeding guidance, June 2015](https://ia801601.us.archive.org/13/items/aadhaar_seeding_june_2015_v1.1/aadhaar_seeding_june_2015_v1.1.pdf) (archived copy: 12 digits, cannot start with 0 or 1, Verhoeff check); [UIDAI Aadhaar Handbook 2026](https://uidai.gov.in/images/LR_Aadhaar_Handbook_2026.pdf) | 12 digits; first digit 2-9; last digit is a Verhoeff check digit (detects all single-digit errors and adjacent transpositions). Separators: inline whitespace (spaces, tabs, NBSP), hyphen, or none; line breaks end a group. Capture refuses to start or end inside a longer digit group, including groups separated by repeated or mixed inline whitespace or hyphens. Validator requires Aadhaar/Aadhar/आधार/UIDAI/UID/India context. | Named in 1 test file | Syntactic check only; it does not prove UIDAI issued the number (about 1 in 10 random 12-digit strings passes Verhoeff). A bare number without nearby Aadhaar/India context is not detected. Masked Aadhaar (first 8 digits hidden) and 16-digit Aadhaar Virtual ID (VID) are not covered. The leading-digit 2-9 rule was confirmed from an archived UIDAI seeding document; a current UIDAI-hosted statement of that rule was not located. A valid number followed by inline whitespace or a hyphen and further digits (for example a year, or a second number separated only by spaces or hyphens) is not detected, to avoid captures inside 4-4-4-4 grouped numbers; line breaks do not block detection. | reviewed | 2026-12-21 | Evaluate a separate 16-digit Aadhaar VID pattern (Verhoeff, per UIDAI circular) once current VID rules are confirmed. Consider masked-Aadhaar detection only if it can be made low-noise. Keep PAN, EPIC, DL, passport and ABHA in the missing-identifiers register. | #75 |
+| INDIAN_AADHAAR | IN (India) · South Asia | national-id | `packages/core/src/patterns/international.ts`; regex + validator | [Aadhaar Act 2016, s.3(4) (inserted by Act 14 of 2019, s.4; India Code, as on 1 July 2026)](https://indiacode.gov.in/server/api/core/bitstreams/afb4d7e0-3925-4b37-b1d0-e1398b13e939/content); [UIDAI circular on Virtual ID, UID Token and Limited KYC](https://www.uidai.gov.in/images/46Circular_for_Implementation_of_Virtual_ID_UID_Token_and_Limited_KYC_0001_compressed.pdf) (Verhoeff checksum "as in Aadhaar number"); [UIDAI Aadhaar seeding guidance, June 2015](https://ia801601.us.archive.org/13/items/aadhaar_seeding_june_2015_v1.1/aadhaar_seeding_june_2015_v1.1.pdf) (archived copy: 12 digits, cannot start with 0 or 1, Verhoeff check); [UIDAI Aadhaar Handbook 2026](https://uidai.gov.in/images/LR_Aadhaar_Handbook_2026.pdf) | 12 digits; first digit 2-9; last digit is a Verhoeff check digit (detects all single-digit errors and adjacent transpositions). Separators: inline whitespace (spaces, tabs, NBSP), hyphen, or none; line breaks end a group. Capture refuses to start or end inside a longer digit group, including groups separated by repeated or mixed inline whitespace or hyphens. Validator requires Aadhaar/Aadhar/आधार/UIDAI/UID/India context. | Named in 1 test file | Syntactic check only; it does not prove UIDAI issued the number (about 1 in 10 random 12-digit strings passes Verhoeff). A bare number without nearby Aadhaar/India context is not detected. Masked Aadhaar (first 8 digits hidden) and 16-digit Aadhaar Virtual ID (VID) are not covered. The leading-digit 2-9 rule was confirmed from an archived UIDAI seeding document; a current UIDAI-hosted statement of that rule was not located. A valid number followed by inline whitespace or a hyphen and further digits (for example a year, or a second number separated only by spaces or hyphens) is not detected, to avoid captures inside 4-4-4-4 grouped numbers; line breaks do not block detection. | reviewed | 2026-12-21 | Evaluate a separate 16-digit Aadhaar VID pattern (Verhoeff, per UIDAI circular) once current VID rules are confirmed. Consider masked-Aadhaar detection only if it can be made low-noise. Keep EPIC, DL, passport, ABHA and UAN in the missing-identifiers register. | #75, #208 |
+| INDIAN_PAN | IN (India) · South Asia | tax-id | `packages/core/src/patterns/international.ts`; regex + validator | [Income Tax Department — How PAN is formed and how it gets its unique identity?](https://www.incometaxindia.gov.in/w/how-pan-is-formed-and-how-it-gets-its-unique-identity-); [TRACES (Income Tax Department) — PAN FAQ](https://traces61contents.tdscpc.gov.in/en/faq-general-pan.html) (last reviewed 31 March 2026); [Income Tax Department — FAQs on Permanent Account Number](https://www.incometaxindia.gov.in/documents/d/guest/faqs-on-permanent-account-number) | 10 characters AAAAA9999A: characters 1-3 letters; character 4 holder status in A, B, C, F, G, H, J, L, P, T; character 5 letter (first letter of surname for individuals or name for non-individuals); characters 6-9 digits 0001-9999; character 10 alphabetic check character. The check-character algorithm is not published, so the tenth character is checked as a letter only. Detection is case-insensitive, rejects matches inside longer alphanumeric tokens (including GSTIN-like values), and requires PAN, Permanent Account Number, Income Tax, tax, taxpayer, assessee or India context. | Named in 1 test file | Format check only; it cannot validate the tenth check character or prove that the Income Tax Department issued the PAN. Lowercase spellings are detected and redacted; official cards and bulk formats use uppercase. International patterns are opt-in via patterns/categories and are not in the default pattern set. Spaces and hyphens inside a PAN are not accepted. GSTIN and other identifiers that embed a PAN are not covered by this pattern. | reviewed | 2026-12-22 | Add check-character validation only if the Income Tax Department or an authorised agency publishes the algorithm. Consider adding GSTIN as a separate pattern if a personal-data use case is documented. Keep EPIC, DL, passport, ABHA and UAN in the missing-identifiers register. | #75 |
 
 ### Southeast Asia
 

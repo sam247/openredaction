@@ -9,7 +9,19 @@
       "knownLimitations": "Syntactic check only; it does not prove UIDAI issued the number (about 1 in 10 random 12-digit strings passes Verhoeff). A bare number without nearby Aadhaar/India context is not detected. Masked Aadhaar (first 8 digits hidden) and 16-digit Aadhaar Virtual ID (VID) are not covered. The leading-digit 2-9 rule was confirmed from an archived UIDAI seeding document; a current UIDAI-hosted statement of that rule was not located. A valid number followed by inline whitespace or a hyphen and further digits (for example a year, or a second number separated only by spaces or hyphens) is not detected, to avoid captures inside 4-4-4-4 grouped numbers; line breaks do not block detection.",
       "researchStatus": "reviewed",
       "lastReviewed": "2026-12-21",
-      "proposedImprovements": "Evaluate a separate 16-digit Aadhaar VID pattern (Verhoeff, per UIDAI circular) once current VID rules are confirmed. Consider masked-Aadhaar detection only if it can be made low-noise. Keep PAN, EPIC, DL, passport and ABHA in the missing-identifiers register.",
+      "proposedImprovements": "Evaluate a separate 16-digit Aadhaar VID pattern (Verhoeff, per UIDAI circular) once current VID rules are confirmed. Consider masked-Aadhaar detection only if it can be made low-noise. Keep EPIC, DL, passport, ABHA and UAN in the missing-identifiers register.",
+      "issuesPrs": "#75, #208"
+    },
+    "INDIAN_PAN": {
+      "country": "IN",
+      "region": "South Asia",
+      "family": "tax-id",
+      "reference": "[Income Tax Department — How PAN is formed and how it gets its unique identity?](https://www.incometaxindia.gov.in/w/how-pan-is-formed-and-how-it-gets-its-unique-identity-); [TRACES (Income Tax Department) — PAN FAQ](https://traces61contents.tdscpc.gov.in/en/faq-general-pan.html) (last reviewed 31 March 2026); [Income Tax Department — FAQs on Permanent Account Number](https://www.incometaxindia.gov.in/documents/d/guest/faqs-on-permanent-account-number)",
+      "validation": "10 characters AAAAA9999A: characters 1-3 letters; character 4 holder status in A, B, C, F, G, H, J, L, P, T; character 5 letter (first letter of surname for individuals or name for non-individuals); characters 6-9 digits 0001-9999; character 10 alphabetic check character. The check-character algorithm is not published, so the tenth character is checked as a letter only. Detection is case-insensitive, rejects matches inside longer alphanumeric tokens (including GSTIN-like values), and requires PAN, Permanent Account Number, Income Tax, tax, taxpayer, assessee or India context.",
+      "knownLimitations": "Format check only; it cannot validate the tenth check character or prove that the Income Tax Department issued the PAN. Lowercase spellings are detected and redacted; official cards and bulk formats use uppercase. International patterns are opt-in via patterns/categories and are not in the default pattern set. Spaces and hyphens inside a PAN are not accepted. GSTIN and other identifiers that embed a PAN are not covered by this pattern.",
+      "researchStatus": "reviewed",
+      "lastReviewed": "2026-12-22",
+      "proposedImprovements": "Add check-character validation only if the Income Tax Department or an authorised agency publishes the algorithm. Consider adding GSTIN as a separate pattern if a personal-data use case is documented. Keep EPIC, DL, passport, ABHA and UAN in the missing-identifiers register.",
       "issuesPrs": "#75"
     }
   }

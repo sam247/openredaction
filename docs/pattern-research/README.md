@@ -23,6 +23,7 @@ record is
 | [`coverage-register.md`](coverage-register.md) | Inventory of every runtime pattern in `allPatterns`: identifier, country/region, family, implementation, reference, validation/checksum, test coverage, limitations, status, last review, proposed improvements, issues/PRs. | Generated. Do not edit by hand. |
 | [`coverage-metadata.json`](coverage-metadata.json) | Researched metadata overlay keyed by pattern type. If maintainers adopt metadata on `PIIPattern` (issue #75 discussion), this overlay is the migration source. | Edit by hand, then regenerate the coverage register. |
 | [`missing-identifiers.md`](missing-identifiers.md) | Separate register of missing identifiers and the triage queue for existing-pattern improvements. | Edit by hand. |
+| [`validator-designs.md`](validator-designs.md) | Validator design notes and synthetic test plans with primary sources and open questions (India PAN implemented; Europe drafts). | Edit by hand. |
 | [`session-log.md`](session-log.md) | Dated record of daily assignments, sources, test results and the next assignment. | Append one section per session. |
 | [`agent-handover/openredaction-pattern-coverage.md`](../agent-handover/openredaction-pattern-coverage.md) | Shared weekly handover record for maintainers and the Testing & Research Agent: active branch, latest batch commit, records changed, evidence, validation gaps, approvals, factual questions, review-ready and held changes. | Update in normal work without unnecessary commits or CI runs. No private information, credentials or unpublished security details. |
 
@@ -109,11 +110,20 @@ requirement. Future research and tests must assess:
 - performance consistency across supported presets;
 - behaviour on large synthetic documents.
 
-Use bounded test processes with strict execution timeouts and memory limits.
-Report relative scaling rather than absolute times. Do not reduce detection
-accuracy or privacy protections for performance. The existing Aadhaar resource
-test is a bounded scan of 1,000 near-matching candidates; a relative-scaling and
-memory profile across presets is still pending and is recorded in the handover.
+Use bounded test processes with strict execution timeouts and memory limits
+(256 MiB heap and a 30 s timeout for new checks). Report relative scaling rather
+than absolute times. Do not reduce detection accuracy or privacy protections for
+performance.
+
+The Aadhaar resource test is a bounded scan of 1,000 near-matching candidates.
+The PAN test measures relative scaling between 4,000 and 16,000 near-matching
+candidates; it was verified with `NODE_OPTIONS=--max-old-space-size=256` and a
+30 s timeout. The Testing & Research Agent's resource baseline found superlinear
+scaling when many detectors run together, pointing at
+`PatternManager.overlapsWithExisting`. Its proposed fix waits on maintainer
+approval: do not duplicate that work or change overlap logic. A relative-scaling
+and memory profile across presets is still pending and is recorded in the
+handover.
 
 ## Research standards
 
@@ -160,7 +170,7 @@ memory profile across presets is still pending and is recorded in the handover.
 - Validator and checksum tests where applicable.
 - Resource-consumption check:
   - run in a bounded test process with a strict execution timeout and memory
-    limit;
+    limit (256 MiB heap and 30 s timeout for new checks);
   - cover algorithmic scaling, regex execution, memory allocation, unbounded
     detection spans, performance across presets and large synthetic documents;
   - report relative scaling rather than absolute times.
@@ -183,8 +193,11 @@ memory profile across presets is still pending and is recorded in the handover.
   limit is reached or an earlier PR is still under review, continue research
   and register updates without opening another routine PR.
 - Coordinate with the 10:00 Testing & Research Agent to avoid duplicated or
-  conflicting implementation changes. They cover Latin America, then Africa.
-  Do not start Europe work until they confirm the split.
+  conflicting implementation changes. Region split confirmed on 2026-12-22:
+  this workspace owns India and Europe. The Testing & Research Agent covered
+  Latin America, then Africa (South Africa and Egypt on 2026-12-22); its next
+  implementation area is Middle East checksums and context once the maintainer
+  approves. Do not edit African or Middle Eastern validators.
 - Confirmed security vulnerabilities must follow the private process in
   [`SECURITY.md`](../../SECURITY.md) and must not wait for the weekly cycle.
 - Disclose AI assistance in the pull request description.

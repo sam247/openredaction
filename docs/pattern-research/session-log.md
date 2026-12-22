@@ -2,6 +2,143 @@
 
 Dated record of daily pattern research sessions. Newest entries go at the top.
 
+## 2026-12-22 — India: PAN implementation; Europe design; sync after PR #208 merge
+
+**Assignment:** Sync the working branch from updated `main` after PR #208 merged
+and released; research and implement India PAN; start the design for Europe
+(`GERMAN_TAX_ID`, `FRENCH_SOCIAL_SECURITY`). The weekly PR allocation is used by
+merged PR #208, so do not open another routine pull request before 2026-12-28.
+
+**Repository state at start:** PR #208 was merged by the maintainer on
+2026-12-21 at 13:52 UTC (merge commit `370bb8a`); the Testing & Research Agent
+PR #207 was merged at 14:15 UTC. Releases `openredaction@2.0.8` and
+`openredaction@2.0.9` were published; `@openredaction/core@2.0.9` includes
+#208 and #207. The branch was fast-forwarded from `e116a2a` to `main` at
+`5ae9241` (which includes PR #207, PR #211 and release commits) before any
+changes. Open PRs after the sync are #206 (Dependabot) and #210 (community
+contributor); no agent-generated implementation PR is open.
+
+**Region split confirmed (2026-12-22):** This workspace owns India and Europe.
+The Testing & Research Agent covered Latin America, then Africa (South Africa
+and Egypt on 2026-12-22); its next implementation area is Middle East checksums
+and context once the maintainer approves. Do not edit African or Middle Eastern
+validators. Its resource baseline found superlinear scaling when many detectors
+run together, pointing at `PatternManager.overlapsWithExisting`; the proposed
+fix waits on maintainer approval. Do not duplicate that work or change overlap
+logic. Use the same bounded method (256 MiB heap, 30 s timeout) if adding any
+performance check.
+
+**Research — India PAN (2026-12-22):** Official structure from the Income Tax
+Department FAQ and TRACES FAQ: ten characters `AAAAA9999A`; characters 1-3 are
+the alphabetic series AAA-ZZZ; character 4 is holder status (A, B, C, F, G, H,
+J, L, P, T); character 5 is the first letter of the surname (individuals) or
+name (non-individuals); characters 6-9 are a serial from 0001 to 9999; character
+10 is an alphabetic check character. Neither primary source publishes the
+algorithm for the tenth character. No official algorithm was found, so the
+validator checks the character as a letter only and does not claim checksum
+validation. Design notes, sources, test plan and open questions are recorded in
+[`validator-designs.md`](validator-designs.md).
+
+**Implementation — India PAN (commit `d1e39fc`):** Added `INDIAN_PAN` in
+`packages/core/src/patterns/international.ts` and `validatePAN` in
+`packages/core/src/validators/index.ts`, exported from `@openredaction/core`.
+The regex requires the official status letter, serial 0001-9999 and alphabetic
+check character, accepts contiguous ten-character values (case-insensitive),
+uses word boundaries to reject matches inside longer alphanumeric tokens such
+as GSTIN-like values, and requires PAN, tax or India context. Added
+`packages/core/tests/pan-pattern.test.ts` (61 synthetic tests), a patch
+changeset (`.changeset/india-pan-validation.md`), and a generator tax-id rule
+for `PAN`. No real PAN data is used.
+
+**Design — Europe (no code yet):** Added [`validator-designs.md`](validator-designs.md)
+with primary-source designs and synthetic test plans for `GERMAN_TAX_ID` and
+`FRENCH_SOCIAL_SECURITY`. German IdNr: 11 digits, ELSTER ISO 7064 MOD 11,10 check
+digit, no leading zero except test IDs, one repeated or tripled digit in the
+first 10 digits, no three equal consecutive digits, context gating, and
+support for grouped 2-3-3-3 display shown in the BZSt sample letter. French NIR:
+13 characters plus 2-digit key, INSEE XML shape `[0-9]{6}[0-9AB][0-9]{8}`,
+key `97 - (N mod 97)` with the INSEE Corsica adjustment for 2A/2B, grouped and
+contiguous formats, and no semantic rejection of special month codes. Open
+questions on provisional leading digits, month codes, department letters and
+context are recorded in the design document. ELSTER's ITZ example IDs must not
+be used as test fixtures.
+
+**Authoritative sources consulted (2026-12-22):**
+
+- Income Tax Department — How PAN is formed and how it gets its unique identity?:
+  <https://www.incometaxindia.gov.in/w/how-pan-is-formed-and-how-it-gets-its-unique-identity->
+- TRACES (Income Tax Department) — PAN FAQ (last reviewed 31 March 2026):
+  <https://traces61contents.tdscpc.gov.in/en/faq-general-pan.html>
+- Income Tax Department — FAQs on Permanent Account Number:
+  <https://www.incometaxindia.gov.in/documents/d/guest/faqs-on-permanent-account-number>
+- ELSTER — Prüfung der Steuer- und Steueridentifikationsnummer, Stand 16
+  November 2026, sections 2.2-2.3:
+  <https://download.elster.de/download/schnittstellen/Pruefung_der_Steuer_und_Steueridentifikatsnummer.pdf>
+- StIdV § 1: <https://www.gesetze-im-internet.de/stidv/BJNR272610006.html>
+- Abgabenordnung § 139b:
+  <https://www.gesetze-im-internet.de/ao_1977/__139b.html>
+- BZSt — Die Identifikationsnummer:
+  <https://bzst.de/DE/Privatpersonen/SteuerlicheIdentifikationsnummer/steuerlicheidentifikationsnummer_node.html>
+- BZSt sample notification letter (grouped 2-3-3-3 display):
+  <https://www.bzst.de/SharedDocs/Downloads/DE/Muster_Mitteilungsschreiben_wasserzeichen.pdf?__blob=publicationFile&v=2>
+- INSEE — Identifiant d'individus : NIR (XML schema and key formula):
+  <https://xml.insee.fr/schema/nir.html>
+- INSEE — NIR definition, composition and RNIPP article:
+  <https://www.insee.fr/fr/metadonnees/definition/c1409>,
+  <https://www.insee.fr/fr/information/1302169>,
+  <https://www.insee.fr/fr/information/6665188>
+- Service-Public.fr — Que signifie le numéro de Sécurité sociale ?:
+  <https://www.service-public.gouv.fr/particuliers/vosdroits/F33078>
+- Ameli — Le numéro de sécurité sociale:
+  <https://www.ameli.fr/assure/droits-demarches/principes/numero-securite-sociale>
+- Dématérialisation des Démarches Sociales — NIR:
+  <https://demat.social.gouv.fr/doc/referentiels/nir.html>
+
+**Tests and checks:**
+
+- Focused PAN tests: 61 passed. Full core suite: 38 test files passed;
+  2,271 tests passed plus 35 existing expected failures (`it.fails`).
+- Bounded PAN check passed under `NODE_OPTIONS=--max-old-space-size=256` with a
+  30 s timeout. The test compares 4,000 and 16,000 near-matching candidates and
+  requires less than 10x growth for 4x input; an ad hoc ratio check showed about
+  1.7x. No absolute timings are reported as a result.
+- Core lint, typecheck and build passed (build reported no attw problems).
+- Root `bun run lint` 8/8, `bun run build` 8/8, `bun run typecheck` 8/8 and
+  `bun run test` 8/8 passed. The first root typecheck ran before the fresh
+  workspace had built package declarations and failed only in the compat
+  package; it passed 8/8 after the build.
+- Coverage generator wrote 577 unique patterns (2 reviewed); metadata validation
+  passed. `git diff --check` clean. No workflow or release files were changed.
+- Detection check: `INDIAN_PAN` is opt-in with `patterns` or `government`-family
+  categories; the default pattern set does not detect it; a PAN-shaped
+  substring inside a GSTIN-like value is not detected.
+
+**Register progress:** Coverage register now has 581 pattern definitions, 577
+unique identifiers, 478 definitions with a validator, 102 identifiers named in
+at least one test file, 2 reviewed patterns (`INDIAN_AADHAAR`, `INDIAN_PAN`),
+and 4 duplicate identifiers. PAN moved from the missing-identifiers table to
+"Implemented on the working branch, awaiting release". Europe triage rows for
+`GERMAN_TAX_ID` and `FRENCH_SOCIAL_SECURITY` now record the confirmed rules and
+are marked `in-progress` (design drafted, implementation pending).
+
+**Pull request state:** No routine PR was opened. PR #208 is merged and released;
+this week's allocation is used. The branch contains the next consolidated
+contribution (PAN plus research records) ready for the week starting
+2026-12-28.
+
+**Blockers and uncertainties:** PAN's tenth-character algorithm is not published;
+Europe has open factual questions on provisional French NIR leading digits,
+special month codes, department letters and context; no cross-preset or
+all-detector resource profile was run (the overlap issue belongs to the Testing
+& Research Agent and waits on maintainer approval); repository `npm-publish`
+and branch-protection settings remain unreadable here and were not changed.
+
+**Next assignment:** Implement `GERMAN_TAX_ID` and `FRENCH_SOCIAL_SECURITY` per
+the design and synthetic test plans, keeping them on this branch for the
+consolidated PR on or after 2026-12-28. Then continue with the remaining India
+missing identifiers (EPIC, driving licence, passport, ABHA, UAN). Do not edit
+African or Middle Eastern validators or change overlap logic.
+
 ## 2026-12-21 — Initial inventory and India: Aadhaar hardening
 
 **Assignment:** Establish the persistent pattern coverage registers, verify PR
