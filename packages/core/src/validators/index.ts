@@ -437,6 +437,31 @@ export function validateAadhaar(aadhaar: string, _context?: string): boolean {
 }
 
 /**
+ * Indian Permanent Account Number (PAN) validator (format only).
+ *
+ * Official structure: AAAAA9999A
+ * - characters 1-3: alphabetic series (AAA to ZZZ);
+ * - character 4: holder status, one of A, B, C, F, G, H, J, L, P, T;
+ * - character 5: first letter of surname (individual) or name (non-individual);
+ * - characters 6-9: serial number from 0001 to 9999;
+ * - character 10: alphabetic check character.
+ *
+ * The Income Tax Department does not publish the check-character algorithm, so
+ * the tenth character is checked as a letter only. This is a structural check
+ * and does not prove that the department issued the PAN.
+ *
+ * References:
+ * - Income Tax Department FAQ, "How PAN is formed and how it gets its unique
+ *   identity?"
+ * - TRACES (Income Tax Department) FAQ, "PAN"
+ */
+export function validatePAN(pan: string, _context?: string): boolean {
+  const cleaned = pan.toUpperCase();
+
+  return /^[A-Z]{3}[ABCFGHJLPT][A-Z](?!0000)\d{4}[A-Z]$/.test(cleaned);
+}
+
+/**
  * Argentina CUIT/CUIL — weighted mod-11 check digit.
  * Prefixes: 20, 23, 24, 27 (people); 30, 33, 34 (legal entities).
  * A result of 10 has no valid check digit and is rejected, matching ARCA's validator.

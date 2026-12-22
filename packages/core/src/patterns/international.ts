@@ -4,7 +4,7 @@
  */
 
 import type { PIIPattern } from "../types";
-import { validateAadhaar } from "../validators";
+import { validateAadhaar, validatePAN } from "../validators";
 import { africaPatterns } from "./international/africa";
 import { centralAsiaPatterns } from "./international/central-asia";
 import { easternEuropePatterns } from "./international/eastern-europe";
@@ -338,6 +338,39 @@ export const INDIAN_AADHAAR: PIIPattern = {
     // words such as "guidance" do not unlock the pattern.
     const relevantContext =
       /aadhaar|aadhar|आधार|uidai|\buid\b|india|indian/i.test(context);
+    return relevantContext;
+  },
+};
+
+/**
+ * Indian Permanent Account Number (PAN)
+ * Format: AAAAA9999A. Characters 1-3 are the alphabetic series (AAA-ZZZ),
+ * character 4 is the holder status (A, B, C, F, G, H, J, L, P, T), character 5
+ * is the first letter of the surname or name, characters 6-9 are a serial from
+ * 0001 to 9999, and character 10 is an alphabetic check character.
+ *
+ * The check-character algorithm is not published, so the tenth character is
+ * validated as a letter only. Detection is case-insensitive to catch lowercase
+ * text; official cards and bulk formats use uppercase.
+ */
+export const INDIAN_PAN: PIIPattern = {
+  type: "INDIAN_PAN",
+  regex: /\b([A-Z]{3}[ABCFGHJLPT][A-Z](?!0000)\d{4}[A-Z])\b/gi,
+  placeholder: "[IN_PAN_{n}]",
+  priority: 90,
+  severity: "high",
+  description: "Indian Permanent Account Number (PAN)",
+  validator: (value: string, context: string) => {
+    if (!validatePAN(value)) {
+      return false;
+    }
+
+    // Require PAN, tax or India context. Use word boundaries so words such as
+    // "panel" or "pandemic" do not unlock the pattern.
+    const relevantContext =
+      /\bpan\b|permanent account number|income[\s-]?tax|\btax\b|taxpayer|assessee|\bindia(?:n)?\b/i.test(
+        context,
+      );
     return relevantContext;
   },
 };
@@ -747,6 +780,7 @@ export const internationalPatterns: PIIPattern[] = [
 
   // Asia-Pacific
   INDIAN_AADHAAR,
+  INDIAN_PAN,
   AUSTRALIAN_MEDICARE,
   AUSTRALIAN_TFN,
   SINGAPORE_NRIC,

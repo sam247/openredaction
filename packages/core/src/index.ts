@@ -238,6 +238,7 @@ export {
   validateName,
   validateNHS,
   validateNINO,
+  validatePAN,
   validatePeruRUC,
   validateRoutingNumber,
   validateSortCode,
