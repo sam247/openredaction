@@ -1,6 +1,6 @@
 {
   "name": "@openredaction/hono",
-  "version": "2.0.9",
+  "version": "2.0.10",
   "homepage": "https://openredaction.com",
   "bugs": {
     "url": "https://github.com/sam247/openredaction/issues"
@@ -43,7 +43,7 @@
     "@openredaction/core": "workspace:*"
   },
   "peerDependencies": {
-    "@openredaction/core": "^2.0.9",
+    "@openredaction/core": "^2.0.10",
     "hono": "^4.0.0"
   },
   "devDependencies": {

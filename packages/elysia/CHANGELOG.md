@@ -1,5 +1,12 @@
 # @openredaction/elysia
 
+## 2.0.10
+
+### Patch Changes
+
+- Updated dependencies [[`2479601`](https://github.com/sam247/openredaction/commit/2479601bfe5aa21bddb93972da0dbb4d1fc2e7ad)]:
+  - @openredaction/core@2.0.10
+
 ## 2.0.9
 
 ### Patch Changes
