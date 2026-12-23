@@ -1,6 +1,6 @@
 # Agent handover: OpenRedaction pattern coverage
 
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 Cadence: daily at 11:00 UK time, after the Testing & Research Agent runs at
 10:00 UK time
 Tracking issue: [#75](https://github.com/sam247/openredaction/issues/75)
@@ -10,19 +10,28 @@ Tracking issue: [#75](https://github.com/sam247/openredaction/issues/75)
 - **Agent name:** OpenRedaction Pattern Research & Coverage Manager
 - **Repository:** sam247/openredaction
 - **Active branch:** `freebuff/f90b48172fe920147d697392`
-- **Latest completed implementation batch commit:** `d1e39fc`
+- **Latest completed implementation batch commit:** `2cbf423`
+  (`feat(core): add Europe and India identifier validators`)
+- **Previous implementation batch commit:** `d1e39fc`
   (`feat(core): add Indian PAN detection and structural validator`)
 - **Handover update commits:** documentation and follow-up commits on the active
-  branch after `d1e39fc`; run
+  branch after `d1e39fc` and after `2cbf423`; run
   `git log --oneline -- docs/agent-handover/openredaction-pattern-coverage.md`
   to list them.
-- **Date of completed batch:** 2026-12-22
-- **Previous batch:** PR #208 merged by the maintainer on 2026-12-21 at
-  13:52 UTC (merge commit `370bb8a`). The Aadhaar work is in `main` and was
-  released in `@openredaction/core@2.0.9`.
-- **Open pull requests from this agent:** none. Shared repository open PRs are
-  #206 (Dependabot) and #210 (community contributor); neither is agent-generated.
-  The Testing & Research Agent's PR #207 was merged on 2026-12-21 at 14:15 UTC.
+- **Date of completed batch:** 2026-12-23
+- **Previous batches:** PR #208 merged by the maintainer on 2026-12-21 at
+  13:52 UTC (merge commit `370bb8a`) and released in
+  `@openredaction/core@2.0.9`. The 2026-12-22 PAN batch (`d1e39fc`) and the
+  2026-12-23 Europe/India batch (`2cbf423`) are on this branch and not yet in
+  `main` or a release.
+- **Main sync (2026-12-23):** `origin/main` was at `85445e5`, which includes the
+  merged community PR #210 and the 2.0.10 release (`openredaction@2.0.10`
+  published on 2026-12-22 at 12:09 UTC). The branch was synced by merging
+  `origin/main` into it before changes (merge commit `ad01c47`). Earlier PAN
+  and docs commits `d1e39fc`, `ff6ff06` and `9b65150` remain on the branch.
+- **Open pull requests from this agent:** none. The only open repository PR
+  after the sync is #206 (Dependabot); no agent-generated implementation PR is
+  open.
 - **Weekly PR allocation:** used by merged PR #208 in the week of 2026-12-21.
   Do not open another routine pull request before 2026-12-28. This branch holds
   the next consolidated contribution, ready for the week starting 2026-12-28.
@@ -79,26 +88,90 @@ pull request:
 - Added a `PAN` tax-id rule to the coverage register generator.
 - Started the Europe design in `docs/pattern-research/validator-designs.md`:
   primary-source rules, validator design, synthetic test plan and open questions
-  for `GERMAN_TAX_ID` and `FRENCH_SOCIAL_SECURITY`. No Europe code changes yet.
+  for `GERMAN_TAX_ID` and `FRENCH_SOCIAL_SECURITY`. No Europe code changes in
+  that batch; the design and audit follow-up are in `ff6ff06` and `9b65150`.
+
+Third session and batch (2026-12-23), on the active branch and not yet in a pull
+request:
+
+- Synced the branch from `main` at `85445e5` by merging it into the branch
+  (merge commit `ad01c47`) before changing files. This added the merged
+  community PR #210 and release 2.0.10 while keeping the earlier PAN and docs
+  commits. No reset or force-push was used.
+- Researched official sources (consulted 2026-12-23) for seven identifiers:
+  German IdNr (ELSTER, StIdV, AO, BZSt), French NIR (INSEE XML schema and
+  definitions, Service-Public.fr, Ameli, social ministry), and five India
+  identifiers (EPIC from ECI Manual on Electoral Rolls; driving licence from
+  MoRTH and Parivahan; passport from government receiving forms; ABHA from
+  ABDM/NHA; UAN from EPFO FAQ and UAN 2.0 manual).
+- Implemented in commit `2cbf423`:
+  - `GERMAN_TAX_ID` / `validateGermanTaxId`: ELSTER check digit via internal,
+    unexported `germanIdNrCheckDigit`; 11 digits; no leading zero (test IDs
+    rejected); exactly one digit repeated twice or three times in the first 10
+    digits; no three equal consecutive digits; contiguous or 2-3-3-3 grouped
+    with inline whitespace; hyphens/dots rejected; guards against partial
+    captures; German/tax context with `Steuernummer` alone excluded. The
+    validator returns only a boolean.
+  - `FRENCH_SOCIAL_SECURITY` / `validateFrenchSocialSecurity`: full
+    15-character NIR with INSEE shape `[0-9]{6}[0-9AB][0-9]{8}`, mod-97 key
+    `97 - (N mod 97)` with the Corsica `2A`/`2B` adjustment; contiguous or
+    grouped forms with inline whitespace/NBSP or hyphens between groups;
+    line breaks end a number; French/social-security context required.
+    Provisional leading digits other than 1/2, special month codes and
+    department semantics remain open questions and are not enforced.
+  - `INDIAN_EPIC` / `validateIndianEPIC`: structural 3 letters + 7 digits;
+    checksum algorithm and FUSN ranges unpublished; voter/EPIC/Election
+    Commission/India/Hindi context; lowercase `epic` requires a label.
+  - `INDIAN_DRIVING_LICENSE` / `validateIndianDrivingLicense`: current
+    16-character national format (contiguous or VIZ `SCACN-yyyy-123456C`) and
+    legacy 15-character Sarathi format (contiguous or official hyphen/space
+    placements); checksum is structural only; older state formats not covered;
+    bare `DL-...` alone does not unlock context.
+  - `INDIAN_PASSPORT` / `validateIndianPassport`: structural 1 letter + 7
+    digits; passport/travel-document/Hindi context; reported 2-letter + 6-digit
+    e-passport format is not accepted without an official MEA specification.
+  - `INDIAN_ABHA` / `validateIndianABHA`: 14 digits, no checksum; contiguous,
+    2-4-4-4 and 4-4-4-2 grouped forms with inline whitespace/NBSP or hyphens;
+    91 prefix not enforced; other groupings and ABHA address not covered.
+  - `INDIAN_UAN` / `validateIndianUAN`: contiguous 12 digits; no checksum
+    enforced (Verhoeff claim only in older manual copies, not current official
+    sources); UAN/EPFO/EPF/provident-fund/PF context.
+- Added exported validators in `packages/core/src/index.ts`, registered the
+  five new India patterns in `internationalPatterns` after `INDIAN_PAN`, and
+  added `.changeset/europe-and-india-id-validators.md` (patch for
+  `@openredaction/core`).
+- Added synthetic tests: 63 German tests, 72 French tests and 231 India tests
+  covering five patterns (366 tests total). Fixtures are synthetic; ELSTER/ITZ
+  and INSEE documentation examples were used only to verify formulas and are
+  not fixtures.
+- Updated metadata, registers, design document, README, session log and this
+  handover; regenerated the coverage register.
 
 ## Pending contributions and current work
 
-- **No PR is open for the 2026-12-22 batch.** Keep it on this branch and open
-  one consolidated pull request in the week starting 2026-12-28, including only
-  validated changes. PR #208 used this week's allocation.
+- **No PR is open for the 2026-12-22 or 2026-12-23 batches.** Keep them on this
+  branch and open one consolidated pull request in the week starting
+  2026-12-28, including only validated changes. PR #208 used that week's
+  allocation.
 - **Region coordination (confirmed 2026-12-22):** this workspace owns India and
   Europe. The 10:00 Testing & Research Agent covered Latin America, then Africa
-  (South Africa and Egypt on 2026-12-22); its next implementation area is Middle
-  East checksums and context once the maintainer approves. Do not edit African
-  or Middle Eastern validators.
+  (South Africa and Egypt on 2026-12-22) and has pushed Africa and Middle East
+  work on its own branch; its next implementation area is Middle East checksums
+  and context once the maintainer approves. Do not edit African or Middle
+  Eastern validators or patterns.
 - **Resource-baseline coordination:** the Testing & Research Agent found
   superlinear scaling when many detectors run together, pointing at
   `PatternManager.overlapsWithExisting`. Its proposed fix waits on maintainer
   approval. Do not duplicate that work or change overlap logic. Any new
   performance check must use the same bounded method (256 MiB heap, 30 s
   timeout) and report relative scaling.
-- **Next implementation:** Europe `GERMAN_TAX_ID` and `FRENCH_SOCIAL_SECURITY`
-  per `validator-designs.md`, then the remaining India missing identifiers.
+- **Next implementation:** the planned Europe validators and all five queued
+  India identifiers are implemented on the branch. The next work is audit
+  follow-up and maintainer review; select the next India/Europe candidate from
+  the triage register only after confirming official sources. The remaining
+  triage queue is mostly in other regions (Africa, Middle East, Latin America,
+  Oceania, Southeast Asia) or duplicate identifiers and needs coordination
+  before changes.
 - **Weekly contribution rule:** accumulate related research and implementation
   through the week and submit at most one consolidated PR per agent per week.
   Keep unrelated or unvalidated changes out.
@@ -108,42 +181,61 @@ pull request:
 
 ## Pages and records changed
 
-Implementation batch commit `d1e39fc`:
+Implementation batch commit `2cbf423`:
 
-- `packages/core/src/validators/index.ts` — added `validatePAN`.
-- `packages/core/src/index.ts` — exported `validatePAN`.
-- `packages/core/src/patterns/international.ts` — added `INDIAN_PAN` and
-  registered it in `internationalPatterns`.
-- `packages/core/tests/pan-pattern.test.ts` (new) — 61 synthetic PAN tests.
-  A later audit follow-up clarified the resource-test comment only; no
-  assertion or behaviour changed.
-- `scripts/build-pattern-coverage-register.ts` — classify `PAN` names as
-  `tax-id`.
-- `.changeset/india-pan-validation.md` (new) — patch changeset for
+- `packages/core/src/validators/index.ts` — added `validateGermanTaxId` (with
+  internal `germanIdNrCheckDigit`), `validateFrenchSocialSecurity`,
+  `validateIndianEPIC`, `validateIndianDrivingLicense`,
+  `validateIndianPassport`, `validateIndianABHA` and `validateIndianUAN`;
+  tightened the DL validator to the documented official formats.
+- `packages/core/src/patterns/international.ts` — replaced `GERMAN_TAX_ID` and
+  `FRENCH_SOCIAL_SECURITY`, added `INDIAN_EPIC`, `INDIAN_DRIVING_LICENSE`,
+  `INDIAN_PASSPORT`, `INDIAN_ABHA` and `INDIAN_UAN`, and registered them in
+  `internationalPatterns`.
+- `packages/core/src/index.ts` — exported the seven new validators.
+- `packages/core/tests/german-tax-id-pattern.test.ts` (new) — 63 synthetic
+  tests and bounded 4,000/16,000 scaling check.
+- `packages/core/tests/french-social-security-pattern.test.ts` (new) — 72
+  synthetic tests and bounded 2,000/8,000 scaling check.
+- `packages/core/tests/india-identifiers.test.ts` (new) — 231 synthetic tests
+  for EPIC, driving licence, passport, ABHA and UAN, each with a bounded
+  2,000/8,000 scaling check.
+- `.changeset/europe-and-india-id-validators.md` (new) — patch changeset for
   `@openredaction/core`.
 
 Documentation follow-up commit(s) on the same branch:
 
-- `docs/pattern-research/validator-designs.md` (new).
-- `docs/pattern-research/coverage-metadata.json` — added reviewed
-  `INDIAN_PAN` metadata and PR link for `INDIAN_AADHAAR`.
+- `docs/pattern-research/coverage-metadata.json` — added reviewed metadata for
+  `FRENCH_SOCIAL_SECURITY`, `GERMAN_TAX_ID`, `INDIAN_EPIC`,
+  `INDIAN_DRIVING_LICENSE`, `INDIAN_PASSPORT`, `INDIAN_ABHA` and
+  `INDIAN_UAN`; updated `INDIAN_AADHAAR` and `INDIAN_PAN` proposed
+  improvements to remove the now-covered identifiers.
 - `docs/pattern-research/coverage-register.md` — regenerated.
-- `docs/pattern-research/missing-identifiers.md` — moved PAN to implemented
-  awaiting release; updated Europe triage rows and region ownership.
-- `docs/pattern-research/README.md` — added design-document row, confirmed
-  region split, bounded resource method and PAN scaling check.
-- `docs/pattern-research/session-log.md` — added 2026-12-22 entry.
+- `docs/pattern-research/missing-identifiers.md` — removed the five India rows
+  and the two Europe triage rows; added all seven patterns to "Implemented on
+  the working branch, awaiting release" with limitations; recorded that no
+  missing identifiers remain queued for India/Europe.
+- `docs/pattern-research/validator-designs.md` — recorded implemented behaviour,
+  tests, limitations and remaining open questions for Europe and added India
+  sections for EPIC, driving licence, passport, ABHA and UAN.
+- `docs/pattern-research/README.md` — updated design-document status and the
+  bounded resource-check description.
+- `docs/pattern-research/session-log.md` — added the 2026-12-23 entry.
 - `docs/agent-handover/openredaction-pattern-coverage.md` — updated this
   handover.
 
-Earlier merged PR #208 changed the Aadhaar validator/pattern/exports,
+Earlier branch commits preserved through the main merge: `d1e39fc` (PAN code and
+tests), `ff6ff06` (PAN docs and registers) and `9b65150` (audit fixes). Earlier
+merged PR #208 changed the Aadhaar validator/pattern/exports,
 `packages/core/tests/aadhaar-pattern.test.ts`, `packages/core/tests/validators.test.ts`,
 the coverage generator, `docs/PUBLISHING.md` and the initial research registers.
 
-Register snapshot at handover: 581 pattern definitions, 577 unique identifiers,
-478 definitions with a validator, 102 identifiers named in at least one test
-file, 2 reviewed patterns (`INDIAN_AADHAAR`, `INDIAN_PAN`), 2 metadata overlay
-entries, and 4 duplicate identifiers (`EMPLOYEE_ID`, `CONTRACT_REFERENCE`,
+Register snapshot at handover: 586 pattern definitions, 582 unique identifiers,
+483 definitions with a validator, 109 identifiers named in at least one test
+file, 9 reviewed patterns (`INDIAN_AADHAAR`, `INDIAN_PAN`, `GERMAN_TAX_ID`,
+`FRENCH_SOCIAL_SECURITY`, `INDIAN_EPIC`, `INDIAN_DRIVING_LICENSE`,
+`INDIAN_PASSPORT`, `INDIAN_ABHA`, `INDIAN_UAN`), 9 metadata overlay entries,
+and 4 duplicate identifiers (`EMPLOYEE_ID`, `CONTRACT_REFERENCE`,
 `SUPPLIER_ID`, `RFQ_NUMBER`).
 
 ## Supporting research and evidence
@@ -158,7 +250,7 @@ PAN sources (consulted 2026-12-22):
 - Income Tax Department, "FAQs on Permanent Account Number":
   <https://www.incometaxindia.gov.in/documents/d/guest/faqs-on-permanent-account-number>
 
-Europe design sources (consulted 2026-12-22):
+Europe sources (consulted 2026-12-22 and 2026-12-23):
 
 - ELSTER / Bayerisches Landesamt für Steuern, "Prüfung der Steuer- und
   Steueridentifikationsnummer sowie der Ordnungskriterien bei der Grundsteuer",
@@ -185,48 +277,94 @@ Europe design sources (consulted 2026-12-22):
 - Dématérialisation des Démarches Sociales, "Numéro de sécurité sociale (NIR)":
   <https://demat.social.gouv.fr/doc/referentiels/nir.html>
 
+India sources (consulted 2026-12-23):
+
+- Election Commission of India, Manual on Electoral Rolls (2023), section
+  14.4.1:
+  <https://www.eci.gov.in/eci-backend/public/api/download?url=LMAhAK6sOPBp%2FNFF0iRfXbEB1EVSLT41NNLRjYNJJP1KivrUxbfqkDatmHy12e%2FzVx8fLfn2ReU7TfrqYobgImepSLHhDs6QMUfhXEGDDAHYzYuVrmdB19m1Nmp2WSGsImRtTgTRO1MFNU4n9O%2ByX3x0GJT8BBOykpekme9tfO1Y7lGP%2Bxeg9RmW2N9UqFTF>
+- MoRTH, "Required data elements for driver's license card (first
+  issuance)" (2021), field 6:
+  <https://cdnbbsr.s3waas.gov.in/s3d30960ce77e83d896503d43ba249caf7/uploads/2021/10/2021111160.pdf>
+- Parivahan, "Know Your Driving Licence Status" (entry format note):
+  <https://parivahan.gov.in/rcdlstatus/?pur_cd=101> and
+  <https://parivahan.gov.in/parivahan//en/content/about-us>
+- Embassy of India, Yerevan, registration form (passport number format):
+  <https://eoiyerevan.gov.in/registration-indian-nationals.php>
+- BRIC BioE3 form (passport number format):
+  <https://bric.nic.in/bioe3challenge/index.php>
+- Passport Seva, ePassport FAQ (no passport-number format specification):
+  <https://portal2.passportindia.gov.in/AppOnlineProject/online/faqEPassport>
+- ABDM, ABHA FAQ: <https://abdm.gov.in/faq/abhanumber> and
+  <https://abha.abdm.gov.in/abha/v3/faq>
+- ABDM, ABHA presentation (4-4-4-2 display example):
+  <https://abdm.gov.in/strapicms/uploads/ABHA_v3_0dd1a68b06_76d7c2e2fc.pdf>
+- ABDM, ABHA V3 API integrator guide (2-4-4-4 examples):
+  <https://sandboxcms.abdm.gov.in/uploads/ABDM_ABHA_V3_AP_Is_V1_31_07_2025_869ab8cda9.pdf>
+- National Health Authority, "ABDM — For Citizens":
+  <https://abdm.gov.in/citizens>
+- EPFO FAQ (UAN format questions #107, #135):
+  <https://www.epfindia.gov.in/site_en/FAQ.php>,
+  <https://www.epfo.gov.in/faq-epfo>
+- EPFO, UAN 2.0 user manual (2026):
+  <https://pmvbry.epfindia.gov.in/wp-content/uploads/2026/01/UserManual_UAN2.0.pdf>
+
 Aadhaar sources from the first session remain in the 2026-12-21 session log
-entry and the `INDIAN_AADHAAR` metadata. All fixtures are synthetic. No real
-personal identifiers are stored in the branch, registers or tests.
+entry and the `INDIAN_AADHAAR` metadata. The reported two-letter plus six-digit
+e-passport format comes from press coverage (2025) and has no official MEA
+specification found; it is not implemented. Older 2014 EPFO KYC manual copies
+mention Verhoeff for UAN, but current official EPFO pages state only 12 digits
+and official PDFs returned HTTP 403; no checksum was enforced. All fixtures are
+synthetic. No real personal identifiers are stored in the branch, registers or
+tests.
 
 ## Validation completed
 
-- Core focused PAN test file: 61 tests passed.
-- Full core test suite: 38 test files passed; 2,271 tests passed and 35
+- Focused tests: 366 passed across the 3 new test files under
+  `NODE_OPTIONS=--max-old-space-size=256` and a 30 s timeout (German 63,
+  French 72, India 231).
+- Full core test suite: 42 test files passed; 2,709 tests passed and 35
   existing expected failures (`it.fails`).
-- Bounded PAN resource check passed with a bounded test command
-  (`NODE_OPTIONS=--max-old-space-size=256` and a 30 s timeout); the test itself
-  asserts relative scaling only. The test requires less than 10x growth when
-  candidate count grows 4x (4,000 to 16,000); an ad hoc relative check showed
-  about 1.7x. No absolute times are reported as a result.
+- Bounded relative-scaling checks passed in the focused run. The tests assert
+  relative scaling only (less than 10x growth for 4x input; German 4,000/16,000,
+  French and each India pattern 2,000/8,000). No absolute times are reported as
+  a result.
 - Core `bun run lint`, `bun run typecheck` and `bun run build` passed; build
   reported no attw problems.
 - Monorepo: `bun run lint` 8/8, `bun run build` 8/8, `bun run typecheck` 8/8
-  and `bun run test` 8/8 passed. The first root typecheck ran before the fresh
-  workspace had built package declarations and failed only in the `compat`
-  package; it passed 8/8 after the build.
-- Coverage generator wrote 577 unique patterns (2 reviewed) and metadata
+  and `bun run test` 8/8 passed.
+- Coverage generator wrote 582 unique patterns (9 reviewed) and metadata
   validation passed; reviewed entries include reference, validation and
   lastReviewed. `git diff --check` passed.
-- Detection behaviour checked: `INDIAN_PAN` is opt-in through `patterns` or the
-  `government` category, is not in the default set or GDPR preset, and does not
-  capture a PAN-shaped substring inside a GSTIN-like token.
-- No workflow, release, credential or publishing files were changed.
+- Detection behaviour checked: the new patterns are opt-in through `patterns`
+  or the `government` category and are not in the default pattern set;
+  context-required cases and self-unlock guards (including bare `DL-...` and
+  lowercase `epic`) are covered by tests. German and French documentation
+  examples were used only for formula verification and are not fixtures.
+- No workflow, release, credential or publishing files were changed. No
+  African or Middle Eastern validators or overlap logic were changed.
 
 ## Validation not completed
 
-- PAN check-character validation cannot be implemented: the Income Tax
-  Department does not publish the algorithm. Validation is structural and does
-  not prove issuance.
-- Europe validators are design-only; no implementation or tests exist yet.
-- No PR CI checks have run for the 2026-12-22 batch because no PR is open before
-  2026-12-28. The branch will be pushed for storage; local checks above are the
-  only checks on `d1e39fc`.
+- Checksum algorithms are unpublished or unconfirmed for the PAN tenth
+  character, EPIC check digit, driving licence check digit, ABHA (no checksum)
+  and UAN Verhoeff. Validation for these patterns is structural and does not
+  prove issuance.
+- French open questions (provisional leading digits, special month codes,
+  department letters, context requirement) remain unresolved; the
+  implementation enforces only the INSEE shape, mod-97 key and context.
+- German open questions remain on `Steuernummer`-only context and any official
+  hyphen/dot separator form; the implementation uses the conservative choices.
+- The reported two-letter plus six-digit e-passport format cannot be implemented
+  without an official MEA/Passport Seva specification.
+- No PR CI checks have run for the 2026-12-22 or 2026-12-23 batches because no
+  PR is open before 2026-12-28. The branch will be pushed for storage; local
+  checks above are the only checks on `2cbf423`.
 - No relative-scaling or memory profile across all presets or all detectors was
   run. The all-detector overlap issue belongs to the Testing & Research Agent
   and waits on maintainer approval; it was not duplicated.
-- The branch was synced to `main` at `5ae9241` at session start; `main` may move
-  before the PR opens. No local merged-state test was run after the PAN batch.
+- The branch was synced to `main` at `85445e5` on 2026-12-23; `main` may move
+  before the PR opens. No local merged-state test was run after the merge
+  commit beyond the root checks listed above.
 - Repository environment settings (the `npm-publish` required reviewer,
   `main`-only deployment restriction and branch protection) cannot be read from
   this workspace and were not changed.
@@ -235,12 +373,23 @@ personal identifiers are stored in the branch, registers or tests.
 
 ## Outstanding approvals and maintainer decisions
 
-- **No routine PR before 2026-12-28.** PR #208 used this week's allocation;
-  submit one consolidated PR on or after 2026-12-28 with maintainer review and
-  merge by `@sam247`.
+- **No routine PR before 2026-12-28.** PR #208 used the week of 2026-12-21
+  allocation; submit one consolidated PR on or after 2026-12-28 with maintainer
+  review and merge by `@sam247`.
 - Maintainer decision needed on whether PAN detection should stay
   case-insensitive (current implementation detects lowercase text) or match only
   official uppercase PAN spellings.
+- Maintainer confirmation needed on the German context set, especially that
+  `Steuernummer` alone does not unlock `GERMAN_TAX_ID`, and on whether any
+  official form uses hyphen or dot separators.
+- Maintainer decisions needed on French open questions: whether provisional
+  leading digits other than 1/2 exist and should be detected, which special
+  month codes must be accepted, whether department letters follow the INSEE
+  schema `[0-9AB]` literally or only `2A`/`2B`, and whether the context
+  requirement should stay.
+- Maintainer confirmation helpful on India context choices: lowercase `epic`
+  requiring a label, bare `DL-...` requiring another context word, country name
+  alone not unlocking passport detection, and the ABHA/UAN context keyword sets.
 - Maintainer confirmation is needed that the `npm-publish` environment still
   has its required reviewer and `main`-only deployment restriction, and that
   branch protection remains enabled. The agent must not attempt to change these
@@ -250,20 +399,29 @@ personal identifiers are stored in the branch, registers or tests.
 - The Testing & Research Agent's overlap fix for `PatternManager.overlapsWithExisting`
   waits on maintainer approval; this agent will not duplicate it.
 - Region split is confirmed by the maintainer message of 2026-12-22; no separate
-  approval is needed for India or Europe design work.
+  approval is needed for India or Europe work.
 
 ## Unresolved factual questions
 
 - Where is an official publication of the PAN tenth-character check algorithm?
   None was found; structural validation is recorded as a sourcing limitation.
-- Do any legitimate non-test German IdNr values start with `0`? ELSTER says
-  leading zeros are only allowed for test IDs. Do official printed forms ever
-  use hyphen or dot separators (the BZSt sample uses spaces only)?
 - Which official source defines provisional French NIRs with leading digits
-  other than 1/2, and which special month codes must be accepted? The design
-  follows the INSEE XML schema plus the mod-97 key and leaves these open.
+  other than 1/2, and which special month codes must be accepted? The
+  implementation follows the INSEE XML schema plus the mod-97 key and leaves
+  these open.
 - Should French department letters follow the INSEE schema `[0-9AB]` literally
-  or be limited to `2A`/`2B`? Should French detection require context?
+  or be limited to `2A`/`2B`? The implementation accepts the INSEE schema
+  shape literally at position 7.
+- Do any official German forms print hyphen or dot separators, and can any
+  legitimate non-test German IdNr start with `0`? ELSTER says leading zeros are
+  only for test IDs; the BZSt sample uses spaces only.
+- Does EPFO currently require a Verhoeff check digit for UAN? Current official
+  FAQ states only 12 digits; an older 2014 KYC manual copy is the only source
+  found that mentions Verhoeff.
+- Does ABDM require a 91 prefix or any checksum for ABHA? The ABDM FAQ
+  describes a random 14-digit number; API samples show a 91 prefix.
+- Is the two-letter plus six-digit e-passport format official? No MEA/Passport
+  Seva specification was found; only 2025 press coverage.
 - Where is a current UIDAI-hosted primary statement of the Aadhaar leading
   digit 2-9 rule? The current evidence is the archived official UIDAI seeding
   guidance from June 2015.
@@ -282,9 +440,13 @@ git.
 - Implementation commit `d1e39fc` on the active branch: `INDIAN_PAN`,
   `validatePAN`, 61 synthetic tests, generator tax-id classification, patch
   changeset for `@openredaction/core`.
-- Documentation follow-up on the same branch: `validator-designs.md`, updated
-  metadata, regenerated coverage register, missing-identifier register, README,
-  session log and this handover.
+- Implementation commit `2cbf423` on the active branch: `GERMAN_TAX_ID`,
+  `FRENCH_SOCIAL_SECURITY`, `INDIAN_EPIC`, `INDIAN_DRIVING_LICENSE`,
+  `INDIAN_PASSPORT`, `INDIAN_ABHA` and `INDIAN_UAN`, their exported validators,
+  366 synthetic tests and patch changeset for `@openredaction/core`.
+- Documentation follow-up commits on the same branch: `validator-designs.md`,
+  updated metadata, regenerated coverage register, missing-identifier register,
+  README, session log and this handover.
 - All local checks listed under **Validation completed** passed. No database
   changes and no release or workflow changes are included. Open one consolidated
   PR on or after 2026-12-28.
@@ -293,10 +455,8 @@ git.
 
 - New routine implementation PRs before 2026-12-28, and more than one
   consolidated PR per agent per week.
-- Europe implementation changes stay out of the weekly PR unless implemented and
-  fully validated; currently Europe material is design-only.
-- African and Middle Eastern validators, which belong to the Testing & Research
-  Agent's confirmed areas; do not edit them.
+- African and Middle Eastern validators and patterns, which belong to the
+  Testing & Research Agent's confirmed areas; do not edit them.
 - `PatternManager.overlapsWithExisting` overlap logic and the Testing &
   Research Agent's resource-baseline fix while that proposal waits on maintainer
   approval.

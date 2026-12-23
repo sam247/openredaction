@@ -2,6 +2,132 @@
 
 Dated record of daily pattern research sessions. Newest entries go at the top.
 
+## 2026-12-23 — Europe validators and remaining India identifiers
+
+**Assignment:** Sync the working branch from current `main`; implement
+`GERMAN_TAX_ID` and `FRENCH_SOCIAL_SECURITY` from the design document with
+official sources; continue with the remaining India identifiers from the
+missing-identifier register in register order (EPIC, driving licence, passport,
+ABHA, UAN) as evidence allows; add synthetic tests; update all registers, docs
+and handover. Do not open a PR before 2026-12-28 because the weekly allocation
+is used. Do not edit African or Middle Eastern validators or overlap logic.
+
+**Repository state at start:** `origin/main` moved to `85445e5` (includes the
+merged community PR #210 and the 2.0.10 release; `openredaction@2.0.10` was
+published on 2026-12-22 at 12:09 UTC). The Testing & Research Agent pushed its
+Africa and Middle East work on its own branch. Open PRs after the sync: only
+#206 (Dependabot); no agent-generated PR is open. The branch was synced by
+merging `origin/main` into it (merge commit `ad01c47`) before any changes. The
+branch already carried PAN and docs commits `d1e39fc`, `ff6ff06` and `9b65150`.
+
+**Research (2026-12-23):** Confirmed and recorded primary sources for all seven
+identifiers in [`validator-designs.md`](validator-designs.md). Germany: ELSTER
+specification (Stand 16 November 2026) section 2.2, StIdV § 1, AO § 139b and
+the BZSt sample letter. France: INSEE NIR XML schema and key formula, INSEE
+definitions and RNIPP article, Service-Public.fr, Ameli and the social
+ministry NIR reference. India: ECI Manual on Electoral Rolls section 14.4.1
+(EPIC); MoRTH driver's licence card data elements and Parivahan entry format
+(driving licence); Embassy of India Yerevan and BRIC BioE3 forms plus Passport
+Seva ePassport FAQ (passport); ABDM ABHA FAQ, ABHA presentation, ABHA V3 API
+integrator guide and NHA citizens page (ABHA); EPFO FAQ and UAN 2.0 user manual
+(UAN). The reported two-letter plus six-digit e-passport format has no official
+MEA specification found and was not implemented. Older 2014 EPFO KYC manual
+copies mention Verhoeff for UAN, but current official EPFO pages state only 12
+digits and official PDFs returned HTTP 403; Verhoeff was not enforced.
+
+**Implementation (commit `2cbf423`):**
+
+- `GERMAN_TAX_ID`: replaced the permissive validator with ELSTER rules in
+  `validateGermanTaxId` — 11 digits, no leading zero (test IDs rejected),
+  exactly one digit repeated two or three times in the first 10 digits, no
+  three equal consecutive digits, and the ELSTER MOD 10/11 check digit computed
+  by the internal, unexported `germanIdNrCheckDigit`. The regex accepts
+  contiguous digits or the official 2-3-3-3 grouping with inline whitespace
+  (including NBSP and tabs), rejects hyphens/dots and line-crossing groups,
+  and guards partial captures. Context is German/tax words; `Steuernummer`
+  alone does not unlock. ELSTER/ITZ example IDs were used only to verify the
+  formula and are not fixtures (the TestID is rejected by the leading-zero
+  rule).
+- `FRENCH_SOCIAL_SECURITY`: replaced the permissive validator with
+  `validateFrenchSocialSecurity` — full 15-character NIR with INSEE shape
+  `[0-9]{6}[0-9AB][0-9]{8}` and mod-97 key `97 - (N mod 97)` including the
+  Corsica `2A`/`2B` adjustment. The regex accepts contiguous or grouped forms
+  with inline spaces/NBSP or hyphens between groups (including
+  `1 21 12 77 131 232 - 50`-style); line breaks end a number. Context is
+  required (French/social-security words). Leading digits other than 1/2,
+  special month codes and department semantics remain documented open
+  questions and are not restricted. INSEE documentation examples were used
+  only for formula verification and are not fixtures.
+- India: added `INDIAN_EPIC`, `INDIAN_DRIVING_LICENSE`, `INDIAN_PASSPORT`,
+  `INDIAN_ABHA` and `INDIAN_UAN` after `INDIAN_PAN` in `internationalPatterns`,
+  with exported validators `validateIndianEPIC`, `validateIndianDrivingLicense`,
+  `validateIndianPassport`, `validateIndianABHA` and `validateIndianUAN`.
+  EPIC is 3 letters + 7 digits (structural; checksum/FUSN ranges not
+  published). Driving licence supports the current 16-character national
+  format (contiguous or VIZ `SCACN-yyyy-123456C`) and the legacy 15-character
+  Sarathi format with the official hyphen or space placements; the checksum
+  digit is structural only. Passport is 1 letter + 7 digits with passport
+  context; the reported 2-letter + 6-digit e-passport format is not accepted.
+  ABHA is 14 digits in contiguous, 2-4-4-4 or 4-4-4-2 grouped forms with
+  inline spaces/NBSP or hyphens; the 91 prefix is not enforced and there is no
+  checksum. UAN is contiguous 12 digits with UAN/EPFO/EPF/provident-fund/PF
+  context; no checksum is enforced. All use synthetic fixtures; no real
+  identifiers are used.
+- Exports added in `packages/core/src/index.ts`; patch changeset added in
+  `.changeset/europe-and-india-id-validators.md`.
+- Tests added: `packages/core/tests/german-tax-id-pattern.test.ts` (63 tests),
+  `packages/core/tests/french-social-security-pattern.test.ts` (72 tests) and
+  `packages/core/tests/india-identifiers.test.ts` (231 tests covering five
+  patterns). They include valid/invalid/checksum cases, context and negative
+  context, formatting, boundaries, line breaks, redaction, government-category
+  availability and bounded relative-scaling checks (German 4,000/16,000;
+  French and each India pattern 2,000/8,000).
+
+**Tests and checks:**
+
+- Focused tests: 366 passed across the 3 new test files under
+  `NODE_OPTIONS=--max-old-space-size=256` and a 30 s timeout.
+- Full core suite: 42 test files passed; 2,709 tests passed plus 35 existing
+  expected failures (`it.fails`).
+- Core lint, typecheck and build passed; build reported no attw problems.
+- Root `bun run lint` 8/8, `bun run build` 8/8, `bun run typecheck` 8/8 and
+  `bun run test` 8/8 passed.
+- Coverage generator wrote 582 unique patterns (9 reviewed); metadata
+  validation passed. `git diff --check` clean. No workflow or release files were
+  changed.
+
+**Register and documentation progress:** Added reviewed metadata for all seven
+patterns in `coverage-metadata.json` and regenerated `coverage-register.md`
+(586 definitions, 582 unique identifiers, 483 definitions with a validator,
+109 identifiers named in at least one test file, 9 reviewed patterns, 9
+metadata overlay entries, 4 duplicate identifiers). Removed the five India rows
+from the missing-identifiers table and the two Europe triage rows; added all
+seven patterns to "Implemented on the working branch, awaiting release" with
+limitations. Updated `validator-designs.md`, `README.md`, this session log and
+the handover. Aadhaar and PAN metadata proposals no longer ask to keep EPIC,
+DL, passport, ABHA and UAN in the missing-identifiers register.
+
+**Pull request state:** No PR was opened. Only #206 (Dependabot) is open. This
+week's allocation was used by merged PR #208; the branch holds the consolidated
+contribution (PAN, Europe validators, India identifiers, tests, changeset and
+docs) for the week starting 2026-12-28.
+
+**Blockers and uncertainties:** French open questions remain on provisional
+leading digits, special month codes and department letters, and on the context
+requirement (implemented as required, pending maintainer confirmation); German
+context excludes `Steuernummer` alone and hyphen/dot separators are not
+accepted pending evidence. Checksum algorithms are unpublished for PAN tenth
+character, EPIC, driving licence, ABHA and (unconfirmed) UAN Verhoeff. The
+reported 2-letter + 6-digit e-passport format lacks an official MEA
+specification. Repository `npm-publish` and branch-protection settings remain
+unreadable here and were not changed.
+
+**Next assignment:** Address any audit follow-up, keep the branch ready for the
+consolidated PR on or after 2026-12-28 (do not open before then), and select
+the next India/Europe candidate from the triage register once maintainer
+feedback is available. Do not edit African or Middle Eastern validators or
+change overlap logic.
+
 ## 2026-12-22 — India: PAN implementation; Europe design; sync after PR #208 merge
 
 **Assignment:** Sync the working branch from updated `main` after PR #208 merged
