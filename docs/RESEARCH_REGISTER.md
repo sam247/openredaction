@@ -4,13 +4,15 @@ Persistent log for the Testing and Research Agent working on openredaction.
 It records inspected architecture, assignments, reproducible findings, tests,
 proposed fixes, and next priorities. Update it at the end of each session.
 
-- **Last updated:** 2026-12-22 (Session 2; PR #207 merged and released)
+- **Last updated:** 2026-12-23 (Session 3; branch synced to main `85445e5`,
+  `@openredaction/core` 2.0.10)
 - **Agent:** OpenRedaction Testing and Research Agent (Freebuff; daily,
   10:00 UK time).
 - **Working branch:** `freebuff/574e07ce6dcae9ff480512fc`
 - **Handover record:**
   [docs/agent-handover/openredaction-testing-research.md](agent-handover/openredaction-testing-research.md)
-- **Base commit inspected:** `5ae9241` (main, `@openredaction/core` 2.0.9)
+- **Base commit inspected:** `85445e5` (main, `@openredaction/core` 2.0.10;
+  branch synced by merge `0e5b960`)
 - **Rules:** synthetic data only; no real personal data; security issues go
   through [SECURITY.md](../SECURITY.md), not public issues or PRs. Do not
   store private information, credentials, or unpublished security details
@@ -28,33 +30,37 @@ proposed fixes, and next priorities. Update it at the end of each session.
   analysis → proximity/domain rules → optional multi-pass/NER; redaction by
   position). Optional subsystems (audit, metrics, RBAC, learning, batch,
   streaming, documents, workers, webhooks, tenancy) live on subpath exports.
-- **Patterns:** 580 entries / 576 unique types in `allPatterns`. The default
-  detector loads 111. International ID and industry patterns are opt-in via
-  `categories` or `patterns`; `categories: ["government"]` loads 96 patterns
-  (UK/US government + international).
+- **Patterns:** 582 entries / 578 unique types in `allPatterns` on this branch
+  (main `85445e5`: 580 / 576). The default detector loads 111.
+  International ID and industry patterns are opt-in via `categories` or
+  `patterns`; `categories: ["government"]` loads 98 patterns on this branch
+  (main: 96; UK/US government + international).
 - **Detection safety controls:** `safeExec` timeout (default 100 ms), pattern
   match cap (10,000 per pattern), `maxInputSize` (10 MiB), custom-pattern regex
   validation, false-positive filter, confidence threshold 0.5, whitelist.
-- **Test suites:** 38 core Vitest files after Session 2 (2,298 passed, 35
+- **Test suites:** 39 core Vitest files after Session 3 (2,498 passed, 35
   expected fail). False-positive baselines:
   `technical-false-positives.test.ts` has 0 known lines;
   `everyday-messages-false-positives.test.ts` has 35 `it.fails` rows
-  (34 DATE rows and 1 ZIP example, `en-113`) and counts NAME at 46 messages.
-  Adapter integration tests exist for express, hono, elysia, react, server.
+  (34 DATE rows and 1 ZIP example, `en-113`) and counts NAME at 21 messages
+  (main PR #210 lowered it from 46). Adapter integration tests exist for
+  express, hono, elysia, react, server.
 - **International test coverage:** before Session 1, only
   `middle-east-patterns.test.ts` exercised 7 of the 10 Middle East patterns
   (Oman, Jordan and Lebanon had no cases), leaving 69 of the 76
   `internationalPatterns` without dedicated cases. After Session 1 (12 Latin
-  American patterns), Session 2 (8 African patterns), 7 Middle East patterns
-  and Aadhaar (merged PR #208), 48 of the 76 still have no dedicated cases.
+  American patterns), Session 2 (8 African patterns), Session 3 (all 12 Middle
+  East patterns, including 2 new VAT/TRN patterns) and Aadhaar (merged PR
+  #208), 45 of the 78 still have no dedicated cases.
 
 ## Open issues and pull requests (at session start)
 
 - **Open issues:** #75 (help wanted: improve/expand PII patterns; maintainer
   notes DATE and sentence-opening NAME false positives remain), #140
   (benchmark invitation; maintainer deferred).
-- **Open PRs:** #206 (Dependabot CodeQL action bump). 0 agent-generated PRs
-  open; limit is 3.
+- **Open PRs:** at the start of Session 3, #206 (Dependabot CodeQL action
+  bump) was the only open PR; 0 agent-generated PRs open; limit is 3. PR #210
+  and release PR #212 merged during the session (see below).
 - **Historical fixes reviewed:** #168/#167 (email/IBAN false positives), #177
   → #184 (credit card decimals/IBAN overlap), #188 (technical strings baseline
   87 → 0), #190/#198 (everyday messages, sentence context), #29 (NAME `#`
@@ -66,18 +72,26 @@ proposed fixes, and next priorities. Update it at the end of each session.
   `SECURITY.md` (commit `c2ee70c`) adds private vulnerability reporting; issue
   #155 asked where to report. No public CVE was found.
 
-## Merge and release status (2026-12-22)
+## Merge and release status (2026-12-23)
 
 - PR #207 was merged by the maintainer on 2026-12-21 at 14:15:49 UTC; merge
   commit `61f8f59`, head `0f675aa`. PR #208 (pattern agent) was merged on
   2026-12-21 at 13:52:54 UTC (merge commit `370bb8a`). PR #211 merged at
-  `2ab2333`; main is `5ae9241`.
-- Releases `openredaction@2.0.8` and `openredaction@2.0.9` were published;
-  `@openredaction/core` is 2.0.9. The 2.0.9 tags for all eight packages point
-  to `5ae9241`.
-- The working branch was reset to `origin/main` at `5ae9241` before Session 2
-  edits. Latin American validators, patterns and tests from PR #207, including
-  the maintainer DNI boundary commit `22b5b27`, are present in main.
+  `2ab2333`. Releases `openredaction@2.0.8` and `openredaction@2.0.9` were
+  published.
+- Main advanced during Session 3: PR #210 (community name false-positive fixes)
+  merged at `c8d15e7`, then release PR #212 merged at `85445e5`. The release
+  commit `31a2550` published `openredaction@2.0.10` (eight packages);
+  `@openredaction/core` is 2.0.10. The session brief listed 2.0.9 as the
+  latest release; the remote tags and package version observed are 2.0.10.
+- The working branch was synced to `origin/main` (`85445e5`) by merge commit
+  `0e5b960` before Session 3 edits, keeping the Session 2 commits. Latin
+  American validators, patterns and tests from PR #207 (including the
+  maintainer DNI boundary commit `22b5b27`), PR #208, PR #210 and release
+  2.0.10 are present.
+- The pattern agent's branch `origin/freebuff/f90b48172fe920147d697392` is at
+  `9b65150` (India PAN and Europe design docs); it is unmerged and has no open
+  PR. Pattern agent owns India and Europe; this agent owns Middle East.
 - Open agent-generated PRs: 0. The weekly PR allocation was used by merged PR
   #207; no new routine PR before 2026-12-28.
 
@@ -160,10 +174,11 @@ improve performance.
 | --- | --- | --- |
 | PR #207 (Session 1) | Merged 2026-12-21 | Latin American validation and tests; merge `61f8f59`; released in `@openredaction/core` 2.0.8/2.0.9 |
 | PR #208 (pattern agent) | Merged 2026-12-21 | Aadhaar Verhoeff and coverage registers; merge `370bb8a`; no Africa overlap |
-| Session 2 Africa batch | Committed on branch 2026-12-22 (`696c4d0` plus audit-fix follow-up); no PR before 28 Dec | South Africa/Egypt validation, African test suite, baseline script, register and handover |
-| Handover record | Updated in Session 2 batch commits (2026-12-22) | `docs/agent-handover/openredaction-testing-research.md` |
-| New routine pull request this week | On hold | Weekly allocation used by merged PR #207; one consolidated PR ready for week of 2026-12-28 |
-| Resource consumption and complexity baseline | Completed Session 2 | `scripts/resource-baseline.mjs`; results below; `all` 1 MiB timeout and default/government exponent over the 1.30 budget |
+| Session 2 Africa batch | Committed on branch 2026-12-22 (`696c4d0` plus audit-fix follow-up `f45a579`); no PR before 28 Dec | South Africa/Egypt validation, African test suite, baseline script, register and handover |
+| Session 3 Middle East batch | Committed on branch 2026-12-23; no PR before 28 Dec | Saudi/UAE/Israel/Turkey checksums, Saudi VAT and UAE TRN patterns, 140-test Middle East suite, baseline extension, register and handover |
+| Handover record | Updated in Session 2 and Session 3 batch commits (2026-12-22/23) | `docs/agent-handover/openredaction-testing-research.md` |
+| New routine pull request this week | On hold | Weekly allocation used by merged PR #207; one consolidated PR (Africa + Middle East) ready for week of 2026-12-28 |
+| Resource consumption and complexity baseline | Completed Sessions 2 and 3 | `scripts/resource-baseline.mjs`; Session 3 adds Middle East detector measurements; `all` 1 MiB timeout and default/government exponents over the 1.30 budget remain |
 
 ## Session 1 — Latin American check digits and classification (2026-12-21)
 
@@ -483,6 +498,278 @@ batch; approval is needed.
   timed out and default/government exponents exceed the 1.30 near-linear
   budget.
 
+## Session 3 — Middle East identifiers and test suite (2026-12-23)
+
+### Assignment
+
+Middle East identifiers, the region owned after Africa: Saudi Arabia National ID
+and Iqama (10 digits, check digit) and VAT shape if evidence is solid; UAE
+Emirates ID (15 digits, Luhn) and separately trade licence or VAT number;
+Israel Teudat Zehut (9 digits, Luhn variant); Turkey TURKEY_ID ``national ID``
+context decision against the official T.C. Kimlik No rule; synthetic regression
+tests and a Middle East suite; bounded resource baseline rerun; no PR before
+2026-12-28; no Europe work and no overlap with the pattern agent.
+
+### Patterns investigated (12)
+
+`UAE_EMIRATES_ID`, `UAE_VAT_NUMBER` (new), `SAUDI_NATIONAL_ID`,
+`SAUDI_VAT_NUMBER` (new), `ISRAEL_ID`, `TURKEY_ID`, plus the existing
+`QATAR_ID`, `KUWAIT_CIVIL_ID`, `BAHRAIN_CPR`, `OMAN_CIVIL_ID`,
+`JORDAN_NATIONAL_ID` and `LEBANON_NATIONAL_ID`. All 12 now have dedicated cases
+in the rewritten Middle East suite.
+
+### Sources used
+
+- **Saudi Arabia National ID / Iqama:** NPHIES patient profile, rules BV-00797
+  and BV-00798 (10 digits; leading 1 for a national, 2 for Iqama)—
+  https://portal.nphies.sa/ig/StructureDefinition-patient.html. SAP
+  SuccessFactors validation rules for Saudi Arabia document the Luhn (mod 10)
+  check digit over all 10 digits with example values—
+  https://help.sap.com/docs/successfactors-employee-central/countryregion-specifics/validation-rules-saudi-arabia.
+  Saudi DGA open-source "Saudi ID Validator" (product 763, May 2025) also
+  implements a check-digit validation—
+  https://oss.dga.gov.sa/en/products/2efb54db4afb400e8d663688954baa31. No
+  Ministry-published algorithm text was found; Luhn is enforced per the
+  assignment and the limitation is recorded.
+- **Saudi Arabia VAT:** ZATCA E-Invoice XML Implementation Standard v1.2, rules
+  BR-KSA-40 (seller) and BR-KSA-44 (buyer): 15 digits, numeric, first and last
+  digit 3—
+  https://zatca.gov.sa/ar/E-Invoicing/SystemsDevelopers/Documents/20230519_ZATCA_Electronic_Invoice_XML_Implementation_Standard_%20vF.pdf.
+  No check-digit algorithm is published; shape and country/tax context only.
+- **UAE Emirates ID:** u.ae and ICP (15 digits)—
+  https://u.ae/en/information-and-services/visa-and-emirates-id/emirates-id and
+  https://icp.gov.ae/en/id-card-benefits/id-card-features/. DoH Abu Dhabi
+  Standard 1 requires the continuous 15-digit form and gives example
+  `784198012345678`—
+  https://doh.gov.ae/-/media/Feature/Resources/Health-Information-Exchange-standards/Standard-1---Patient-Identifier---Emirates-ID-and-Passport.ashx.
+  UAE Design System documents the display `784-1945-1234567-0`—
+  https://designsystem.gov.ae/docs/patterns/emirates-id-input. SAP
+  SuccessFactors documents a Luhn check digit (ISO/IEC 7812-1) with example
+  `784-1967-73868136`—
+  https://help.sap.com/docs/successfactors-employee-central/countryregion-specifics/validation-rules-united-arab-emirates.
+  ICP does not publish a check-digit formula; Luhn is enforced per the
+  assignment. The DoH and SAP examples pass Luhn; the Design System display
+  example fails and is used as an invalid fixture.
+- **UAE VAT / TRN:** PINT AE rule IBR-132-AE requires a VAT identifier of 15
+  digits starting with 1 and ending with 03—
+  https://docs.peppol.eu/poac/ae/pint-ae/trn-invoice/rule/ibr-132-ae. FTA
+  explains that the TIN is the first 10 digits of the 15-digit TRN—
+  https://www.tax.gov.ae/en/taxes/Vat/uae.einvoicing.aspx; MoF E-Invoicing
+  Guidelines—
+  https://mof.gov.ae/wp-content/uploads/2026/10/UAE-Electronic-Invoicing-Guidelines_En.pdf.
+  No check-digit algorithm is published; shape and country/tax context only.
+  UAE trade licences have no national format: each emirate or free zone
+  issues its own numbers under the federal licensing framework (Federal
+  Decree-Law No. 37 of 2021; u.ae/MoET), so no trade licence pattern was
+  added.
+- **Israel:** OECD TIN guide for Israel: nine numeric characters (identity
+  card)—
+  https://www.oecd.org/content/dam/oecd/en/topics/policy-issue-focus/aeoi/israel-tin.pdf.
+  The Luhn variant (weights 1,2 from the left; digit sum divisible by 10) is
+  documented by public validators (Aiterra, TNAADO; `python-stdnum`
+  `il/idnr.py`) and official forms ask for the ID including the check digit.
+  The Population and Immigration Authority does not publish the formula; it is
+  enforced per the assignment, does not prove issuance, and `000000000` is
+  rejected even though it passes the checksum.
+- **Turkey:** Civil Registration Services Law No. 5490 English translation
+  (articles 46-47, "Turkish Republic identity number")—
+  https://www.nvi.gov.tr/kurumlar/nvi.gov.tr/mevzuat/nufusmevzuat/ingilizce/CIVIL_REGISTRATION_SERVICES_LAW_5490.pdf;
+  NVİ T.C. Kimlik No service—
+  https://tckimlik.nvi.gov.tr/Modul/TcKimlikNoDogrula; Health Ministry TDMS
+  data dictionary (11 digits)—
+  https://tdmsvs.saglik.gov.tr/TR,51198/tc-kimlik-numarasi.html; UNESCAP
+  presentation ("TR Identity Number", 11 digits)—
+  http://crvs.unescap.org/system/files/sites/default/files/Day2_Apr%2016_DG-Civilregistry_ENG.pdf;
+  OECD Türkiye TIN guide ("National Identity Number", 11 digits)—
+  https://www.oecd.org/content/dam/oecd/en/topics/policy-issue-focus/aeoi/turkiye-tin.pdf.
+  The two-check-digit formula (d10 from odd/even sums, d11 from first ten
+  digits) is widely documented and was verified on synthetic values; NVİ's
+  page does not print the formula.
+
+### Confirmed defects before the fix
+
+1. `UAE_EMIRATES_ID` enforced only length (15), 784 prefix and context; it did
+   not run Luhn. The old fixture `784-1990-1234567-1` is checksum-invalid.
+2. `SAUDI_NATIONAL_ID` enforced only 10 digits starting 1/2 and context; no
+   Luhn. `1234567890` and `2123456789` were accepted.
+3. `ISRAEL_ID` description claimed a checksum, but the validator checked only
+   length and context; `123456780` was accepted and `000000000` was not
+   rejected.
+4. `TURKEY_ID` description claimed a checksum, but only length and leading
+   digit were checked; `12345678901` was accepted. The Session 2 note that
+   `12345678901` "should end in 55" was wrong: the valid synthetic check digits
+   are 5 and 0, giving `12345678950`. Context `tc` matched inside ordinary
+   words such as "match" and "watch".
+5. No patterns existed for Saudi VAT numbers or UAE VAT TRNs.
+6. `middle-east-patterns.test.ts` had 24 tests for 7 of 10 patterns, with
+   checksum-invalid fixtures; Oman, Jordan and Lebanon had no cases.
+7. Turkey's generic "national ID" context and 50-character window allowed
+   cross-country claims. The checksum removes most such matches; the context
+   decision was reviewed against official naming and kept (see below).
+
+### Changes delivered
+
+- `packages/core/src/validators/index.ts`: added `validateSaudiNationalID`
+  (Luhn), `validateSaudiVATNumber` (shape), `validateEmiratesID` (784 prefix,
+  15 digits, Luhn), `validateUAETRN` (shape), `validateIsraelID` (Luhn variant,
+  rejects all zeros), `validateTurkeyID` (two check digits, non-zero first
+  digit); re-exported all six from `packages/core/src/index.ts`.
+- `packages/core/src/patterns/international/middle-east.ts`: enforce the new
+  validators; add `UAE_VAT_NUMBER` (`[AE_VAT_{n}]`, priority 90, medium) and
+  `SAUDI_VAT_NUMBER` (`[SA_VAT_{n}]`, priority 90, medium) with country and
+  tax-label context; keep existing patterns and priorities; fix `TURKEY_ID`
+  context to `/turkey|turkish|\btc\b|\bt\.c\.?|kimlik|national[- ]?id/i`;
+  update descriptions/comments and use radix 10 in Kuwait/Bahrain date parsing.
+- `packages/core/tests/middle-east-patterns.test.ts`: rewritten as the
+  comprehensive Middle East suite (140 tests) covering all 12 patterns with
+  valid/invalid synthetic fixtures, published documentation examples,
+  boundary/context/redaction checks, classification checks, a separated
+  integration document and 1,200 near-miss lines under 1,000 ms.
+- `packages/core/tests/validators.test.ts`: added 12 validator tests for the
+  six functions (65 -> 77 tests in the file).
+- `.changeset/harden-middle-east-id-validation.md`: patch changeset for
+  `@openredaction/core`.
+- `scripts/resource-baseline.mjs`: added all 12 Middle East detectors to the
+  per-detector isolated sweep and a 1,250-repeat Middle East near-miss
+  adversarial case; `RECORD` is unchanged so scaling results stay comparable.
+- `docs/RESEARCH_REGISTER.md` and
+  `docs/agent-handover/openredaction-testing-research.md`: this Session 3
+  record in the same commit.
+
+### Turkey TURKEY_ID context decision and recommendation
+
+- **Decision:** keep generic "national ID" in the `TURKEY_ID` context for this
+  batch; fix the `tc` substring bug and add explicit `T.C.` matching.
+- **Why:** the official Turkish sources define the 11-digit number and its
+  check digits, not an English context label. English names differ: Law 5490
+  says "Turkish Republic identity number"; UNESCAP says "TR Identity Number";
+  the OECD Türkiye TIN guide says "National Identity Number". That is mixed
+  evidence, so the instruction says to leave the context and record why. The
+  checksum now rejects most cross-claimed values (two check digits match about
+  1 in 100 random 11-digit numbers).
+- **Recommendation for the maintainer:** keep generic "national ID" for now.
+  If strict single-country attribution is wanted, remove it from `TURKEY_ID`
+  in a separate context-hardening change and add tests; review generic
+  "national ID" in the Saudi, UAE and Israel contexts at the same time.
+
+### Test results
+
+- Targeted: `tests/middle-east-patterns.test.ts` (140) and
+  `tests/validators.test.ts` (77) — 217 passed.
+- Core: 39 files, 2,498 passed, 35 expected fail (2,533 total; +200 passed vs
+  Session 2: 72 from main PR #210 name suite, 116 from the expanded Middle
+  East suite, 12 validator tests). `tsc --noEmit`, Biome, core build and attw
+  passed.
+- Root with `TURBO_CACHE_DIR=/tmp/turbo-cache`: lint 8/8, build 8/8, typecheck
+  8/8 after build, test 8/8.
+- Synthetic data only; DoH and SAP examples are published documentation
+  examples, not real people's data.
+
+### Resource consumption and complexity baseline
+
+Run 2026-12-23: Node v24.22.1, `--max-old-space-size=256`, 30,000 ms timeout
+per isolated case, true median of 2-3 runs. Reproduction:
+`(cd packages/core && bun run build) && node scripts/resource-baseline.mjs`.
+The script now reports 20 regional detectors (8 African + 12 Middle East) and
+four adversarial cases.
+
+| Preset | Bytes | Median ms | ms/MiB | Detections | Peak RSS MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| default | 16,384 | 43.14 | 2,761.01 | 315 | 79.9 |
+| default | 65,536 | 287.85 | 4,605.53 | 1,257 | 85.8 |
+| default | 262,144 | 2,135.38 | 8,541.50 | 5,027 | 111.7 |
+| default | 1,048,576 | 12,947.62 | 12,947.62 | 19,250 | 271.7 |
+| government | 16,384 | 20.83 | 1,332.83 | 364 | 74.3 |
+| government | 65,536 | 96.39 | 1,542.24 | 1,463 | 84.9 |
+| government | 262,144 | 905.71 | 3,622.82 | 5,860 | 120.6 |
+| government | 1,048,576 | 11,465.27 | 11,465.27 | 23,450 | 215.7 |
+| all | 16,384 | 54.07 | 3,460.65 | 627 | 80.9 |
+| all | 65,536 | 340.43 | 5,446.88 | 2,511 | 93.0 |
+| all | 262,144 | 6,180.19 | 24,720.77 | 10,049 | 125.3 |
+| all | 1,048,576 | >30,000 timeout | n/a | n/a | n/a |
+
+- Relative scaling (budget <= 1.30): default 4x steps gave 6.67x, 7.42x and
+  6.06x time; exponent 1.37 (Session 2: 1.42). Government gave 4.63x, 9.40x
+  and 12.66x; exponent 1.52 (Session 2: 1.55). `all` is incomplete (3/4; 1 MiB
+  timed out). Both exponents still exceed the budget.
+- **Change vs Session 2:** absolute timings are higher in this run across all
+  presets and African detectors (default 16 KiB 28.90 -> 43.14 ms, 1 MiB
+  10,663.47 -> 12,947.62 ms; government 16 KiB 13.15 -> 20.83 ms, 1 MiB
+  8,384.83 -> 11,465.27 ms; African detectors 9.27-13.70 -> 14.33-19.22 ms),
+  so run-level environment variance or main changes also contribute. Default
+  does not load the new Middle East patterns. Peak RSS at 1 MiB was 271.7 MiB
+  default and 215.7 MiB government (Session 2: 189.9 / 265.8). Exponents are
+  slightly lower but the same structural findings remain; no speedup is
+  claimed and the indexed overlap-lookup remediation is not implemented.
+- **Middle East detectors (500 labelled candidates each):** all 12 returned
+  500 detections; median 14.79-27.65 ms (29.57-55.29 ms/1k); peak RSS
+  72.2-74.1 MiB. Per detector (median ms / ms per 1k): `UAE_EMIRATES_ID`
+  27.65 / 55.29; `UAE_VAT_NUMBER` 20.68 / 41.36; `SAUDI_NATIONAL_ID`
+  14.79 / 29.57; `SAUDI_VAT_NUMBER` 20.19 / 40.38; `ISRAEL_ID` 15.47 / 30.95;
+  `TURKEY_ID` 18.18 / 36.37; `QATAR_ID` 15.82 / 31.63; `KUWAIT_CIVIL_ID`
+  18.67 / 37.33; `BAHRAIN_CPR` 15.86 / 31.72; `OMAN_CIVIL_ID` 17.83 / 35.66;
+  `JORDAN_NATIONAL_ID` 17.84 / 35.67; `LEBANON_NATIONAL_ID` 18.22 / 36.43.
+- **African detectors:** all 8 returned 500 detections; median 14.33-19.22 ms
+  (28.67-38.43 ms/1k); peak RSS 71.9-73.5 MiB.
+- **Adversarial (government):** 1 MiB digit run 106.96 ms, 0 detections;
+  2,500 near-miss ID pairs (162,500 bytes) 56.16 ms, 0 detections; 1 MiB letter
+  run 56.99 ms, 0 detections; 1,250 Middle East near-miss blocks (220,000
+  bytes) 78.59 ms, 0 detections; peak RSS 59.4-73.3 MiB.
+- **Failure behaviour:** oversized input blocked; error sanitized; redaction
+  removed the synthetic email. All true.
+- **Harness exit status 1:** `all` 1 MiB timeout plus default (1.37) and
+  government (1.52) exponent budget failures; same three open findings.
+
+### Pull request and contribution status
+
+- Main: `85445e5` after release PR #212; release 2.0.10 published. Working
+  branch synced by merge `0e5b960`; Session 2 batch remains; Session 3 work is
+  in the current commit on the branch with a patch changeset.
+- No PR opened; weekly allocation was used by merged PR #207. Keep Africa and
+  Middle East batches ready for one consolidated PR in the week of 2026-12-28.
+- Open agent-generated PRs: 0.
+
+### Coordination with the 11:00 pattern agent
+
+- Pattern agent branch `origin/freebuff/f90b48172fe920147d697392` is at
+  `9b65150` (unmerged, no PR): `d1e39fc` India PAN (`INDIAN_PAN`, `validatePAN`,
+  `pan-pattern.test.ts`, changeset, generator rule), `ff6ff06` PAN research,
+  Europe `validator-designs.md` and coverage docs, `9b65150` audit doc fixes.
+  The pattern agent owns India and Europe; this agent owns Middle East.
+- No overlap: this batch does not edit `docs/pattern-research/*`,
+  `docs/agent-handover/openredaction-pattern-coverage.md`,
+  `scripts/build-pattern-coverage-register.ts` or
+  `packages/core/src/patterns/international.ts`. Shared additive files are
+  `packages/core/src/validators/index.ts` and `packages/core/src/index.ts`;
+  edits are in separate locations from the pattern agent's `validatePAN`.
+- The pattern agent's generated coverage register will not show the two new
+  Middle East patterns (it is not regenerated here to avoid conflicts); our
+  register records 582 entries / 578 unique on this branch.
+- Do not start Europe work.
+
+### Compatibility and limitations
+
+- Middle East patterns remain opt-in via `categories: ["government"]` or
+  explicit `patterns`; default preset behavior is unchanged.
+- Saudi National ID/Iqama, UAE Emirates ID and Israel Teudat Zehut checksums
+  use Luhn as requested. The Saudi Ministry, UAE ICP and Israel Population
+  Authority do not publish check-digit formulas found in official sources;
+  validation checks shape and checksum only and does not prove issuance.
+- Saudi VAT and UAE TRN enforce shape, country signal and tax label only; no
+  check-digit algorithm is published. UAE TRN requires a UAE signal plus
+  TRN/VAT/tax/TIN label, so a bare `TRN` label is rejected.
+- UAE trade licence was not added: no national format exists to validate.
+- Turkey keeps generic "national ID" per the recommendation above; residual
+  misclassification needs a checksum-valid value and is small but possible.
+  `T.C.` and `TC` are matched; `Match`/`Watch` are not.
+- Generic "national ID" also remains in the Saudi, UAE and Israel contexts;
+  a checksum-valid value next to another country's "national ID" label can
+  still be claimed by the higher-priority pattern. No context change was made
+  there in this batch; recorded for maintainer decision.
+- Kuwait, Bahrain, Qatar, Oman, Jordan and Lebanon remain shape/date/context
+  only (no checksum research this session; Kuwait's comment mentions a check
+  digit that is not enforced).
+
 ## Confirmed issues for future sessions
 
 - **South Africa (fixed on Session 2 branch, pending weekly PR):** Luhn check
@@ -494,55 +781,62 @@ batch; approval is needed.
   BVN is classified before NIN (BVN priority 96, above NIN 95, and BVN first
   in `africaPatterns`); NIN, Kenya and Morocco contexts require a
   country-specific signal; `nin` boundary fixed.
-- **Turkey:** description claims checksum; validator only checks length and
-  leading digit (`12345678901` is accepted although its TC Kimlik check digits
-  should be `55` for `1234567890`). Its context also accepts generic "national
-  ID" within the 50-character window, so an adjacent `Egypt national ID`
-  label claimed 11-digit Nigerian NIN/BVN values as `TURKEY_ID`. Tighten the
-  context and enforce the checksum in the Middle East session.
-- **Israel:** description claims checksum; validator only checks context.
-  `123456780` is detected although the Luhn-style valid check digit is `2`.
-- **Saudi Arabia:** description says 10-digit ID; validator lacks the Luhn
-  check digit (e.g. `1234567890` is accepted).
+- **Middle East (fixed on Session 3 branch, pending weekly PR):** Saudi
+  National ID/Iqama, UAE Emirates ID, Israel Teudat Zehut and Turkey T.C.
+  Kimlik No checksums are enforced; Saudi VAT and UAE VAT TRN patterns are
+  added; the `TURKEY_ID` `tc` substring bug is fixed. The Session 2 note that
+  `12345678901` should end in `55` was wrong; the valid synthetic value is
+  `12345678950`.
 - **New Zealand:** `NEW_ZEALAND_IRD` description says "with check digit"; no
   checksum check and no tests.
 - **Japan:** `JAPANESE_MY_NUMBER` checksum implementation needs verification
   against the official formula; no tests.
-- **Resource scaling:** multi-pattern detection scales superlinearly
-  (exponents 1.42 default and 1.55 government over 16 KiB to 1 MiB, above the
-  1.30 harness budget; `all` 1 MiB exceeded 30 s). The hotspot and
-  indexed-lookup remediation proposal are in the Session 2 baseline section;
-  not implemented.
+- **Resource scaling:** multi-pattern detection still scales superlinearly
+  (Session 3 exponents 1.37 default and 1.52 government over 16 KiB to 1 MiB,
+  above the 1.30 harness budget; `all` 1 MiB timed out at 30 s). The hotspot
+  and indexed-lookup remediation proposal are in the Session 2 baseline
+  section; not implemented (decision 5).
 - **Generic labels:** `"Peru DNI: 12345678"` is classified as `ARGENTINA_DNI`
   because both validators accept generic "DNI" context and Argentina runs
   first. Need country signals or precedence rules.
-- **Middle East tests:** `middle-east-patterns.test.ts` fixtures such as
-  `1234567890` (Saudi), `123456780` (Israel), `12345678901` (Turkey) do not
-  satisfy their documented checksums; update fixtures if checksums are
-  enforced.
+- **Middle East context residual:** generic "national ID" remains in the
+  Saudi, UAE, Israel and Turkey contexts. Checksums reject many wrong-country
+  values, but a checksum-valid value next to another country's "national ID"
+  label can still be claimed by the higher-priority pattern. Recommendation
+  recorded for the maintainer; no change in Session 3 except the `tc` boundary
+  fix.
+- **Kuwait Civil ID:** the comment describes a check digit (C), but no
+  official algorithm was researched or enforced; the pattern remains
+  shape/date/context only.
+- **UAE trade licence:** no national format exists; no pattern was added.
+- **Other Gulf patterns:** Qatar, Bahrain, Oman, Jordan and Lebanon remain
+  shape/date/context only; checksum research was not part of Session 3.
 
 ## Documentation discrepancies
 
 - README says "570+ curated regex patterns" and "570+ PII patterns"; actual
-  `allPatterns` is 580 entries / 576 unique types, while the default config
-  loads 111. The opt-in status of international and industry patterns is not
-  explained in README or docs/site getting-started.
+  `allPatterns` is 582 entries / 578 unique types on this branch (main
+  `85445e5`: 580 / 576), while the default config loads 111 and the government
+  category loads 98. The opt-in status of international and industry patterns
+  is not explained in README or docs/site getting-started.
 - `docs/site` says "500+ tested regex patterns"; consider aligning counts and
   explaining `categories` / `patterns` options.
 - Pattern comments/descriptions contradicted implementation for South Africa,
-  Israel, Turkey, India (Aadhaar) and New Zealand IRD; South Africa (Session 2)
-  and Aadhaar (merged PR #208) are corrected. Remaining: Israel, Turkey, New
-  Zealand IRD. Saudi Arabia is a missing-validation gap rather than a
-  contradicted description. No README or site docs edits were made in Session
-  2.
+  Israel, Turkey, India (Aadhaar) and New Zealand IRD; South Africa (Session 2),
+  Aadhaar (merged PR #208) and Israel/Turkey/Saudi Arabia (Session 3) are
+  corrected. Remaining: New Zealand IRD. No README or site docs edits were made
+  in Sessions 2 or 3.
 
 ## Outstanding maintainer decisions
 
 1. Enforce the unofficial Venezuelan RIF mod-11 check digit, or keep format
    validation only? (Risk: rejecting exceptional issued RIFs.)
-2. When enforcing Turkey/Israel/Saudi checksums, may the existing
-   middle-east-patterns test fixtures be replaced with checksum-valid synthetic
-   values? Should `TURKEY_ID` also drop the generic "national ID" context?
+2. `TURKEY_ID` context: the recommendation is to keep generic "national ID"
+   because official English naming is mixed and the checksum now filters most
+   collisions. Confirm keep, or ask for removal in a follow-up (with a review
+   of generic "national ID" in the Saudi, UAE and Israel contexts). The
+   Session 3 assignment already authorized replacing the old Middle East
+   fixtures and enforcing checksums.
 3. Should ambiguous bare labels (Cédula, DNI) require a country name, or stay
    order-dependent?
 4. Should README/docs explain that international patterns are opt-in and list
@@ -553,8 +847,10 @@ batch; approval is needed.
 
 ## Security findings
 
-- No confirmed exploitable vulnerability in Session 2. No public GitHub
-  security advisories were found in the Session 1 check.
+- No confirmed exploitable vulnerability in Sessions 2 and 3. No public
+  GitHub security advisories were found in the Session 1 check. Session 3
+  regexes are bounded literal/digit patterns and the new validators are linear;
+  no catastrophic backtracking or unbounded allocation was found.
 - Security triage of the resource-scaling finding: classified as a
   performance/resource defect, not a vulnerability. Input size is bounded by
   `maxInputSize` (10 MiB default), per-execution regex timeouts and per-pattern
@@ -567,17 +863,20 @@ batch; approval is needed.
 
 ## Next research priorities
 
-1. Weekly contribution: keep the Session 2 Africa batch ready for the week of
-   `2026-12-28` and open one consolidated PR then (unless the maintainer asks
-   for a specific task sooner).
+1. Weekly contribution: keep the Session 2 Africa and Session 3 Middle East
+   batches ready for one consolidated PR in the week of `2026-12-28` (no PR
+   before then). Sync with main and check pattern-agent overlaps when opening.
 2. Resource-scaling remediation: approve and implement the indexed overlap
    lookup, add regression coverage, and rerun the bounded baseline; target
-   near-linear scaling and the `all` 1 MiB case under 30 seconds.
-3. Middle East checksums: Turkey TC Kimlik, Israel Luhn, Saudi Luhn; tighten
-   `TURKEY_ID` generic context; update fixtures; add
-   Qatar/Kuwait/Bahrain/Oman/Jordan/Lebanon tests.
+   near-linear scaling and the `all` 1 MiB case under 30 seconds (Session 3
+   exponents 1.37 / 1.52; still over budget).
+3. Middle East follow-up if the maintainer approves: generic "national ID"
+   context hardening for Saudi, UAE, Israel and Turkey; Kuwait Civil ID
+   check-digit research; recheck whether official Saudi/UAE/Israel
+   check-digit texts are published; any official UAE trade licence format.
 4. Asia-Pacific remaining checksums: Japan My Number formula, New Zealand IRD
-   mod-11; add tests. India Aadhaar is complete in merged PR #208.
+   mod-11; add tests. India Aadhaar is complete in merged PR #208; India PAN
+   belongs to the pattern agent's unmerged branch.
 5. Cross-country generic context: "Peru DNI" vs "Argentina DNI", generic
    "Cédula" and generic "national ID"; decide disambiguation approach.
 6. Adversarial testing: Unicode normalization, fullwidth digits, zero-width
@@ -606,3 +905,14 @@ batch; approval is needed.
 - Independent audit of Session 2 completed; record counts, BVN priority,
   baseline median/budget coverage and security triage corrected on the branch
   (2026-12-22).
+- Middle East identifier research and validation (Saudi ID/Iqama and VAT, UAE
+  Emirates ID and VAT TRN, Israel Teudat Zehut, Turkey T.C. Kimlik No and
+  context recommendation), all 12 Middle East patterns covered by a 140-test
+  suite, and extended bounded baseline completed on branch (Session 3,
+  2026-12-23).
+- Coordination check with the pattern agent branch recorded: India PAN and
+  Europe design commits unmerged, no PR, no file overlap; Middle East work did
+  not touch their files (2026-12-23).
+- Branch synced to main `85445e5` and release 2.0.10 verified on remote during
+  Session 3; this register and the handover updated in the Session 3 commit
+  (2026-12-23).

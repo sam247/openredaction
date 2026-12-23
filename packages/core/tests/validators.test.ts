@@ -10,16 +10,22 @@ import {
   validateEcuadorCedula,
   validateEgyptNationalID,
   validateEmail,
+  validateEmiratesID,
   validateIBAN,
+  validateIsraelID,
   validateLuhn,
   validateName,
   validateNHS,
   validateNINO,
   validatePeruRUC,
+  validateSaudiNationalID,
+  validateSaudiVATNumber,
   validateSortCode,
   validateSouthAfricaID,
   validateSSN,
   validateSWIFTBIC,
+  validateTurkeyID,
+  validateUAETRN,
   validateUruguayCedula,
   validateVerhoeff,
 } from "../src/validators";
@@ -402,6 +408,105 @@ describe("Validators", () => {
       expect(validateEgyptNationalID("29903050000135")).toBe(false);
       expect(validateEgyptNationalID("29903059900135")).toBe(false);
       expect(validateEgyptNationalID("2990315010013")).toBe(false);
+    });
+  });
+
+  describe("validateSaudiNationalID", () => {
+    it("should validate synthetic National IDs and Iqamas with Luhn", () => {
+      expect(validateSaudiNationalID("1234567897")).toBe(true);
+      expect(validateSaudiNationalID("1012345672")).toBe(true);
+      expect(validateSaudiNationalID("2123456788")).toBe(true);
+      expect(validateSaudiNationalID("2000000006")).toBe(true);
+    });
+
+    it("should reject wrong check digits, prefixes and lengths", () => {
+      expect(validateSaudiNationalID("1234567890")).toBe(false);
+      expect(validateSaudiNationalID("2123456789")).toBe(false);
+      expect(validateSaudiNationalID("3234567897")).toBe(false);
+      expect(validateSaudiNationalID("123456789")).toBe(false);
+      expect(validateSaudiNationalID("12345678970")).toBe(false);
+      expect(validateSaudiNationalID("ABCDEFGHIJ")).toBe(false);
+    });
+  });
+
+  describe("validateSaudiVATNumber", () => {
+    it("should validate 15-digit Saudi VAT shapes", () => {
+      expect(validateSaudiVATNumber("300000000000003")).toBe(true);
+      expect(validateSaudiVATNumber("312345678901233")).toBe(true);
+    });
+
+    it("should reject wrong length, first digit or last digit", () => {
+      expect(validateSaudiVATNumber("30000000000003")).toBe(false);
+      expect(validateSaudiVATNumber("3000000000000003")).toBe(false);
+      expect(validateSaudiVATNumber("400000000000003")).toBe(false);
+      expect(validateSaudiVATNumber("300000000000004")).toBe(false);
+      expect(validateSaudiVATNumber("30000000000000A")).toBe(false);
+    });
+  });
+
+  describe("validateEmiratesID", () => {
+    it("should validate 15-digit Emirates IDs with Luhn", () => {
+      expect(validateEmiratesID("784-1990-1234567-6")).toBe(true);
+      expect(validateEmiratesID("784199012345676")).toBe(true);
+      expect(validateEmiratesID("784198012345678")).toBe(true);
+      expect(validateEmiratesID("784196773868136")).toBe(true);
+    });
+
+    it("should reject wrong check digits, prefix and lengths", () => {
+      expect(validateEmiratesID("784-1990-1234567-1")).toBe(false);
+      expect(validateEmiratesID("784199012345670")).toBe(false);
+      expect(validateEmiratesID("785-1990-1234567-6")).toBe(false);
+      expect(validateEmiratesID("78419901234567")).toBe(false);
+      expect(validateEmiratesID("7841990123456760")).toBe(false);
+    });
+  });
+
+  describe("validateUAETRN", () => {
+    it("should validate 15-digit UAE TRN shapes", () => {
+      expect(validateUAETRN("100000000000003")).toBe(true);
+      expect(validateUAETRN("123456789012303")).toBe(true);
+    });
+
+    it("should reject wrong length, prefix or suffix", () => {
+      expect(validateUAETRN("10000000000003")).toBe(false);
+      expect(validateUAETRN("1000000000000003")).toBe(false);
+      expect(validateUAETRN("200000000000003")).toBe(false);
+      expect(validateUAETRN("100000000000004")).toBe(false);
+      expect(validateUAETRN("100000000000013")).toBe(false);
+      expect(validateUAETRN("10000000000000A")).toBe(false);
+    });
+  });
+
+  describe("validateIsraelID", () => {
+    it("should validate 9-digit Teudat Zehut numbers with the Luhn variant", () => {
+      expect(validateIsraelID("123456782")).toBe(true);
+      expect(validateIsraelID("999999998")).toBe(true);
+    });
+
+    it("should reject all zeros, wrong check digits and lengths", () => {
+      expect(validateIsraelID("000000000")).toBe(false);
+      expect(validateIsraelID("123456780")).toBe(false);
+      expect(validateIsraelID("123456781")).toBe(false);
+      expect(validateIsraelID("12345678")).toBe(false);
+      expect(validateIsraelID("1234567820")).toBe(false);
+    });
+  });
+
+  describe("validateTurkeyID", () => {
+    it("should validate 11-digit TC Kimlik numbers with both check digits", () => {
+      expect(validateTurkeyID("12345678950")).toBe(true);
+      expect(validateTurkeyID("21234567886")).toBe(true);
+      expect(validateTurkeyID("99999999990")).toBe(true);
+      expect(validateTurkeyID("12345678028")).toBe(true);
+    });
+
+    it("should reject wrong check digits, leading zero and lengths", () => {
+      expect(validateTurkeyID("12345678901")).toBe(false);
+      expect(validateTurkeyID("12345678951")).toBe(false);
+      expect(validateTurkeyID("12345678900")).toBe(false);
+      expect(validateTurkeyID("02345678901")).toBe(false);
+      expect(validateTurkeyID("1234567895")).toBe(false);
+      expect(validateTurkeyID("123456789500")).toBe(false);
     });
   });
 });

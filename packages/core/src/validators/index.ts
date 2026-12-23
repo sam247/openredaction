@@ -704,6 +704,110 @@ export function validateEgyptNationalID(
 }
 
 /**
+ * Saudi Arabia National ID / Iqama — 10 digits.
+ * First digit 1 = Saudi national, 2 = resident (Iqama). NPHIES patient profile
+ * rules BV-00797/BV-00798 define the 10-digit shape and leading digit. The
+ * final digit is a Luhn (mod 10) check digit over all 10 digits, as documented
+ * in SAP SuccessFactors validation rules and the Saudi DGA open-source Saudi
+ * ID Validator. The Ministry did not publish a separate algorithm text.
+ */
+export function validateSaudiNationalID(
+  id: string,
+  _context?: string,
+): boolean {
+  const cleaned = id.replace(/[\s-]/g, "");
+  if (!/^[12]\d{9}$/.test(cleaned)) {
+    return false;
+  }
+
+  return validateLuhnDigits(cleaned);
+}
+
+/**
+ * Saudi Arabia VAT registration number — 15 digits.
+ * First and last digits are 3. ZATCA E-Invoice XML Implementation Standard
+ * v1.2 rules BR-KSA-40 (seller) and BR-KSA-44 (buyer). No public check-digit
+ * algorithm is published, so only the shape is validated.
+ */
+export function validateSaudiVATNumber(
+  vat: string,
+  _context?: string,
+): boolean {
+  const cleaned = vat.replace(/[\s-]/g, "");
+  return /^3\d{13}3$/.test(cleaned);
+}
+
+/**
+ * UAE Emirates ID — 15 digits (784-YYYY-NNNNNNN-C).
+ * 784 is the UAE country code. u.ae, the ICP and DoH Abu Dhabi Standard 1
+ * define the 15-digit shape. The final digit is a Luhn (mod 10, ISO/IEC
+ * 7812-1) check digit documented by SAP SuccessFactors and used by industry
+ * tooling. The ICP publishes no check-digit rule, so this validates shape and
+ * checksum only and does not prove issuance.
+ */
+export function validateEmiratesID(id: string, _context?: string): boolean {
+  const cleaned = id.replace(/[\s-]/g, "");
+  if (!/^784\d{12}$/.test(cleaned)) {
+    return false;
+  }
+
+  return validateLuhnDigits(cleaned);
+}
+
+/**
+ * UAE VAT Tax Registration Number (TRN) — 15 digits.
+ * PINT AE billing rule IBR-132-AE requires a VAT identifier of 15 digits
+ * starting with 1 and ending with 03. The FTA states the TIN is the first 10
+ * digits of the 15-digit TRN. No public check-digit algorithm is published, so
+ * only the shape is validated.
+ */
+export function validateUAETRN(trn: string, _context?: string): boolean {
+  const cleaned = trn.replace(/[\s-]/g, "");
+  return /^1\d{12}03$/.test(cleaned);
+}
+
+/**
+ * Israel Teudat Zehut — 9 digits.
+ * Luhn variant: weights alternate 1,2 from the left across all nine digits and
+ * the digit sum must be a multiple of 10 (equivalent to standard Luhn over
+ * nine digits). The OECD TIN guide for Israel confirms nine numeric digits;
+ * the Population and Immigration Authority publishes no formula, while public
+ * guides and official forms require the check digit. The value 000000000
+ * passes the checksum but is never issued, so it is rejected.
+ */
+export function validateIsraelID(id: string, _context?: string): boolean {
+  const cleaned = id.replace(/[\s-]/g, "");
+  if (!/^\d{9}$/.test(cleaned) || cleaned === "000000000") {
+    return false;
+  }
+
+  return validateLuhnDigits(cleaned);
+}
+
+/**
+ * Turkey T.C. Kimlik No — 11 digits.
+ * Civil Registration Services Law No. 5490 and the NVİ data dictionary define
+ * an 11-digit personal identity number. The first digit is non-zero; digit 10
+ * is ((sum of digits 1,3,5,7,9) * 7 - sum of digits 2,4,6,8) mod 10; digit 11
+ * is the sum of the first ten digits mod 10.
+ */
+export function validateTurkeyID(id: string, _context?: string): boolean {
+  const cleaned = id.replace(/[\s-]/g, "");
+  if (!/^[1-9]\d{10}$/.test(cleaned)) {
+    return false;
+  }
+
+  const digits = cleaned.split("").map(Number);
+  const oddSum = digits[0] + digits[2] + digits[4] + digits[6] + digits[8];
+  const evenSum = digits[1] + digits[3] + digits[5] + digits[7];
+  const tenth = (((oddSum * 7 - evenSum) % 10) + 10) % 10;
+  const eleventh =
+    digits.slice(0, 10).reduce((sum, digit) => sum + digit, 0) % 10;
+
+  return digits[9] === tenth && digits[10] === eleventh;
+}
+
+/**
  * Context-aware name validator to reduce false positives
  */
 export function validateName(name: string, context: string): boolean {

@@ -4,9 +4,9 @@
  *
  * Every measurement runs in an isolated Node process with a V8 heap limit and
  * a hard kill timeout. The baseline reports relative scaling across input
- * sizes and presets, per-detector cost for African patterns, adversarial
- * regex inputs and failure behaviour. A timed-out or failed case is reported
- * and makes the script exit non-zero.
+ * sizes and presets, per-detector cost for African and Middle East patterns,
+ * adversarial regex inputs and failure behaviour. A timed-out or failed case
+ * is reported and makes the script exit non-zero.
  *
  * Usage (from the repository root):
  *   (cd packages/core && bun run build)
@@ -32,6 +32,20 @@ const AFRICA_TYPES = [
   "EGYPT_NATIONAL_ID",
   "GHANA_CARD",
   "MOROCCO_NATIONAL_ID",
+];
+const MIDDLE_EAST_TYPES = [
+  "UAE_EMIRATES_ID",
+  "UAE_VAT_NUMBER",
+  "SAUDI_NATIONAL_ID",
+  "SAUDI_VAT_NUMBER",
+  "ISRAEL_ID",
+  "TURKEY_ID",
+  "QATAR_ID",
+  "KUWAIT_CIVIL_ID",
+  "BAHRAIN_CPR",
+  "OMAN_CIVIL_ID",
+  "JORDAN_NATIONAL_ID",
+  "LEBANON_NATIONAL_ID",
 ];
 const DETECTOR_CANDIDATES = 500;
 
@@ -63,6 +77,30 @@ const DETECTOR_FIXTURES = {
   },
   GHANA_CARD: { label: "Ghana Card: ", value: "GHA-123456789-0" },
   MOROCCO_NATIONAL_ID: { label: "Morocco CNIE: ", value: "AB123456" },
+  UAE_EMIRATES_ID: {
+    label: "Emirates ID: ",
+    value: "784-1990-1234567-6",
+  },
+  UAE_VAT_NUMBER: { label: "UAE VAT number: ", value: "100000000000003" },
+  SAUDI_NATIONAL_ID: { label: "Saudi ID: ", value: "1234567897" },
+  SAUDI_VAT_NUMBER: {
+    label: "Saudi VAT number: ",
+    value: "300000000000003",
+  },
+  ISRAEL_ID: { label: "Israeli ID: ", value: "123456782" },
+  TURKEY_ID: { label: "TC Kimlik No: ", value: "12345678950" },
+  QATAR_ID: { label: "QID: ", value: "12345678901" },
+  KUWAIT_CIVIL_ID: { label: "Kuwait Civil ID: ", value: "290101112345" },
+  BAHRAIN_CPR: { label: "Bahrain CPR: ", value: "850101123" },
+  OMAN_CIVIL_ID: { label: "Oman Civil ID: ", value: "12345678" },
+  JORDAN_NATIONAL_ID: {
+    label: "Jordan national ID: ",
+    value: "1234567890",
+  },
+  LEBANON_NATIONAL_ID: {
+    label: "Lebanon national ID: ",
+    value: "1234567",
+  },
 };
 
 const ADVERSARIAL_CASES = [
@@ -82,6 +120,12 @@ const ADVERSARIAL_CASES = [
     name: "long-letter-run-1MiB",
     specKind: "letters",
     length: MIB,
+    preset: "government",
+  },
+  {
+    name: "middle-east-near-miss-ids-1250",
+    specKind: "middle-east-near-miss",
+    repeats: 1250,
     preset: "government",
   },
 ];
@@ -184,6 +228,16 @@ async function runAdversarial(core, job) {
   } else if (job.specKind === "near-miss") {
     const line =
       "South Africa ID: 9001015000080\nEgypt national ID: 29903050500135\n";
+    text = line.repeat(job.repeats);
+  } else if (job.specKind === "middle-east-near-miss") {
+    const line = `${[
+      "Emirates ID: 784-1990-1234567-1",
+      "Saudi ID: 1234567890",
+      "Israel Teudat Zehut: 123456780",
+      "TC Kimlik No: 12345678901",
+      "UAE VAT number: 100000000000004",
+      "Saudi VAT number: 300000000000004",
+    ].join("\n")}\n`;
     text = line.repeat(job.repeats);
   } else {
     throw new Error(`Unknown adversarial input: ${job.specKind}`);
@@ -352,10 +406,8 @@ function printScaling(results) {
   }
 }
 
-function printDetectors(results) {
-  console.log(
-    "\nAfrican detectors (500 labelled candidates, isolated process)",
-  );
+function printDetectors(results, title) {
+  console.log(`\n${title} (500 labelled candidates, isolated process)`);
   console.log(
     "detector              median ms  ms/1k   detections  peak RSS MiB",
   );
@@ -426,16 +478,18 @@ function main() {
     }
   }
 
-  for (const type of AFRICA_TYPES) {
-    const result = runIsolated({
-      kind: "detector",
-      type,
-      candidates: DETECTOR_CANDIDATES,
-    });
-    if (result.ok) {
-      detectors.push(result.data);
-    } else {
-      failures.push(`detector ${type}: ${result.error}`);
+  for (const types of [AFRICA_TYPES, MIDDLE_EAST_TYPES]) {
+    for (const type of types) {
+      const result = runIsolated({
+        kind: "detector",
+        type,
+        candidates: DETECTOR_CANDIDATES,
+      });
+      if (result.ok) {
+        detectors.push(result.data);
+      } else {
+        failures.push(`detector ${type}: ${result.error}`);
+      }
     }
   }
 
@@ -458,7 +512,14 @@ function main() {
     `Node ${process.version}, heap limit ${HEAP_LIMIT_MB} MiB, timeout ${CASE_TIMEOUT_MS} ms per case`,
   );
   printScaling(scale);
-  printDetectors(detectors);
+  printDetectors(
+    detectors.filter((row) => AFRICA_TYPES.includes(row.type)),
+    "African detectors",
+  );
+  printDetectors(
+    detectors.filter((row) => MIDDLE_EAST_TYPES.includes(row.type)),
+    "Middle East detectors",
+  );
   printAdversarial(adversarial);
 
   console.log("\nFailure behaviour");

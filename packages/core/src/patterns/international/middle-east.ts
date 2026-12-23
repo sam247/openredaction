@@ -4,11 +4,20 @@
  */
 
 import type { PIIPattern } from "../../types";
+import {
+  validateEmiratesID,
+  validateIsraelID,
+  validateSaudiNationalID,
+  validateSaudiVATNumber,
+  validateTurkeyID,
+  validateUAETRN,
+} from "../../validators";
 
 /**
  * UAE Emirates ID
  * Format: 784-YYYY-NNNNNNN-C (15 digits)
- * Example: 784-1990-1234567-1
+ * The final digit is a Luhn check digit. The ICP publishes no check-digit
+ * rule; u.ae/ICP/DoH define the 15-digit shape. Example: 784-1990-1234567-6
  */
 export const UAE_EMIRATES_ID: PIIPattern = {
   type: "UAE_EMIRATES_ID",
@@ -16,12 +25,10 @@ export const UAE_EMIRATES_ID: PIIPattern = {
   placeholder: "[UAE_ID_{n}]",
   priority: 95,
   severity: "high",
-  description: "UAE Emirates ID (15 digits starting with 784)",
+  description:
+    "UAE Emirates ID (15 digits starting with 784, Luhn check digit)",
   validator: (value: string, context: string) => {
-    const digits = value.replace(/\D/g, "");
-
-    // Must be exactly 15 digits and start with 784
-    if (digits.length !== 15 || !digits.startsWith("784")) {
+    if (!validateEmiratesID(value)) {
       return false;
     }
 
@@ -33,10 +40,39 @@ export const UAE_EMIRATES_ID: PIIPattern = {
 };
 
 /**
- * Saudi Arabia National ID
- * Format: 1NNNNNNNNN or 2NNNNNNNNN (10 digits)
- * First digit: 1 for Saudi nationals, 2 for residents (Iqama)
- * Example: 1234567890
+ * UAE VAT Tax Registration Number (TRN)
+ * Format: 15 digits, starts with 1 and ends with 03 (PINT AE IBR-132-AE).
+ * Example: 100000000000003
+ * No check-digit algorithm is published; shape and context only. UAE trade
+ * licence numbers have no national format and are not matched.
+ */
+export const UAE_VAT_NUMBER: PIIPattern = {
+  type: "UAE_VAT_NUMBER",
+  regex: /\b(1\d{12}03)\b/g,
+  placeholder: "[AE_VAT_{n}]",
+  priority: 90,
+  severity: "medium",
+  description:
+    "UAE VAT Tax Registration Number (15 digits starting with 1 and ending with 03)",
+  validator: (value: string, context: string) => {
+    if (!validateUAETRN(value)) {
+      return false;
+    }
+
+    const hasUAESignal = /uae|emirates|dubai|abu[- ]?dhabi|\bfta\b/i.test(
+      context,
+    );
+    const hasTaxLabel = /\btrn\b|\bvat\b|\btax\b|\btin\b/i.test(context);
+    return hasUAESignal && hasTaxLabel;
+  },
+};
+
+/**
+ * Saudi Arabia National ID / Iqama
+ * Format: 1NNNNNNNNN (citizen) or 2NNNNNNNNN (resident Iqama), 10 digits.
+ * NPHIES rules BV-00797/BV-00798 define the shape and leading digit. The final
+ * digit is a Luhn check digit (SAP SuccessFactors; Saudi DGA validator).
+ * Example: 1234567897
  */
 export const SAUDI_NATIONAL_ID: PIIPattern = {
   type: "SAUDI_NATIONAL_ID",
@@ -44,11 +80,12 @@ export const SAUDI_NATIONAL_ID: PIIPattern = {
   placeholder: "[SA_ID_{n}]",
   priority: 95,
   severity: "high",
-  description: "Saudi Arabia National ID or Iqama (10 digits)",
+  description:
+    "Saudi Arabia National ID or Iqama (10 digits with Luhn check digit)",
   validator: (value: string, context: string) => {
-    // Must be 10 digits starting with 1 or 2
-    if (value.length !== 10) return false;
-    if (!/^[12]/.test(value)) return false;
+    if (!validateSaudiNationalID(value)) {
+      return false;
+    }
 
     // Context validation
     return /saudi|ksa|kingdom|iqama|national[- ]?id|muqeem/i.test(context);
@@ -56,8 +93,35 @@ export const SAUDI_NATIONAL_ID: PIIPattern = {
 };
 
 /**
+ * Saudi Arabia VAT registration number
+ * Format: 15 digits, first and last digit 3 (ZATCA BR-KSA-40/BR-KSA-44).
+ * Example: 300000000000003
+ * No check-digit algorithm is published; shape and context only.
+ */
+export const SAUDI_VAT_NUMBER: PIIPattern = {
+  type: "SAUDI_VAT_NUMBER",
+  regex: /\b(3\d{13}3)\b/g,
+  placeholder: "[SA_VAT_{n}]",
+  priority: 90,
+  severity: "medium",
+  description:
+    "Saudi Arabia VAT registration number (15 digits, starts and ends with 3)",
+  validator: (value: string, context: string) => {
+    if (!validateSaudiVATNumber(value)) {
+      return false;
+    }
+
+    const hasSaudiSignal = /saudi|\bksa\b|zatca/i.test(context);
+    const hasTaxLabel = /\bvat\b|\btax\b|\btin\b/i.test(context);
+    return hasSaudiSignal && hasTaxLabel;
+  },
+};
+
+/**
  * Israel Teudat Zehut (ID Number)
- * Format: 9 digits with Luhn checksum
+ * Format: 9 digits with Luhn-variant checksum (weights 1,2 from the left).
+ * The Population and Immigration Authority publishes no formula; the check
+ * digit is required on official forms. 000000000 is rejected.
  * Example: 123456782
  */
 export const ISRAEL_ID: PIIPattern = {
@@ -66,9 +130,11 @@ export const ISRAEL_ID: PIIPattern = {
   placeholder: "[IL_ID_{n}]",
   priority: 95,
   severity: "high",
-  description: "Israel Teudat Zehut ID number (9 digits with checksum)",
+  description: "Israel Teudat Zehut ID number (9 digits with Luhn check digit)",
   validator: (value: string, context: string) => {
-    if (value.length !== 9) return false;
+    if (!validateIsraelID(value)) {
+      return false;
+    }
 
     // Context validation for better accuracy
     return /israel|teudat|zehut|israeli|national[- ]?id/i.test(context);
@@ -77,9 +143,10 @@ export const ISRAEL_ID: PIIPattern = {
 
 /**
  * Turkey TC Kimlik No (Turkish ID Number)
- * Format: 11 digits with checksum algorithm
- * First digit cannot be 0
- * Example: 12345678901
+ * Format: 11 digits with the official two check digits; first digit is 1-9.
+ * Civil Registration Services Law No. 5490; NVİ. Example: 12345678950
+ * Generic "national ID" context is retained pending maintainer decision;
+ * official English naming is mixed (see RESEARCH_REGISTER.md, Session 3).
  */
 export const TURKEY_ID: PIIPattern = {
   type: "TURKEY_ID",
@@ -89,11 +156,15 @@ export const TURKEY_ID: PIIPattern = {
   severity: "high",
   description: "Turkey TC Kimlik No (11 digits with checksum)",
   validator: (value: string, context: string) => {
-    if (value.length !== 11) return false;
-    if (value[0] === "0") return false;
+    if (!validateTurkeyID(value)) {
+      return false;
+    }
 
-    // Context validation for better accuracy
-    return /turkey|turkish|tc|kimlik|national[- ]?id/i.test(context);
+    // Context validation for better accuracy. `tc` must be a whole word so
+    // words such as "match" and "watch" do not unlock the pattern.
+    return /turkey|turkish|\btc\b|\bt\.c\.?|kimlik|national[- ]?id/i.test(
+      context,
+    );
   },
 };
 
@@ -121,7 +192,7 @@ export const QATAR_ID: PIIPattern = {
  * Kuwait Civil ID
  * Format: 12 digits (YYMMDDSSSSC)
  * YY: Birth year, MM: Month, DD: Day, SSSS: Serial, C: Check digit
- * Example: 290010112345
+ * Example: 290101112345
  */
 export const KUWAIT_CIVIL_ID: PIIPattern = {
   type: "KUWAIT_CIVIL_ID",
@@ -139,8 +210,8 @@ export const KUWAIT_CIVIL_ID: PIIPattern = {
     }
 
     // Basic date validation (YYMMDD)
-    const month = parseInt(value.substring(2, 4));
-    const day = parseInt(value.substring(4, 6));
+    const month = parseInt(value.substring(2, 4), 10);
+    const day = parseInt(value.substring(4, 6), 10);
 
     if (month < 1 || month > 12) return false;
     if (day < 1 || day > 31) return false;
@@ -171,8 +242,8 @@ export const BAHRAIN_CPR: PIIPattern = {
     }
 
     // Date validation (YYMMDD)
-    const month = parseInt(value.substring(2, 4));
-    const day = parseInt(value.substring(4, 6));
+    const month = parseInt(value.substring(2, 4), 10);
+    const day = parseInt(value.substring(4, 6), 10);
 
     if (month < 1 || month > 12) return false;
     if (day < 1 || day > 31) return false;
@@ -245,7 +316,9 @@ export const LEBANON_NATIONAL_ID: PIIPattern = {
 // Export all Middle East patterns
 export const middleEastPatterns: PIIPattern[] = [
   UAE_EMIRATES_ID,
+  UAE_VAT_NUMBER,
   SAUDI_NATIONAL_ID,
+  SAUDI_VAT_NUMBER,
   ISRAEL_ID,
   TURKEY_ID,
   QATAR_ID,
