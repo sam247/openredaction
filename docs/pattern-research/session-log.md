@@ -53,10 +53,12 @@ digits and official PDFs returned HTTP 403; Verhoeff was not enforced.
   `[0-9]{6}[0-9AB][0-9]{8}` and mod-97 key `97 - (N mod 97)` including the
   Corsica `2A`/`2B` adjustment. The regex accepts contiguous or grouped forms
   with inline spaces/NBSP or hyphens between groups (including
-  `1 21 12 77 131 232 - 50`-style); line breaks end a number. Context is
-  required (French/social-security words). Leading digits other than 1/2,
-  special month codes and department semantics remain documented open
-  questions and are not restricted. INSEE documentation examples were used
+  `1 21 12 77 131 232 - 50`-style); the validator accepts the same separator
+  placements, and line breaks (including U+2028/U+2029) end a number. Context
+  is required (French/social-security words). Leading digits other than 1/2
+  and special month codes remain documented open questions and are not
+  restricted; the INSEE schema's position-7 `[0-9AB]` allowance is enforced
+  literally, with whether to narrow it to `2A`/`2B` left open. INSEE documentation examples were used
   only for formula verification and are not fixtures.
 - India: added `INDIAN_EPIC`, `INDIAN_DRIVING_LICENSE`, `INDIAN_PASSPORT`,
   `INDIAN_ABHA` and `INDIAN_UAN` after `INDIAN_PAN` in `internationalPatterns`,
@@ -68,28 +70,35 @@ digits and official PDFs returned HTTP 403; Verhoeff was not enforced.
   Sarathi format with the official hyphen or space placements; the checksum
   digit is structural only. Passport is 1 letter + 7 digits with passport
   context; the reported 2-letter + 6-digit e-passport format is not accepted.
-  ABHA is 14 digits in contiguous, 2-4-4-4 or 4-4-4-2 grouped forms with
-  inline spaces/NBSP or hyphens; the 91 prefix is not enforced and there is no
-  checksum. UAN is contiguous 12 digits with UAN/EPFO/EPF/provident-fund/PF
+  ABHA is 14 digits in contiguous, 2-4-4-4 or 4-4-4-2 grouped forms with a
+  single inline space/NBSP or hyphen between groups (repeated separators and
+  spaces around hyphens are rejected); the 91 prefix is not enforced and there
+  is no checksum. UAN is contiguous 12 digits with UAN/EPFO/EPF/provident-fund/PF
   context; no checksum is enforced. All use synthetic fixtures; no real
   identifiers are used.
 - Exports added in `packages/core/src/index.ts`; patch changeset added in
   `.changeset/europe-and-india-id-validators.md`.
-- Tests added: `packages/core/tests/german-tax-id-pattern.test.ts` (63 tests),
-  `packages/core/tests/french-social-security-pattern.test.ts` (72 tests) and
-  `packages/core/tests/india-identifiers.test.ts` (231 tests covering five
+- Tests added: `packages/core/tests/german-tax-id-pattern.test.ts` (68 tests),
+  `packages/core/tests/french-social-security-pattern.test.ts` (77 tests) and
+  `packages/core/tests/india-identifiers.test.ts` (248 tests covering five
   patterns). They include valid/invalid/checksum cases, context and negative
   context, formatting, boundaries, line breaks, redaction, government-category
   availability and bounded relative-scaling checks (German 4,000/16,000;
-  French and each India pattern 2,000/8,000).
+  French and each India pattern 2,000/8,000). A pre-push audit follow-up
+  tightened line-separator handling (U+2028/U+2029), required a label for EPIC
+  context (unlabeled `epic`/`EPIC` no longer unlocks), aligned the German,
+  French and ABHA validators with the pattern separator forms, and blocked
+  hyphen/space digit continuations at boundaries.
 
 **Tests and checks:**
 
-- Focused tests: 366 passed across the 3 new test files under
-  `NODE_OPTIONS=--max-old-space-size=256` and a 30 s timeout.
-- Full core suite: 42 test files passed; 2,709 tests passed plus 35 existing
+- Focused tests: 393 passed across the 3 new test files under
+  `NODE_OPTIONS=--max-old-space-size=256` and a 30 s timeout (German 68,
+  French 77, India 248), re-run after the pre-push audit follow-up.
+- Full core suite: 42 test files passed; 2,736 tests passed plus 35 existing
   expected failures (`it.fails`).
-- Core lint, typecheck and build passed; build reported no attw problems.
+- Core lint, typecheck and build passed; build reported no attw problems. The
+  root checks were re-run after the audit follow-up.
 - Root `bun run lint` 8/8, `bun run build` 8/8, `bun run typecheck` 8/8 and
   `bun run test` 8/8 passed.
 - Coverage generator wrote 582 unique patterns (9 reviewed); metadata
@@ -146,9 +155,11 @@ contributor); no agent-generated implementation PR is open.
 
 **Region split confirmed (2026-12-22):** This workspace owns India and Europe.
 The Testing & Research Agent covered Latin America, then Africa (South Africa
-and Egypt on 2026-12-22); its next implementation area is Middle East checksums
-and context once the maintainer approves. Do not edit African or Middle Eastern
-validators. Its resource baseline found superlinear scaling when many detectors
+and Egypt on 2026-12-22); at that time its next implementation area was Middle
+East checksums and context once the maintainer approves, and it has since
+pushed its Africa and Middle East work on its own branch. Do not edit African
+or Middle Eastern validators or patterns. Its resource baseline found
+superlinear scaling when many detectors
 run together, pointing at `PatternManager.overlapsWithExisting`; the proposed
 fix waits on maintainer approval. Do not duplicate that work or change overlap
 logic. Use the same bounded method (256 MiB heap, 30 s timeout) if adding any

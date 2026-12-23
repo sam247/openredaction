@@ -52,6 +52,7 @@ describe("validateFrenchSocialSecurity", () => {
   it("accepts lowercase A/B and hyphens or spaces in the grouped form", () => {
     expect(validateFrenchSocialSecurity("2 94 09 2a 123 456 91")).toBe(true);
     expect(validateFrenchSocialSecurity("1 87 12 2B 050 789 88")).toBe(true);
+    expect(validateFrenchSocialSecurity("1 87 12 2b 050 789 88")).toBe(true);
     expect(validateFrenchSocialSecurity("2-94-09-2A-123-456-91")).toBe(true);
   });
 
@@ -69,6 +70,9 @@ describe("validateFrenchSocialSecurity", () => {
     ["letter in order position", "18505751234A673"],
     ["letter in key position", "1850575123456A3"],
     ["dot separators", "1.85.05.75.123.456.73"],
+    ["individually spaced digits", "1 8 5 0 5 7 5 1 2 3 4 5 6 7 3"],
+    ["hyphens inside groups", "1850-5751-2345-673"],
+    ["Unicode line separator in the groups", "1 85 05 75\u2028123 456 73"],
     ["empty value", ""],
     ["spaces only", "   "],
   ])("rejects %s", (_reason, value) => {
@@ -198,6 +202,14 @@ describe("FRENCH_SOCIAL_SECURITY detection", () => {
       ["dot separators", `NIR: 1.85.05.75.123.456.73`],
       ["line break after the department", `NIR: 1 85 05 75\n123 456 73`],
       ["line break before the key", `NIR: 1 85 05 75 123 456\n73`],
+      [
+        "Unicode line separator after the department",
+        `NIR: 1 85 05 75\u2028123 456 73`,
+      ],
+      [
+        "Unicode paragraph separator after the year",
+        `NIR: 1\u202985 05 75 123 456 73`,
+      ],
       ["letter in the key", `NIR: 1850575123456A3`],
     ])("rejects %s", async (_reason, text) => {
       expect(await detect(text)).toEqual([]);

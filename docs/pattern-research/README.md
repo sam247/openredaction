@@ -197,9 +197,9 @@ handover.
 - Coordinate with the 10:00 Testing & Research Agent to avoid duplicated or
   conflicting implementation changes. Region split confirmed on 2026-12-22:
   this workspace owns India and Europe. The Testing & Research Agent covered
-  Latin America, then Africa (South Africa and Egypt on 2026-12-22); its next
-  implementation area is Middle East checksums and context once the maintainer
-  approves. Do not edit African or Middle Eastern validators.
+  Latin America, then Africa (South Africa and Egypt on 2026-12-22), and has
+  pushed its Africa and Middle East work on its own branch. Do not edit African
+  or Middle Eastern validators or patterns.
 - Confirmed security vulnerabilities must follow the private process in
   [`SECURITY.md`](../../SECURITY.md) and must not wait for the weekly cycle.
 - Disclose AI assistance in the pull request description.

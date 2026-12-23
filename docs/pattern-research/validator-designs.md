@@ -171,10 +171,10 @@ the region split confirmed on 2026-12-22.
 
 ### Implemented validator behaviour
 
-- `validateGermanTaxId` strips inline whitespace (spaces, tabs, NBSP), rejects
-  any other separator and requires exactly 11 digits. Matching accepts
-  contiguous 11 digits or the 2-3-3-3 printed grouping with inline whitespace;
-  hyphens and dots are rejected, and line breaks end a group.
+- `validateGermanTaxId` accepts only contiguous 11 digits or the 2-3-3-3
+  grouped form with inline whitespace (spaces, tabs, NBSP) between the official
+  groups. Hyphens, dots, line breaks (CR, LF, U+2028, U+2029) and other
+  separator placements are rejected by both the validator and the pattern.
 - It rejects a leading `0`, enforces exactly one digit repeated two or three
   times among positions 1-10 with no other repetitions, and rejects three equal
   digits at directly consecutive positions.
@@ -202,8 +202,10 @@ the region split confirmed on 2026-12-22.
   distinct, three equal consecutive digits, wrong lengths, letters, hyphens,
   dots and empty values.
 - Accept contiguous, spaced 2-3-3-3, tab and NBSP grouped forms; reject
-  line-crossing groups, wrong grouping and values with extra digits, letters or
-  underscores on either side.
+  LF/CR/U+2028/U+2029 line breaks inside groups, wrong or arbitrary grouping,
+  individually spaced digits and values with extra digits, letters or
+  underscores on either side. The validator rejects the same separator
+  placements as the pattern.
 - Context matrix: `Steuer-ID`, `Steueridentifikationsnummer`, `IdNr`,
   `Identifikationsnummer`, `Finanzamt`, `ELSTER`, `BZSt`, `Lohnsteuer`,
   `German tax ID`, `Deutschland`, `Tax ID`, punctuation and multiple values.
@@ -291,19 +293,21 @@ The pattern, validator and 72 synthetic tests are in
 - `validateFrenchSocialSecurity` requires the full 15-character NIR with key.
   A bare 13-character body is not detected because the key is the main
   false-positive control and is present on official documents.
-- It strips inline whitespace and hyphens used between groups (for example the
-  INSEE example shape `1 21 12 77 131 232 - 50` and common printed forms such
-  as `1 85 05 75 123 456 73`), uppercases `A`/`B`, and accepts contiguous
-  15-character input. Line breaks, dots and parentheses are not joined or
-  accepted.
+- It accepts only contiguous input or groups at the official boundaries,
+  separated by inline whitespace and/or one optional hyphen (for example the
+  INSEE example shape `1 21 12 77 131 232 - 50` and common printed forms such as
+  `1 85 05 75 123 456 73`). Line breaks (CR, LF, U+2028, U+2029), dots,
+  parentheses, arbitrary separator placements and individually spaced digits
+  are rejected by both the validator and the pattern.
 - The shape is the INSEE XML pattern `^[0-9]{6}[0-9AB][0-9]{8}$`. The key is
   computed as `97 - (N mod 97)` with the INSEE Corsica adjustment and compared
   with the final two digits; the validator returns only `true` or `false` and
   never exposes the correct key.
-- Leading digits other than 1/2, special month codes and department semantics
-  are not validated or restricted. The INSEE schema literal `[0-9AB]` is
-  accepted in position 7, so `2A`/`2B` and the schema's `A`/`B` allowance are
-  both covered; these choices remain open questions.
+- Leading digits other than 1/2 and special month codes are not validated or
+  restricted. The INSEE schema's `[0-9AB]` is enforced literally at position 7:
+  only digits or the letters `A`/`B` are accepted there; `2A`/`2B` are accepted,
+  and whether to narrow department letters to `2A`/`2B` remains an open
+  question.
 - Regex guards prevent partial captures inside longer digit runs and avoid
   joining groups across line breaks. Detection requires French or
   social-security context: `NIR`, `sécurité sociale`, `social security`,
@@ -317,8 +321,9 @@ The pattern, validator and 72 synthetic tests are in
   a schema-letter `A` in position 7. Values were generated for these tests; the
   INSEE documentation examples are not fixtures.
 - Accept contiguous and grouped forms: spaces, NBSP, hyphen before the key,
-  hyphens between all groups, lowercase `a`/`b`; reject dot separators, spaces
-  only and empty values.
+  hyphens between all groups, lowercase `a`/`b` (both asserted); reject dot
+  separators, individually spaced digits, hyphens inside groups,
+  CR/LF/U+2028/U+2029 line breaks inside groups, spaces only and empty values.
 - Reject wrong keys, key `00`, key `98`, 13/14/16-digit values, letters in
   wrong positions, and lowercase/uppercase `A`/`B` outside position 7.
 - Context matrix: `NIR`, `Numéro de sécurité sociale`, accentless
@@ -328,8 +333,8 @@ The pattern, validator and 72 synthetic tests are in
 - Near-match corpus: six arbitrary 15-digit values with invalid keys in NIR
   context are not detected, showing the key check reduces false positives.
 - Boundaries: prefix/suffix digits, letters and underscores; leading/trailing
-  grouped digits with spaces or hyphens; adjacent letters; line breaks inside
-  grouped digits; invalid department letter.
+  grouped digits with spaces or hyphens; adjacent letters; LF/CR/U+2028/U+2029
+  line breaks inside grouped digits; invalid department letter.
 - Integration: redaction and availability in the `government` category.
 - Resource check: 2,000 and 8,000 near-matching candidates with invalid keys;
   relative scaling must stay below 10x for 4x input. Verified with a bounded
@@ -381,21 +386,22 @@ Status: implemented on the working branch in commit `2cbf423`
   matches `\b([A-Z]{3}\d{7})\b` case-insensitively and rejects matches inside
   longer alphanumeric tokens. Spaces, hyphens and letters in the serial are not
   accepted.
-- Detection requires EPIC, photo identity card, voter/elector, Election
-  Commission, India(n) or Hindi `मतदाता` context. The ordinary lowercase word
-  `epic` requires a label (`epic no.`, `epic card`, `epic:`, etc.) so that
-  ordinary prose such as "an epic movie" does not unlock the pattern; the
-  uppercase acronym `EPIC` is accepted.
+- Detection requires a labeled EPIC (`EPIC No.`, `EPIC number/card/ID`,
+  `EPIC:` or `EPIC=`), photo identity card, voter/elector, Election Commission,
+  India(n) or Hindi `मतदाता` context. Unlabeled `epic`/`EPIC` is not accepted
+  as context, so ordinary prose such as "an epic movie" and unrelated acronyms
+  such as "EPIC GAMES" do not unlock the pattern.
 
 ### Synthetic tests
 
 - Validator accepts synthetic uppercase values and lowercase spelling; rejects
   six-digit and eight-digit serials, two or four letters, a letter in the
   serial, hyphenated or spaced values and empty input.
-- Detection covers EPIC/voter/elector/Election Commission/Indian/Hindi context,
-  lowercase values, punctuation, multiple values, line breaks, redaction,
-  government-category availability, missing context, ordinary lowercase `epic`,
-  malformed shapes, prefix/suffix letters, digits and underscores.
+- Detection covers labeled EPIC/voter/elector/Election Commission/Indian/Hindi
+  context, lowercase values, punctuation, multiple values, line breaks,
+  redaction, government-category availability, missing context, unlabeled
+  lowercase/uppercase `epic` and `EPIC GAMES`, malformed shapes, hyphen-digit
+  continuations, and prefix/suffix letters, digits and underscores.
 - Bounded relative-scaling check: 2,000 and 8,000 non-context candidates;
   verified with a 256 MiB heap and 30 s timeout.
 
@@ -449,7 +455,8 @@ Tests are in `packages/core/tests/india-identifiers.test.ts`.
   requires driving licence, driver's licence, driving permit, motor driving,
   Parivahan, Sarathi, RTO, a DL label (`DL No.`, `DL Number`, `DL:`, etc.) or
   India(n) context. A bare `DL-...` value does not unlock the pattern on its
-  own.
+  own. A value followed by a hyphen or inline whitespace and further digits is
+  not matched (boundary guard).
 
 ### Synthetic tests
 
@@ -463,8 +470,8 @@ Tests are in `packages/core/tests/india-identifiers.test.ts`.
   Parivahan, Sarathi, RTO, Indian and lowercase contexts; multiple values;
   punctuation; line breaks; redaction; government-category availability;
   missing context; the bare `DL-1420110012345` value (not detected without
-  context); malformed values; and prefix/suffix letters, digits, underscores
-  and trailing digits.
+  context); malformed values; LF/CR/U+2028/U+2029 separators; and prefix/suffix
+  letters, digits, underscores, trailing digits and hyphen-digit continuations.
 - Bounded relative-scaling check: 2,000 and 8,000 non-context candidates;
   verified with a 256 MiB heap and 30 s timeout.
 
@@ -520,14 +527,15 @@ Status: implemented on the working branch in commit `2cbf423`
   travel document, Hindi and lowercase contexts; multiple values; punctuation;
   line breaks; redaction; government-category availability; missing context;
   India alone; the reported two-letter e-passport format; malformed shapes; and
-  prefix/suffix letters, digits and underscores.
+  prefix/suffix letters, digits, underscores and hyphen-digit continuations.
 - Bounded relative-scaling check: 2,000 and 8,000 non-context candidates;
   verified with a 256 MiB heap and 30 s timeout.
 
 ### Limitations and open questions
 
 - Structural check only; no public checksum and no proof of MEA or Passport
-  Seva issuance.
+  Seva issuance. A value followed by a hyphen or inline whitespace and further
+  digits is not matched (boundary guard).
 - The two-letter plus six-digit e-passport format can be added only if an
   official MEA/Passport Seva specification is published.
 - Passport context is required; confirm whether the keyword set needs more
@@ -562,12 +570,14 @@ Status: implemented on the working branch in commit `2cbf423`
 
 ### Implemented behaviour
 
-- `validateIndianABHA` strips inline whitespace and hyphens and checks
-  `^\d{14}$`; it checks the 14-digit shape only.
-- The regex accepts contiguous, 2-4-4-4 grouped and 4-4-4-2 grouped forms with
-  inline spaces/NBSP or hyphens between groups. Line breaks end a number;
-  lookaround guards reject captures inside longer digit runs. Other groupings
-  (for example 3-4-4-3) and dots are not accepted.
+- `validateIndianABHA` accepts contiguous 14 digits, 2-4-4-4 or 4-4-4-2
+  groups with a single inline space/NBSP or hyphen between groups, and checks
+  the 14-digit shape only.
+- The regex accepts the same forms. Repeated separators, spaces around
+  hyphens, other groupings (for example 3-4-4-3), dots and line breaks (CR, LF,
+  U+2028, U+2029) are rejected by both the validator and the pattern.
+  Lookaround guards reject captures inside longer digit runs or hyphen/space
+  digit continuations.
 - The 91 prefix seen in API samples is not enforced because the ABDM FAQ
   describes the number as a random 14-digit number.
 - Detection requires ABHA, Ayushman Bharat, ABDM, NHA, health account, health
@@ -577,13 +587,15 @@ Status: implemented on the working branch in commit `2cbf423`
 
 - Validator accepts synthetic 14-digit values and the official grouped forms
   (2-4-4-4, 4-4-4-2, spaces, hyphens, NBSP); rejects 12/13/15/16 digits,
-  letters, dot separators and empty/spaces-only input.
+  letters, dot separators, spaces around hyphens, double hyphens, double
+  spaces, U+2028 line separators and empty/spaces-only input.
 - Detection covers ABHA and Ayushman Bharat/ABDM/NHA/digital-health/health
   account contexts, ABHA address suffix `@abdm`, contiguous and grouped forms,
   lowercase label, punctuation, multiple values, line breaks, redaction,
   government-category availability, missing context, a word ending in `abha`,
-  wrong lengths, 3-4-4-3 grouping, dots, extra grouped digits, line breaks inside
-  a grouped value, letters and prefix/suffix boundaries.
+  wrong lengths, 3-4-4-3 grouping, dots, spaces around hyphens, double hyphens,
+  extra grouped digits, LF/CR/U+2028/U+2029 line breaks inside a grouped value,
+  letters and prefix/suffix boundaries.
 - Bounded relative-scaling check: 2,000 and 8,000 non-context candidates;
   verified with a 256 MiB heap and 30 s timeout.
 
@@ -636,7 +648,7 @@ Status: implemented on the working branch in commit `2cbf423` (`INDIAN_UAN`,
   PF and lowercase contexts; multiple values; punctuation; line breaks;
   redaction; government-category availability; missing context; a word ending in
   `uan`; wrong lengths; grouped/hyphenated/dotted values; letters; and
-  prefix/suffix boundaries.
+  prefix/suffix boundaries plus hyphen-digit continuations.
 - Bounded relative-scaling check: 2,000 and 8,000 non-context candidates;
   verified with a 256 MiB heap and 30 s timeout.
 
@@ -648,4 +660,6 @@ Status: implemented on the working branch in commit `2cbf423` (`INDIAN_UAN`,
   synthetic fixtures.
 - Grouped UAN display forms are not covered; check whether they are officially
   used.
-- A bare 12-digit number without UAN/EPFO/PF context is not detected.
+- A bare 12-digit number without UAN/EPFO/PF context is not detected. A value
+  followed by a hyphen or inline whitespace and further digits is not matched
+  (boundary guard).

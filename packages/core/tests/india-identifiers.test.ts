@@ -131,11 +131,16 @@ describe("Indian EPIC (voter ID)", () => {
       ).toEqual([]);
     });
 
-    it("does not treat the ordinary word epic as context", async () => {
-      expect(
-        await detect(epicShield, "INDIAN_EPIC", "An epic movie SYN1234567"),
-      ).toEqual([]);
-    });
+    it.each([
+      ["lowercase prose", "An epic movie SYN1234567"],
+      ["uppercase prose", "EPIC movie SYN1234567"],
+      ["unrelated acronym", "EPIC GAMES user SYN1234567"],
+    ])(
+      "does not treat unlabeled EPIC in %s as context",
+      async (_label, text) => {
+        expect(await detect(epicShield, "INDIAN_EPIC", text)).toEqual([]);
+      },
+    );
 
     it.each([
       ["six-digit serial", "EPIC: SYN123456"],
@@ -155,6 +160,7 @@ describe("Indian EPIC (voter ID)", () => {
       ["prefix digit", "EPIC: 1SYN1234567"],
       ["prefix underscore", "EPIC: _SYN1234567"],
       ["suffix underscore", "EPIC: SYN1234567_1"],
+      ["hyphen and digit continuation", "EPIC: SYN1234567-8"],
     ])("does not match with %s", async (_label, text) => {
       expect(await detect(epicShield, "INDIAN_EPIC", text)).toEqual([]);
     });
@@ -217,6 +223,7 @@ describe("Indian driving licence", () => {
       ["space after state code", "MH 1420110000001"],
       ["letter in legacy serial", "MH142011000000A"],
       ["digits as state code", "121420110000001"],
+      ["Unicode line separator in spaced form", "MH14\u202820110000001"],
       ["empty value", ""],
     ])("rejects %s", (_reason, value) => {
       expect(validateIndianDrivingLicense(value)).toBe(false);
@@ -370,6 +377,14 @@ describe("Indian driving licence", () => {
       ["hyphen after RTO code", "Driving Licence: MH14-20110000001"],
       ["space after state code", "Driving Licence: MH 1420110000001"],
       ["letter in the serial", "Driving Licence: MH142011000000A"],
+      [
+        "Unicode line separator in spaced form",
+        "Driving Licence: MH14\u202820110000001",
+      ],
+      [
+        "Unicode paragraph separator in spaced form",
+        "Driving Licence: MH14\u202920110000001",
+      ],
     ])("rejects %s", async (_reason, text) => {
       expect(await detect(dlShield, "INDIAN_DRIVING_LICENSE", text)).toEqual(
         [],
@@ -385,6 +400,11 @@ describe("Indian driving licence", () => {
       ["suffix underscore", "Driving Licence: MH1420110000001_X"],
       ["trailing digit in spaced form", "Driving Licence: MH14 201100000019"],
       ["trailing digit in VIZ form", "Driving Licence: MH12N-2026-00000179"],
+      ["hyphen and digit continuation", "Driving Licence: MH1420110000001-2"],
+      [
+        "VIZ hyphen and digit continuation",
+        "Driving Licence: MH12N-2026-0000017-2",
+      ],
     ])("does not match with %s", async (_label, text) => {
       expect(await detect(dlShield, "INDIAN_DRIVING_LICENSE", text)).toEqual(
         [],
@@ -535,6 +555,7 @@ describe("Indian passport", () => {
       ["prefix digit", "Passport: 1S1234567"],
       ["prefix underscore", "Passport: _S1234567"],
       ["suffix underscore", "Passport: S1234567_1"],
+      ["hyphen and digit continuation", "Passport: S1234567-8"],
     ])("does not match with %s", async (_label, text) => {
       expect(await detect(passportShield, "INDIAN_PASSPORT", text)).toEqual([]);
     });
@@ -588,6 +609,10 @@ describe("Indian ABHA number", () => {
       ["letter in the value", "9123456789012A"],
       ["letters before the digits", "AB123456789012"],
       ["dot separators", "91.2345.6789.0123"],
+      ["spaces around hyphens", "91 - 1601 - 4548 - 1234"],
+      ["double hyphens", "91--1601-4548-1234"],
+      ["double spaces between groups", "91  1601 4548 0123"],
+      ["Unicode line separator", "91-2345\u20286789-0123"],
       ["empty value", ""],
       ["spaces only", "   "],
     ])("rejects %s", (_reason, value) => {
@@ -702,6 +727,12 @@ describe("Indian ABHA number", () => {
       ["trailing extra grouped digit", "ABHA: 91-2345-6789-0123-4"],
       ["leading extra grouped digit", "ABHA: 9 91-2345-6789-0123"],
       ["line break inside the grouped value", "ABHA: 91-2345\n6789-0123"],
+      [
+        "Unicode line separator inside the grouped value",
+        "ABHA: 91-2345\u20286789-0123",
+      ],
+      ["spaces around hyphens", "ABHA: 91 - 2345 - 6789 - 0123"],
+      ["double hyphens", "ABHA: 91--2345-6789-0123"],
       ["letter in the value", "ABHA: 9123456789012A"],
     ])("rejects %s", async (_reason, text) => {
       expect(await detect(abhaShield, "INDIAN_ABHA", text)).toEqual([]);
@@ -858,6 +889,7 @@ describe("Indian UAN (EPFO)", () => {
       ["prefix digit", "UAN: 9123456789012"],
       ["prefix underscore", "UAN: _123456789012"],
       ["suffix underscore", "UAN: 123456789012_X"],
+      ["hyphen and digit continuation", "UAN: 123456789012-3"],
     ])("does not match with %s", async (_label, text) => {
       expect(await detect(uanShield, "INDIAN_UAN", text)).toEqual([]);
     });

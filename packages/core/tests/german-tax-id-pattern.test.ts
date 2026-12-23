@@ -55,6 +55,9 @@ describe("validateGermanTaxId", () => {
     ["letter instead of a digit", "1123456789A"],
     ["hyphen separators", "11-234-567-890"],
     ["dot separators", "11.234.567.890"],
+    ["digits separated outside the official groups", "1 1 2 3 4 5 6 7 8 9 0"],
+    ["wrong group split", "1123 45 678 90"],
+    ["Unicode line separator in the groups", "11\u2028234 567 890"],
     ["empty value", ""],
     ["all ten body digits distinct", "12345678903"],
     ["two digits repeated", "11223345675"],
@@ -188,6 +191,14 @@ describe("GERMAN_TAX_ID detection", () => {
       ["dotted groups", `Steuer-ID: 11.234.567.890`],
       ["wrong grouping 3-2-3-3", `Steuer-ID: 112 34 567 890`],
       ["line break inside the groups", `Steuer-ID: 11 234 567\n890`],
+      [
+        "Unicode line separator inside the groups",
+        `Steuer-ID: 11\u2028234 567 890`,
+      ],
+      [
+        "Unicode paragraph separator inside the groups",
+        `Steuer-ID: 11 234\u2029567 890`,
+      ],
     ])("rejects %s", async (_reason, text) => {
       expect(await detect(text)).toEqual([]);
     });

@@ -511,11 +511,19 @@ function germanIdNrCheckDigit(firstTen: string): number {
  * - Abgabenordnung (AO), section 139b
  */
 export function validateGermanTaxId(value: string, _context?: string): boolean {
-  // Accept inline spaces (including NBSP) between the official digit groups.
-  // Hyphens and dots are not official separators and are rejected.
-  const cleaned = value.replace(/[^\S\r\n]/g, "");
+  // Accept contiguous 11 digits or the official 2-3-3-3 groups separated by
+  // inline whitespace (including NBSP and tabs). Hyphens, dots, line breaks and
+  // other separator placements are rejected.
+  const grouped =
+    /^\d{2}[^\S\r\n\u2028\u2029]+\d{3}[^\S\r\n\u2028\u2029]+\d{3}[^\S\r\n\u2028\u2029]+\d{3}$/.test(
+      value,
+    );
+  if (!/^\d{11}$/.test(value) && !grouped) {
+    return false;
+  }
 
-  if (!/^\d{11}$/.test(cleaned) || cleaned[0] === "0") {
+  const cleaned = value.replace(/[^\S\r\n\u2028\u2029]/g, "");
+  if (cleaned[0] === "0") {
     return false;
   }
 
@@ -568,11 +576,19 @@ export function validateFrenchSocialSecurity(
   value: string,
   _context?: string,
 ): boolean {
-  const cleaned = value.replace(/[^\S\r\n]|-/g, "").toUpperCase();
+  const upper = value.toUpperCase();
 
-  if (!/^[0-9]{6}[0-9AB][0-9]{8}$/.test(cleaned)) {
+  // Accept only contiguous 15-character input or groups at the official
+  // boundaries, separated by inline whitespace and/or one optional hyphen
+  // (including the INSEE shape "1 21 12 77 131 232 - 50"). Line breaks,
+  // dots and arbitrary separator placements are rejected.
+  const grouped =
+    /^\d(?:[^\S\r\n\u2028\u2029]*(?:-[^\S\r\n\u2028\u2029]*)?)\d{2}(?:[^\S\r\n\u2028\u2029]*(?:-[^\S\r\n\u2028\u2029]*)?)\d{2}(?:[^\S\r\n\u2028\u2029]*(?:-[^\S\r\n\u2028\u2029]*)?)\d[0-9AB](?:[^\S\r\n\u2028\u2029]*(?:-[^\S\r\n\u2028\u2029]*)?)\d{3}(?:[^\S\r\n\u2028\u2029]*(?:-[^\S\r\n\u2028\u2029]*)?)\d{3}(?:[^\S\r\n\u2028\u2029]*(?:-[^\S\r\n\u2028\u2029]*)?)\d{2}$/;
+  if (!grouped.test(upper)) {
     return false;
   }
+
+  const cleaned = upper.replace(/[^\S\r\n\u2028\u2029]|-/g, "");
 
   const body = cleaned.slice(0, 13);
   const key = cleaned.slice(13);
@@ -639,7 +655,7 @@ export function validateIndianDrivingLicense(
   if (
     /^[A-Z]{2}\d{13}$/.test(normalized) ||
     /^[A-Z]{2}-\d{13}$/.test(normalized) ||
-    /^[A-Z]{2}\d{2}[^\S\r\n]\d{11}$/.test(normalized)
+    /^[A-Z]{2}\d{2}[^\S\r\n\u2028\u2029]\d{11}$/.test(normalized)
   ) {
     return true;
   }
@@ -673,15 +689,25 @@ export function validateIndianPassport(
  *
  * ABHA numbers are randomly generated 14-digit numbers with no published
  * check digit or internal structure. Only the 14-digit shape is enforced.
+ * Accepted forms are contiguous digits, 2-4-4-4 or 4-4-4-2 groups with a
+ * single inline space/NBSP or hyphen between groups. Other separator
+ * placements, repeated separators and line breaks are rejected, matching the
+ * detection pattern.
  *
  * References:
  * - Ayushman Bharat Digital Mission, ABHA FAQ (14-digit number)
  * - National Health Authority, ABHA V3 integrator guide (14-digit examples)
  */
 export function validateIndianABHA(value: string, _context?: string): boolean {
-  const cleaned = value.replace(/[^\S\r\n]|-/g, "");
-
-  return /^\d{14}$/.test(cleaned);
+  return (
+    /^\d{14}$/.test(value) ||
+    /^\d{2}(?:[^\S\r\n\u2028\u2029]|-)\d{4}(?:[^\S\r\n\u2028\u2029]|-)\d{4}(?:[^\S\r\n\u2028\u2029]|-)\d{4}$/.test(
+      value,
+    ) ||
+    /^\d{4}(?:[^\S\r\n\u2028\u2029]|-)\d{4}(?:[^\S\r\n\u2028\u2029]|-)\d{4}(?:[^\S\r\n\u2028\u2029]|-)\d{2}$/.test(
+      value,
+    )
+  );
 }
 
 /**

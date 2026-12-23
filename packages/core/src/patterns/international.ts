@@ -38,7 +38,7 @@ import { southeastAsiaPatterns } from "./international/southeast-asia";
 export const GERMAN_TAX_ID: PIIPattern = {
   type: "GERMAN_TAX_ID",
   regex:
-    /(?<!\d(?:[^\S\r\n])*)\b(\d{11}|\d{2}[^\S\r\n]+\d{3}[^\S\r\n]+\d{3}[^\S\r\n]+\d{3})\b(?!(?:[^\S\r\n])*\d)/g,
+    /(?<!\d(?:[^\S\r\n\u2028\u2029])*)\b(\d{11}|\d{2}[^\S\r\n\u2028\u2029]+\d{3}[^\S\r\n\u2028\u2029]+\d{3}[^\S\r\n\u2028\u2029]+\d{3})\b(?!(?:[^\S\r\n\u2028\u2029])*\d)/g,
   placeholder: "[DE_TAX_ID_{n}]",
   priority: 85,
   severity: "high",
@@ -73,7 +73,7 @@ export const GERMAN_TAX_ID: PIIPattern = {
 export const FRENCH_SOCIAL_SECURITY: PIIPattern = {
   type: "FRENCH_SOCIAL_SECURITY",
   regex:
-    /(?<!\d(?:[^\S\r\n]|-)*)\b(\d(?:[^\S\r\n]*(?:-[^\S\r\n]*)?)\d{2}(?:[^\S\r\n]*(?:-[^\S\r\n]*)?)\d{2}(?:[^\S\r\n]*(?:-[^\S\r\n]*)?)\d[0-9AB](?:[^\S\r\n]*(?:-[^\S\r\n]*)?)\d{3}(?:[^\S\r\n]*(?:-[^\S\r\n]*)?)\d{3}(?:[^\S\r\n]*(?:-[^\S\r\n]*)?)\d{2})\b(?!(?:[^\S\r\n]|-)*\d)/gi,
+    /(?<!\d(?:[^\S\r\n\u2028\u2029]|-)*)\b(\d(?:[^\S\r\n\u2028\u2029]*(?:-[^\S\r\n\u2028\u2029]*)?)\d{2}(?:[^\S\r\n\u2028\u2029]*(?:-[^\S\r\n\u2028\u2029]*)?)\d{2}(?:[^\S\r\n\u2028\u2029]*(?:-[^\S\r\n\u2028\u2029]*)?)\d[0-9AB](?:[^\S\r\n\u2028\u2029]*(?:-[^\S\r\n\u2028\u2029]*)?)\d{3}(?:[^\S\r\n\u2028\u2029]*(?:-[^\S\r\n\u2028\u2029]*)?)\d{3}(?:[^\S\r\n\u2028\u2029]*(?:-[^\S\r\n\u2028\u2029]*)?)\d{2})\b(?!(?:[^\S\r\n\u2028\u2029]|-)*\d)/gi,
   placeholder: "[FR_SSN_{n}]",
   priority: 90,
   severity: "high",
@@ -389,7 +389,8 @@ export const INDIAN_PAN: PIIPattern = {
  */
 export const INDIAN_EPIC: PIIPattern = {
   type: "INDIAN_EPIC",
-  regex: /\b([A-Z]{3}\d{7})\b/gi,
+  regex:
+    /(?<!\d(?:[^\S\r\n\u2028\u2029]|-)*)\b([A-Z]{3}\d{7})\b(?!(?:[^\S\r\n\u2028\u2029]|-)*\d)/gi,
   placeholder: "[IN_EPIC_{n}]",
   priority: 90,
   severity: "high",
@@ -399,14 +400,11 @@ export const INDIAN_EPIC: PIIPattern = {
       return false;
     }
 
-    // "EPIC" is also an ordinary English word. The acronym is accepted in
-    // uppercase, and lowercase "epic" only with a label ("epic no.",
-    // "epic:"); other voter/India context is accepted in any case.
-    return (
-      /\bEPIC\b/.test(context) ||
-      /\bepic\s*(?:card|number|no\.?|id)\b|\bepic\s*[:=]|photo\s+identity\s+card|\bvoter\b|\belector(?:al)?\b|election\s+commission|\bindia(?:n)?\b|मतदाता/i.test(
-        context,
-      )
+    // "EPIC" is also an ordinary English word or an unrelated acronym.
+    // Require a label or value marker ("EPIC No.", "EPIC number/card/ID",
+    // "EPIC:" or "EPIC=") or other voter/India context.
+    return /\bepic\s*(?:(?:card|number|no\.?|id)\b|[:=])|photo\s+identity\s+card|\bvoter\b|\belector(?:al)?\b|election\s+commission|\bindia(?:n)?\b|मतदाता/i.test(
+      context,
     );
   },
 };
@@ -427,7 +425,7 @@ export const INDIAN_EPIC: PIIPattern = {
 export const INDIAN_DRIVING_LICENSE: PIIPattern = {
   type: "INDIAN_DRIVING_LICENSE",
   regex:
-    /\b([A-Z]{2}[A-Z0-9]{2}[NRD](?:-\d{4}-\d{7}|\d{11})|[A-Z]{2}-\d{2}\d{11}|[A-Z]{2}\d{2}[^\S\r\n]\d{11}|[A-Z]{2}\d{13})\b/gi,
+    /(?<!\d(?:[^\S\r\n\u2028\u2029]|-)*)\b([A-Z]{2}[A-Z0-9]{2}[NRD](?:-\d{4}-\d{7}|\d{11})|[A-Z]{2}-\d{2}\d{11}|[A-Z]{2}\d{2}[^\S\r\n\u2028\u2029]\d{11}|[A-Z]{2}\d{13})\b(?!(?:[^\S\r\n\u2028\u2029]|-)*\d)/gi,
   placeholder: "[IN_DL_{n}]",
   priority: 90,
   severity: "high",
@@ -453,7 +451,8 @@ export const INDIAN_DRIVING_LICENSE: PIIPattern = {
  */
 export const INDIAN_PASSPORT: PIIPattern = {
   type: "INDIAN_PASSPORT",
-  regex: /\b([A-Z]\d{7})\b/gi,
+  regex:
+    /(?<!\d(?:[^\S\r\n\u2028\u2029]|-)*)\b([A-Z]\d{7})\b(?!(?:[^\S\r\n\u2028\u2029]|-)*\d)/gi,
   placeholder: "[IN_PASSPORT_{n}]",
   priority: 90,
   severity: "high",
@@ -471,15 +470,16 @@ export const INDIAN_PASSPORT: PIIPattern = {
  * Indian ABHA (Ayushman Bharat Health Account) Number
  * Format: 14-digit random number. Official documents show it contiguous, in
  * the ABDM deck's 4-4-4-2 grouping (`0000-1111-2222-33`) and in the ABHA V3
- * integrator guide's 2-4-4-4 grouping (`91-1601-4548-XXXX`). Hyphens or inline
- * spaces are accepted between those groups. There is no published checksum,
- * so validation checks the 14-digit shape only. Detection requires ABHA,
- * Ayushman Bharat, ABDM or health-account context.
+ * integrator guide's 2-4-4-4 grouping (`91-1601-4548-XXXX`). A single hyphen or
+ * inline space is accepted between those groups; line breaks (including
+ * U+2028/U+2029) end a number. There is no published checksum, so validation
+ * checks the 14-digit shape only. Detection requires ABHA, Ayushman Bharat,
+ * ABDM or health-account context.
  */
 export const INDIAN_ABHA: PIIPattern = {
   type: "INDIAN_ABHA",
   regex:
-    /(?<!\d(?:[^\S\r\n]|-)*)\b(\d{14}|\d{2}(?:[^\S\r\n]|-)\d{4}(?:[^\S\r\n]|-)\d{4}(?:[^\S\r\n]|-)\d{4}|\d{4}(?:[^\S\r\n]|-)\d{4}(?:[^\S\r\n]|-)\d{4}(?:[^\S\r\n]|-)\d{2})\b(?!(?:[^\S\r\n]|-)*\d)/g,
+    /(?<!\d(?:[^\S\r\n\u2028\u2029]|-)*)\b(\d{14}|\d{2}(?:[^\S\r\n\u2028\u2029]|-)\d{4}(?:[^\S\r\n\u2028\u2029]|-)\d{4}(?:[^\S\r\n\u2028\u2029]|-)\d{4}|\d{4}(?:[^\S\r\n\u2028\u2029]|-)\d{4}(?:[^\S\r\n\u2028\u2029]|-)\d{4}(?:[^\S\r\n\u2028\u2029]|-)\d{2})\b(?!(?:[^\S\r\n\u2028\u2029]|-)*\d)/g,
   placeholder: "[IN_ABHA_{n}]",
   priority: 90,
   severity: "high",
@@ -505,7 +505,8 @@ export const INDIAN_ABHA: PIIPattern = {
  */
 export const INDIAN_UAN: PIIPattern = {
   type: "INDIAN_UAN",
-  regex: /\b(\d{12})\b/g,
+  regex:
+    /(?<!\d(?:[^\S\r\n\u2028\u2029]|-)*)\b(\d{12})\b(?!(?:[^\S\r\n\u2028\u2029]|-)*\d)/g,
   placeholder: "[IN_UAN_{n}]",
   priority: 85,
   severity: "high",

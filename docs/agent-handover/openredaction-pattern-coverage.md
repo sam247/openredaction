@@ -14,10 +14,13 @@ Tracking issue: [#75](https://github.com/sam247/openredaction/issues/75)
   (`feat(core): add Europe and India identifier validators`)
 - **Previous implementation batch commit:** `d1e39fc`
   (`feat(core): add Indian PAN detection and structural validator`)
-- **Handover update commits:** documentation and follow-up commits on the active
-  branch after `d1e39fc` and after `2cbf423`; run
+- **Handover update commits:** documentation follow-up commit `279c969` and the
+  pre-push audit follow-up commit after it; run
   `git log --oneline -- docs/agent-handover/openredaction-pattern-coverage.md`
-  to list them.
+  to list commits touching this handover.
+- **Pre-push audit follow-up:** commit on the active branch after `279c969`; it
+  fixes line-separator handling, EPIC context, validator/separator alignment and
+  boundary guards, with expanded tests.
 - **Date of completed batch:** 2026-12-23
 - **Previous batches:** PR #208 merged by the maintainer on 2026-12-21 at
   13:52 UTC (merge commit `370bb8a`) and released in
@@ -115,13 +118,16 @@ request:
   - `FRENCH_SOCIAL_SECURITY` / `validateFrenchSocialSecurity`: full
     15-character NIR with INSEE shape `[0-9]{6}[0-9AB][0-9]{8}`, mod-97 key
     `97 - (N mod 97)` with the Corsica `2A`/`2B` adjustment; contiguous or
-    grouped forms with inline whitespace/NBSP or hyphens between groups;
-    line breaks end a number; French/social-security context required.
-    Provisional leading digits other than 1/2, special month codes and
-    department semantics remain open questions and are not enforced.
+    grouped forms with inline whitespace/NBSP or hyphens at the official group
+    boundaries; line breaks end a number; French/social-security context
+    required. Provisional leading digits other than 1/2 and special month codes
+    remain open questions and are not enforced; the INSEE schema's position-7
+    `[0-9AB]` allowance is enforced literally, with whether to narrow it to
+    `2A`/`2B` left open.
   - `INDIAN_EPIC` / `validateIndianEPIC`: structural 3 letters + 7 digits;
-    checksum algorithm and FUSN ranges unpublished; voter/EPIC/Election
-    Commission/India/Hindi context; lowercase `epic` requires a label.
+    checksum algorithm and FUSN ranges unpublished; labeled EPIC (`EPIC No.`,
+    `EPIC number/card/ID`, `EPIC:` or `EPIC=`), voter/elector, Election
+    Commission, India/Hindi context; unlabeled `epic`/`EPIC` does not unlock.
   - `INDIAN_DRIVING_LICENSE` / `validateIndianDrivingLicense`: current
     16-character national format (contiguous or VIZ `SCACN-yyyy-123456C`) and
     legacy 15-character Sarathi format (contiguous or official hyphen/space
@@ -131,7 +137,8 @@ request:
     digits; passport/travel-document/Hindi context; reported 2-letter + 6-digit
     e-passport format is not accepted without an official MEA specification.
   - `INDIAN_ABHA` / `validateIndianABHA`: 14 digits, no checksum; contiguous,
-    2-4-4-4 and 4-4-4-2 grouped forms with inline whitespace/NBSP or hyphens;
+    2-4-4-4 and 4-4-4-2 grouped forms with a single inline space/NBSP or hyphen
+    between groups (repeated separators and spaces around hyphens rejected);
     91 prefix not enforced; other groupings and ABHA address not covered.
   - `INDIAN_UAN` / `validateIndianUAN`: contiguous 12 digits; no checksum
     enforced (Verhoeff claim only in older manual copies, not current official
@@ -140,12 +147,19 @@ request:
   five new India patterns in `internationalPatterns` after `INDIAN_PAN`, and
   added `.changeset/europe-and-india-id-validators.md` (patch for
   `@openredaction/core`).
-- Added synthetic tests: 63 German tests, 72 French tests and 231 India tests
-  covering five patterns (366 tests total). Fixtures are synthetic; ELSTER/ITZ
+- Added synthetic tests: 68 German tests, 77 French tests and 248 India tests
+  covering five patterns (393 tests total). Fixtures are synthetic; ELSTER/ITZ
   and INSEE documentation examples were used only to verify formulas and are
   not fixtures.
 - Updated metadata, registers, design document, README, session log and this
   handover; regenerated the coverage register.
+- Applied pre-push audit fixes after `279c969`: excluded U+2028/U+2029 line
+  separators from inline whitespace in the new patterns and validators;
+  required a labeled EPIC or other voter/India context (unlabeled `epic`/`EPIC`
+  such as `EPIC GAMES` is rejected); aligned the German, French and ABHA
+  validators with the pattern separator forms; added hyphen/space digit
+  boundary guards for EPIC, DL, passport and UAN; added regression tests and
+  corrected register wording.
 
 ## Pending contributions and current work
 
@@ -155,10 +169,9 @@ request:
   allocation.
 - **Region coordination (confirmed 2026-12-22):** this workspace owns India and
   Europe. The 10:00 Testing & Research Agent covered Latin America, then Africa
-  (South Africa and Egypt on 2026-12-22) and has pushed Africa and Middle East
-  work on its own branch; its next implementation area is Middle East checksums
-  and context once the maintainer approves. Do not edit African or Middle
-  Eastern validators or patterns.
+  (South Africa and Egypt on 2026-12-22) and has pushed its Africa and Middle
+  East work on its own branch; those areas remain owned by that agent. Do not
+  edit African or Middle Eastern validators or patterns.
 - **Resource-baseline coordination:** the Testing & Research Agent found
   superlinear scaling when many detectors run together, pointing at
   `PatternManager.overlapsWithExisting`. Its proposed fix waits on maintainer
@@ -223,6 +236,23 @@ Documentation follow-up commit(s) on the same branch:
 - `docs/pattern-research/session-log.md` — added the 2026-12-23 entry.
 - `docs/agent-handover/openredaction-pattern-coverage.md` — updated this
   handover.
+
+Pre-push audit follow-up commit on the same branch:
+
+- `packages/core/src/patterns/international.ts` and
+  `packages/core/src/validators/index.ts` — line-separator exclusions,
+  labeled-context EPIC, exact separator layouts for German/French/ABHA
+  validators, and hyphen/space digit boundary guards.
+- `packages/core/tests/german-tax-id-pattern.test.ts`,
+  `packages/core/tests/french-social-security-pattern.test.ts` and
+  `packages/core/tests/india-identifiers.test.ts` — regression tests for the
+  audit findings (German 68, French 77, India 248).
+- `docs/pattern-research/coverage-metadata.json`,
+  `docs/pattern-research/coverage-register.md`,
+  `docs/pattern-research/missing-identifiers.md`,
+  `docs/pattern-research/validator-designs.md`,
+  `docs/pattern-research/README.md`, session log and this handover — corrected
+  wording, coordination notes and refreshed counts.
 
 Earlier branch commits preserved through the main merge: `d1e39fc` (PAN code and
 tests), `ff6ff06` (PAN docs and registers) and `9b65150` (audit fixes). Earlier
@@ -319,10 +349,10 @@ tests.
 
 ## Validation completed
 
-- Focused tests: 366 passed across the 3 new test files under
-  `NODE_OPTIONS=--max-old-space-size=256` and a 30 s timeout (German 63,
-  French 72, India 231).
-- Full core test suite: 42 test files passed; 2,709 tests passed and 35
+- Focused tests: 393 passed across the 3 new test files under
+  `NODE_OPTIONS=--max-old-space-size=256` and a 30 s timeout (German 68,
+  French 77, India 248), re-run after the pre-push audit follow-up.
+- Full core test suite: 42 test files passed; 2,736 tests passed and 35
   existing expected failures (`it.fails`).
 - Bounded relative-scaling checks passed in the focused run. The tests assert
   relative scaling only (less than 10x growth for 4x input; German 4,000/16,000,
@@ -338,7 +368,7 @@ tests.
 - Detection behaviour checked: the new patterns are opt-in through `patterns`
   or the `government` category and are not in the default pattern set;
   context-required cases and self-unlock guards (including bare `DL-...` and
-  lowercase `epic`) are covered by tests. German and French documentation
+  unlabeled `epic`/`EPIC`) are covered by tests. German and French documentation
   examples were used only for formula verification and are not fixtures.
 - No workflow, release, credential or publishing files were changed. No
   African or Middle Eastern validators or overlap logic were changed.
@@ -358,7 +388,8 @@ tests.
   without an official MEA/Passport Seva specification.
 - No PR CI checks have run for the 2026-12-22 or 2026-12-23 batches because no
   PR is open before 2026-12-28. The branch will be pushed for storage; local
-  checks above are the only checks on `2cbf423`.
+  checks above are the only checks on `2cbf423` and the pre-push audit
+  follow-up commit after `279c969`.
 - No relative-scaling or memory profile across all presets or all detectors was
   run. The all-detector overlap issue belongs to the Testing & Research Agent
   and waits on maintainer approval; it was not duplicated.
@@ -387,9 +418,11 @@ tests.
   month codes must be accepted, whether department letters follow the INSEE
   schema `[0-9AB]` literally or only `2A`/`2B`, and whether the context
   requirement should stay.
-- Maintainer confirmation helpful on India context choices: lowercase `epic`
-  requiring a label, bare `DL-...` requiring another context word, country name
-  alone not unlocking passport detection, and the ABHA/UAN context keyword sets.
+- Maintainer confirmation helpful on the conservative context and boundary
+  choices: labeled EPIC (unlabeled `epic`/`EPIC` rejected), bare `DL-...`
+  requiring another context word, country name alone not unlocking passport
+  detection, ABHA/UAN context keyword sets, and blocking hyphen or space digit
+  continuations after values.
 - Maintainer confirmation is needed that the `npm-publish` environment still
   has its required reviewer and `main`-only deployment restriction, and that
   branch protection remains enabled. The agent must not attempt to change these
@@ -443,10 +476,12 @@ git.
 - Implementation commit `2cbf423` on the active branch: `GERMAN_TAX_ID`,
   `FRENCH_SOCIAL_SECURITY`, `INDIAN_EPIC`, `INDIAN_DRIVING_LICENSE`,
   `INDIAN_PASSPORT`, `INDIAN_ABHA` and `INDIAN_UAN`, their exported validators,
-  366 synthetic tests and patch changeset for `@openredaction/core`.
-- Documentation follow-up commits on the same branch: `validator-designs.md`,
-  updated metadata, regenerated coverage register, missing-identifier register,
-  README, session log and this handover.
+  patch changeset for `@openredaction/core`, and the initial synthetic tests
+  (expanded to 393 tests in the audit follow-up).
+- Documentation follow-up commit `279c969` and the pre-push audit follow-up
+  commit on the same branch: `validator-designs.md`, updated metadata,
+  regenerated coverage register, missing-identifier register, README, session
+  log and this handover.
 - All local checks listed under **Validation completed** passed. No database
   changes and no release or workflow changes are included. Open one consolidated
   PR on or after 2026-12-28.

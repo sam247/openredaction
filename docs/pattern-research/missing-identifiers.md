@@ -16,9 +16,8 @@ context-heavy. Status values: `researched`, `queued`, `in-progress`, `blocked`.
 
 Region ownership confirmed 2026-12-22: this workspace owns India and Europe.
 The Testing & Research Agent covered Latin America, then Africa (South Africa
-and Egypt on 2026-12-22); its next implementation area is Middle East checksums
-and context once the maintainer approves. Do not edit African or Middle Eastern
-validators.
+and Egypt on 2026-12-22), and has pushed its Africa and Middle East work on its
+own branch. Do not edit African or Middle Eastern validators or patterns.
 
 ## Missing identifiers
 
@@ -58,18 +57,21 @@ for the designs, sources, test plans and open questions.
   the full 15-character INSEE XML shape and mod-97 key with the Corsica `2A`/
   `2B` adjustment; accepts contiguous or grouped forms with inline whitespace
   or hyphens. Detection requires French/social-security context (pending
-  maintainer confirmation). Provisional leading digits other than 1/2, special
-  month codes, and department letters beyond the INSEE `[0-9AB]` shape remain
-  open questions and are not restricted. Dots, parentheses and line-crossing
-  groups are not accepted.
+  maintainer confirmation). Provisional leading digits other than 1/2 and
+  special month codes remain open questions and are not restricted. The INSEE
+  `[0-9AB]` shape is enforced literally at position 7 (only digits or `A`/`B`
+  are accepted there); whether to narrow department letters to `2A`/`2B` remains
+  open. Dots, parentheses, other separator placements and line breaks
+  (CR/LF/U+2028/U+2029) are not accepted.
 - **EPIC / Voter ID, India** — implemented in commit `2cbf423`
   (`INDIAN_EPIC`, `validateIndianEPIC`, tests in
   `packages/core/tests/india-identifiers.test.ts`). Structural check only for
   3 letters + 7 digits; the ECI does not publish the check-digit algorithm or
-  FUSN letter ranges. Detection requires voter/EPIC/Election Commission/India
-  or Hindi context; the ordinary lowercase word `epic` needs a label, while
-  uppercase `EPIC` is accepted. Older cards with superseded or non-standard
-  numbers are not covered.
+  FUSN letter ranges. Detection requires a labeled EPIC (`EPIC No.`,
+  `EPIC number/card/ID`, `EPIC:` or `EPIC=`), voter/elector, Election
+  Commission, India(n) or Hindi context; unlabeled `epic`/`EPIC` (ordinary
+  prose or unrelated acronyms such as `EPIC GAMES`) does not unlock. Older
+  cards with superseded or non-standard numbers are not covered.
 - **Driving Licence, India** — implemented in commit `2cbf423`
   (`INDIAN_DRIVING_LICENSE`, `validateIndianDrivingLicense`, tests in
   `packages/core/tests/india-identifiers.test.ts`). Supports the current
@@ -78,19 +80,24 @@ for the designs, sources, test plans and open questions.
   hyphen/space placements). The checksum algorithm is not published, so the
   final digit is checked as a digit only; state codes, authority codes and
   years are not validated semantically. Older state-specific formats are not
-  covered. A bare `DL-...` value does not unlock the pattern.
+  covered. A bare `DL-...` value does not unlock the pattern. A value followed
+  by a hyphen or inline whitespace and further digits is not detected
+  (conservative boundary guard).
 - **Passport number, India** — implemented in commit `2cbf423`
   (`INDIAN_PASSPORT`, `validateIndianPassport`, tests in
   `packages/core/tests/india-identifiers.test.ts`). Structural check only for
   1 letter + 7 digits from government receiving forms; no public checksum and
   no explicit MEA/Passport Seva format page. Requires passport or travel-document
-  context; the country name alone is not enough. The reported two-letter plus
-  six-digit e-passport format has no official MEA specification found and is
-  not accepted.
+  context; the country name alone is not enough. A value followed by a hyphen
+  or inline whitespace and further digits is not detected (conservative
+  boundary guard). The reported two-letter plus six-digit e-passport format has
+  no official MEA specification found and is not accepted.
 - **ABHA number, India** — implemented in commit `2cbf423` (`INDIAN_ABHA`,
   `validateIndianABHA`, tests in `packages/core/tests/india-identifiers.test.ts`).
   Checks the 14-digit shape only (no published checksum). Accepts contiguous,
-  2-4-4-4 and 4-4-4-2 grouped forms with inline whitespace or hyphens. The 91
+  2-4-4-4 and 4-4-4-2 grouped forms with a single inline space/NBSP or hyphen
+  between groups; repeated separators, spaces around hyphens and line breaks
+  (CR/LF/U+2028/U+2029) are rejected by both pattern and validator. The 91
   prefix seen in API samples is not enforced because the ABDM FAQ describes the
   number as a random 14-digit number. Other groupings and the separate ABHA
   address alias (`name@abdm`) are not covered. Requires ABHA/ABDM/NHA/health
@@ -100,8 +107,9 @@ for the designs, sources, test plans and open questions.
   `packages/core/tests/india-identifiers.test.ts`). Checks contiguous 12 digits
   only and requires UAN/EPFO/EPF/provident-fund/PF context. No checksum is
   enforced: current EPFO FAQ states only 12 digits; an older 2014 KYC manual
-  copy mentions Verhoeff, but no current official specification was located.
-  Grouped forms are not covered.
+  copy   mentions Verhoeff, but no current official specification was located.
+  Grouped forms are not covered. A value followed by a hyphen or inline
+  whitespace and further digits is not detected (conservative boundary guard).
 
 ### Business and public identifiers (not personal PII by default)
 
