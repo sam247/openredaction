@@ -10,18 +10,19 @@ information, credentials, or unpublished security details here.
 - **Runtime:** Freebuff AI coding agent (AI-assisted)
 - **Repository:** `sam247/openredaction`
 - **Active branch:** `freebuff/574e07ce6dcae9ff480512fc`
-- **Latest completed batch commit:** `f45a579` — Session 2 audit-fix follow-up
-  (initial batch commit `696c4d0`), committed on the working branch on
-  2026-12-22. Session 1 is merged in `61f8f59`.
-- **Current batch:** Session 3 (2026-12-23) implementation, tests, extended
-  baseline, register and this handover on the working branch; audit follow-up
-  pending. The handover cannot contain the hash of the commit that adds it;
-  find the Session 3 batch with
-  `git log --oneline -- docs/agent-handover/openredaction-testing-research.md`
-  and `git log --oneline -5`.
-- **Date of completed batch:** 2026-12-23 for Session 3 (current commit);
-  2026-12-22 for Session 2 (`696c4d0` and `f45a579`); 2026-12-21 for merged PR
-  #207.
+- **Latest completed batch commit:** `f3cf3e2` — Session 3 Middle East batch
+  (implementation, tests, extended baseline, register and handover), committed
+  on the working branch on 2026-12-23. Session 2 batch remains `696c4d0` with
+  audit-fix follow-up `f45a579`; Session 1 is merged in `61f8f59`.
+- **Current follow-up batch:** the Session 3 audit-fix commit (2026-12-23) on
+  the working branch tightens the `T.C.` context token, adds the domain
+  rejection tests and residual-context guard, and updates this handover. The
+  handover cannot contain the hash of the commit that adds it; find the batch
+  with
+  `git log --oneline -- docs/agent-handover/openredaction-testing-research.md`.
+- **Date of completed batch:** 2026-12-23 for Session 3 (`f3cf3e2` and this
+  audit-fix follow-up); 2026-12-22 for Session 2 (`696c4d0` and `f45a579`);
+  2026-12-21 for merged PR #207.
 - **Base commit inspected:** `85445e5` (`main`, `@openredaction/core` 2.0.10).
   The branch was synced to main by merge commit `0e5b960` before Session 3
   edits.
@@ -73,10 +74,11 @@ instructions**:
   and Egypt), Nigeria/Kenya/Morocco context fixes, the first African pattern
   test suite, the bounded resource baseline harness, register and handover
   updates, and a patch changeset.
-- **Ready on branch, no PR yet (Session 3):** current commit adds Middle East
-  checksum enforcement (Saudi ID/Iqama, UAE Emirates ID, Israel Teudat Zehut,
-  Turkey T.C. Kimlik No), Saudi VAT and UAE VAT TRN patterns, the 140-test
-  Middle East suite, 12 validator tests, extended baseline, register and
+- **Ready on branch, no PR yet (Session 3):** initial commit `f3cf3e2` plus
+  audit-fix follow-up add Middle East checksum enforcement (Saudi ID/Iqama, UAE
+  Emirates ID, Israel Teudat Zehut, Turkey T.C. Kimlik No), Saudi VAT and UAE
+  VAT TRN patterns, the 144-test Middle East suite (including 1 expected-fail
+  residual-context guard), 12 validator tests, extended baseline, register and
   handover, and a patch changeset. Keep both batches ready for one consolidated
   PR in the week of 2026-12-28.
 - **Open agent-generated PRs:** 0.
@@ -102,7 +104,7 @@ instructions**:
 
 ## Pages or records changed
 
-### Session 3 batch (current commit, 2026-12-23)
+### Session 3 batch (commit `f3cf3e2` plus audit-fix follow-up, 2026-12-23)
 
 - `packages/core/src/validators/index.ts` — added `validateSaudiNationalID`
   (10 digits, 1/2 prefix, Luhn), `validateSaudiVATNumber` (15 digits, starts
@@ -115,12 +117,15 @@ instructions**:
   validators in `UAE_EMIRATES_ID`, `SAUDI_NATIONAL_ID`, `ISRAEL_ID` and
   `TURKEY_ID`; add `UAE_VAT_NUMBER` (`[AE_VAT_{n}]`, priority 90, medium) and
   `SAUDI_VAT_NUMBER` (`[SA_VAT_{n}]`, priority 90, medium); fix `TURKEY_ID`
-  context to word-boundary `tc` and explicit `T.C.`; keep existing patterns,
-  priorities, placeholders and generic "national ID" contexts; update
-  descriptions/comments; add radix 10 to Kuwait/Bahrain `parseInt`.
+  context to word-boundary `tc` and token-safe `T.C.`
+  (`(?![\w.])` lookahead after audit so domain prefixes such as `t.com` do not
+  match); keep existing patterns, priorities, placeholders and generic
+  "national ID" contexts; update descriptions/comments; add radix 10 to
+  Kuwait/Bahrain `parseInt`.
 - `packages/core/tests/middle-east-patterns.test.ts` — rewritten as the
-  140-test Middle East suite for all 12 patterns (synthetic valid/invalid
-  fixtures, published documentation examples, boundary/context/redaction,
+  144-test Middle East suite (143 passing + 1 expected-fail residual guard)
+  for all 12 patterns (synthetic valid/invalid fixtures, published
+  documentation examples, domain/context/boundary/redaction checks,
   classification, separated integration document, 1,200 near-miss lines under
   1,000 ms).
 - `packages/core/tests/validators.test.ts` — added 12 tests for the six new
@@ -243,16 +248,20 @@ Detailed sources, defects and evidence are in
   identity number", "TR Identity Number", "National Identity Number"), so the
   evidence is not clear enough to remove it, and the checksum now rejects most
   cross-claimed values. The `tc` substring bug is fixed (`Match`/`Watch` no
-  longer match) and explicit `T.C.` is supported. Recommendation: keep generic
+  longer match) and explicit `T.C.` is supported; the audit follow-up added a
+  negative lookahead so domain prefixes (`t.com`, `t.cx`, `t.co.uk`) do not
+  match. An `it.fails` guard pins the residual cross-country generic-context
+  limitation until the maintainer decides. Recommendation: keep generic
   "national ID" for now; if strict country attribution is wanted, remove it in
   a separate context-hardening change and review the Saudi/UAE/Israel generic
   contexts at the same time.
 - **Confirmed Session 3 defects:** no Luhn for UAE Emirates ID, Saudi ID/Iqama
   or Israel Teudat Zehut; no two-check-digit validation for Turkey (and the
   Session 2 note "should be 55" was wrong; the valid synthetic value is
-  `12345678950`); `tc` matched inside words; no Saudi VAT or UAE TRN patterns;
-  24 shallow Middle East tests with checksum-invalid fixtures and no Oman,
-  Jordan or Lebanon cases.
+  `12345678950`); `tc` matched inside words; the initial `T.C.` token matched
+  domain prefixes such as `t.com` (found by audit and fixed); no Saudi VAT or
+  UAE TRN patterns; 24 shallow Middle East tests with checksum-invalid fixtures
+  and no Oman, Jordan or Lebanon cases.
 - **Repository evidence:** 582 patterns / 578 unique in `allPatterns` on this
   branch (main `85445e5`: 580 / 576), 111 default, 98 government (main 96), 78
   international. Session 1's 12 Latin American patterns, Session 2's 8 African
@@ -311,26 +320,32 @@ Full table is in the register. The script now reports 20 regional detectors
 
 ## Validation completed
 
-- Targeted Session 3 tests: `tests/middle-east-patterns.test.ts` (140) and
-  `tests/validators.test.ts` (77) — 217 passed.
-- Full core test suite: 39 files, 2,498 passed, 35 expected fail (2,533 total);
-  `tsc --noEmit`, Biome lint and core build passed; attw clean.
-- Root with `TURBO_CACHE_DIR=/tmp/turbo-cache`: lint 8/8, build 8/8, typecheck
-  8/8 after build, test 8/8.
+- Initial Session 3 checks: targeted 217 passed; core 39 files, 2,498 passed,
+  35 expected fail; `tsc --noEmit`, Biome lint, core build and attw passed;
+  root lint/build/typecheck/test 8/8 each with `TURBO_CACHE_DIR=/tmp/turbo-cache`
+  (build before typecheck).
+- Independent audit of Session 3 completed on 2026-12-23. Findings fixed in the
+  audit-fix follow-up: the `T.C.` token matched domain prefixes (`t.com`,
+  `t.cx`, `t.co.uk`), fixed with `\bt\.c\.?(?![\w.])`; added 3 rejection tests
+  and 1 expected-fail residual-context guard; handover hash and records updated.
+- Final targeted tests: `tests/middle-east-patterns.test.ts` (144 tests: 143
+  passed + 1 expected fail) and `tests/validators.test.ts` (77) — 220 passed + 1
+  expected fail (221). Final full core suite: 39 files, 2,501 passed, 36
+  expected fail (2,537 total); Biome, `tsc --noEmit` and `git diff --check`
+  pass. Only the regex/test/docs follow-up changed after the core build and
+  root 8/8 runs.
 - `scripts/resource-baseline.mjs` ran every bounded case; failure behaviour
   checks passed; all 20 regional detectors returned 500/500 detections; the
   Middle East near-miss adversarial case had 0 detections; `all` 1 MiB hit the
   30 s timeout and default/government exceeded the 1.30 exponent budget, so
   the script exited 1 while those findings remain open.
-- `git diff --check` was clean. No real personal data used; all fixtures are
-  synthetic or published documentation examples.
+- No real personal data used; all fixtures are synthetic or published
+  documentation examples.
 - Workflow safety check remains as recorded in Session 1; no workflow files
   changed.
 
 ## Validation not completed
 
-- Independent audit of the Session 3 batch is pending when this record is
-  committed; it will be recorded in the follow-up if findings are fixed.
 - No CI or CodeQL run for the Session 3 commit: no PR is opened and branch
   pushes do not trigger CI. PR checks are expected when the consolidated PR
   opens in the week of 2026-12-28.
@@ -429,10 +444,10 @@ changes are required.
 
 ## Changes suitable for review
 
-- Session 3 current commit on the working branch: all files listed under
-  **Pages or records changed** for the Session 3 batch. It includes a patch
-  changeset for `@openredaction/core`. Ready with the Session 2 batch for the
-  consolidated PR in the week of 2026-12-28.
+- Session 3 commits `f3cf3e2` plus the audit-fix follow-up on the working
+  branch: all files listed under **Pages or records changed** for the Session 3
+  batch. It includes a patch changeset for `@openredaction/core`. Ready with
+  the Session 2 batch for the consolidated PR in the week of 2026-12-28.
 - Session 2 commits `696c4d0` and `f45a579` on the working branch: Africa
   validation, suite, baseline harness, register/handover and patch changeset.
 - Session 1 PR #207 is merged and released; it is not pending review.

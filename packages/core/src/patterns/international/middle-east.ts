@@ -161,8 +161,9 @@ export const TURKEY_ID: PIIPattern = {
     }
 
     // Context validation for better accuracy. `tc` must be a whole word so
-    // words such as "match" and "watch" do not unlock the pattern.
-    return /turkey|turkish|\btc\b|\bt\.c\.?|kimlik|national[- ]?id/i.test(
+    // words such as "match" and "watch" do not unlock the pattern, and the
+    // `T.C.` abbreviation must not match domain prefixes such as `t.com`.
+    return /turkey|turkish|\btc\b|\bt\.c\.(?![\w.])|kimlik|national[- ]?id/i.test(
       context,
     );
   },

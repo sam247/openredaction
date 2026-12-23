@@ -250,6 +250,9 @@ describe("Middle East ID detection", () => {
       ["missing context", "Number: 12345678950"],
       ["'tc' inside 'Match'", "Match score: 12345678950"],
       ["'tc' inside 'Watch'", "Watch list: 12345678950"],
+      ["domain t.com", "Visit t.com reference 12345678950"],
+      ["domain t.cx", "Visit t.cx reference 12345678950"],
+      ["domain t.co.uk", "Mail t.co.uk reference 12345678950"],
     ])("rejects %s", async (_reason, text) => {
       expect(await detectTypes(detector, text)).not.toContain("TURKEY_ID");
     });
@@ -470,6 +473,20 @@ describe("Middle East ID detection", () => {
       expect(
         await detectTypes(government, "Turkey TC Kimlik No: 12345678950"),
       ).toEqual(["TURKEY_ID"]);
+    });
+
+    // Known limitation pending maintainer decision 2/3: generic "national ID"
+    // labels still let the higher-priority pattern claim a checksum-valid value.
+    // When the context hardening is approved, these assertions will pass and
+    // this expected-fail test will fail, prompting removal of `it.fails`.
+    it.fails("does not let generic national ID labels claim checksum-valid values across countries", async () => {
+      const government = new OpenRedaction({ categories: ["government"] });
+      expect(
+        await detectTypes(government, "Qatar national ID: 12345678950"),
+      ).not.toContain("TURKEY_ID");
+      expect(
+        await detectTypes(government, "Jordan national ID: 1234567897"),
+      ).not.toContain("SAUDI_NATIONAL_ID");
     });
   });
 

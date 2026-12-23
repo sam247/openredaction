@@ -38,7 +38,7 @@ proposed fixes, and next priorities. Update it at the end of each session.
 - **Detection safety controls:** `safeExec` timeout (default 100 ms), pattern
   match cap (10,000 per pattern), `maxInputSize` (10 MiB), custom-pattern regex
   validation, false-positive filter, confidence threshold 0.5, whitelist.
-- **Test suites:** 39 core Vitest files after Session 3 (2,498 passed, 35
+- **Test suites:** 39 core Vitest files after Session 3 (2,501 passed, 36
   expected fail). False-positive baselines:
   `technical-false-positives.test.ts` has 0 known lines;
   `everyday-messages-false-positives.test.ts` has 35 `it.fails` rows
@@ -175,7 +175,7 @@ improve performance.
 | PR #207 (Session 1) | Merged 2026-12-21 | Latin American validation and tests; merge `61f8f59`; released in `@openredaction/core` 2.0.8/2.0.9 |
 | PR #208 (pattern agent) | Merged 2026-12-21 | Aadhaar Verhoeff and coverage registers; merge `370bb8a`; no Africa overlap |
 | Session 2 Africa batch | Committed on branch 2026-12-22 (`696c4d0` plus audit-fix follow-up `f45a579`); no PR before 28 Dec | South Africa/Egypt validation, African test suite, baseline script, register and handover |
-| Session 3 Middle East batch | Committed on branch 2026-12-23; no PR before 28 Dec | Saudi/UAE/Israel/Turkey checksums, Saudi VAT and UAE TRN patterns, 140-test Middle East suite, baseline extension, register and handover |
+| Session 3 Middle East batch | Committed on branch 2026-12-23 (`f3cf3e2` plus audit-fix follow-up); no PR before 28 Dec | Saudi/UAE/Israel/Turkey checksums, Saudi VAT and UAE TRN patterns, 144-test Middle East suite, baseline extension, register and handover |
 | Handover record | Updated in Session 2 and Session 3 batch commits (2026-12-22/23) | `docs/agent-handover/openredaction-testing-research.md` |
 | New routine pull request this week | On hold | Weekly allocation used by merged PR #207; one consolidated PR (Africa + Middle East) ready for week of 2026-12-28 |
 | Resource consumption and complexity baseline | Completed Sessions 2 and 3 | `scripts/resource-baseline.mjs`; Session 3 adds Middle East detector measurements; `all` 1 MiB timeout and default/government exponents over the 1.30 budget remain |
@@ -618,12 +618,16 @@ in the rewritten Middle East suite.
   validators; add `UAE_VAT_NUMBER` (`[AE_VAT_{n}]`, priority 90, medium) and
   `SAUDI_VAT_NUMBER` (`[SA_VAT_{n}]`, priority 90, medium) with country and
   tax-label context; keep existing patterns and priorities; fix `TURKEY_ID`
-  context to `/turkey|turkish|\btc\b|\bt\.c\.?|kimlik|national[- ]?id/i`;
-  update descriptions/comments and use radix 10 in Kuwait/Bahrain date parsing.
+  context to
+  `/turkey|turkish|\btc\b|\bt\.c\.(?![\w.])|kimlik|national[- ]?id/i`
+  (audit follow-up: negative lookahead rejects domain prefixes such as
+  `t.com`); update descriptions/comments and use radix 10 in Kuwait/Bahrain
+  date parsing.
 - `packages/core/tests/middle-east-patterns.test.ts`: rewritten as the
-  comprehensive Middle East suite (140 tests) covering all 12 patterns with
-  valid/invalid synthetic fixtures, published documentation examples,
-  boundary/context/redaction checks, classification checks, a separated
+  comprehensive Middle East suite (144 tests, including 1 expected-fail
+  residual-context guard) covering all 12 patterns with valid/invalid
+  synthetic fixtures, published documentation examples, domain/context
+  rejection, boundary/redaction checks, classification checks, a separated
   integration document and 1,200 near-miss lines under 1,000 ms.
 - `packages/core/tests/validators.test.ts`: added 12 validator tests for the
   six functions (65 -> 77 tests in the file).
@@ -639,7 +643,8 @@ in the rewritten Middle East suite.
 ### Turkey TURKEY_ID context decision and recommendation
 
 - **Decision:** keep generic "national ID" in the `TURKEY_ID` context for this
-  batch; fix the `tc` substring bug and add explicit `T.C.` matching.
+  batch; fix the `tc` substring bug and add token-safe `T.C.` matching
+  (domain prefixes such as `t.com` are rejected after the audit fix).
 - **Why:** the official Turkish sources define the 11-digit number and its
   check digits, not an English context label. English names differ: Law 5490
   says "Turkish Republic identity number"; UNESCAP says "TR Identity Number";
@@ -654,14 +659,17 @@ in the rewritten Middle East suite.
 
 ### Test results
 
-- Targeted: `tests/middle-east-patterns.test.ts` (140) and
-  `tests/validators.test.ts` (77) — 217 passed.
-- Core: 39 files, 2,498 passed, 35 expected fail (2,533 total; +200 passed vs
-  Session 2: 72 from main PR #210 name suite, 116 from the expanded Middle
-  East suite, 12 validator tests). `tsc --noEmit`, Biome, core build and attw
-  passed.
-- Root with `TURBO_CACHE_DIR=/tmp/turbo-cache`: lint 8/8, build 8/8, typecheck
-  8/8 after build, test 8/8.
+- Initial Session 3 batch: targeted 217 passed; core 39 files, 2,498 passed,
+  35 expected fail; `tsc --noEmit`, Biome, core build and attw passed; root
+  lint/build/typecheck/test 8/8 each.
+- Audit follow-up (2026-12-23): tightened `T.C.` context so domain prefixes
+  (`t.com`, `t.cx`, `t.co.uk`) do not match; added 3 rejection tests and 1
+  expected-fail residual-context guard. Targeted: `middle-east-patterns.test.ts`
+  (144 tests: 143 passed + 1 expected fail) and `validators.test.ts` (77) —
+  220 passed + 1 expected fail (221). Core: 39 files, 2,501 passed, 36 expected
+  fail (2,537 total; +203 passed vs Session 2: 72 from main PR #210 name suite,
+  119 net from the expanded Middle East suite, 12 validator tests). Biome,
+  `tsc --noEmit` and `git diff --check` pass.
 - Synthetic data only; DoH and SAP examples are published documentation
   examples, not real people's data.
 
@@ -724,7 +732,8 @@ four adversarial cases.
 
 - Main: `85445e5` after release PR #212; release 2.0.10 published. Working
   branch synced by merge `0e5b960`; Session 2 batch remains; Session 3 work is
-  in the current commit on the branch with a patch changeset.
+  in initial commit `f3cf3e2` plus the audit-fix follow-up on the branch with
+  a patch changeset.
 - No PR opened; weekly allocation was used by merged PR #207. Keep Africa and
   Middle East batches ready for one consolidated PR in the week of 2026-12-28.
 - Open agent-generated PRs: 0.
@@ -761,7 +770,8 @@ four adversarial cases.
 - UAE trade licence was not added: no national format exists to validate.
 - Turkey keeps generic "national ID" per the recommendation above; residual
   misclassification needs a checksum-valid value and is small but possible.
-  `T.C.` and `TC` are matched; `Match`/`Watch` are not.
+  `T.C.` and `TC` are matched as tokens; `Match`/`Watch` and domain prefixes
+  such as `t.com` are not.
 - Generic "national ID" also remains in the Saudi, UAE and Israel contexts;
   a checksum-valid value next to another country's "national ID" label can
   still be claimed by the higher-priority pattern. No context change was made
@@ -907,9 +917,12 @@ four adversarial cases.
   (2026-12-22).
 - Middle East identifier research and validation (Saudi ID/Iqama and VAT, UAE
   Emirates ID and VAT TRN, Israel Teudat Zehut, Turkey T.C. Kimlik No and
-  context recommendation), all 12 Middle East patterns covered by a 140-test
-  suite, and extended bounded baseline completed on branch (Session 3,
-  2026-12-23).
+  context recommendation), all 12 Middle East patterns covered by a 144-test
+  suite (1 expected-fail residual guard), and extended bounded baseline
+  completed on branch (Session 3, 2026-12-23).
+- Independent audit of Session 3 completed; `T.C.` domain-prefix false context
+  fixed with a negative lookahead, 3 rejection tests and a residual guard
+  added, counts/records and handover hash updated (2026-12-23).
 - Coordination check with the pattern agent branch recorded: India PAN and
   Europe design commits unmerged, no PR, no file overlap; Middle East work did
   not touch their files (2026-12-23).
