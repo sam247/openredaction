@@ -462,6 +462,246 @@ export function validatePAN(pan: string, _context?: string): boolean {
 }
 
 /**
+ * Check digit for the German tax identification number (IdNr), calculated
+ * from the first ten digits with the ELSTER algorithm.
+ *
+ * Internal helper: the ELSTER specification requires that a failed check must
+ * not disclose the correct check digit outside the validator, so this helper
+ * is not exported.
+ *
+ * Reference: ELSTER / Bayerisches Landesamt für Steuern, "Prüfung der Steuer-
+ * und Steueridentifikationsnummer sowie der Ordnungskriterien bei der
+ * Grundsteuer" (Stand 16 November 2026), section 2.2 (algorithm box, p. 8).
+ */
+function germanIdNrCheckDigit(firstTen: string): number {
+  let product = 10;
+
+  for (const char of firstTen) {
+    let sum = (Number(char) + product) % 10;
+    if (sum === 0) {
+      sum = 10;
+    }
+    product = (2 * sum) % 11;
+  }
+
+  const check = 11 - product;
+  return check === 10 ? 0 : check;
+}
+
+/**
+ * German tax identification number (Steueridentifikationsnummer / IdNr)
+ * validator.
+ *
+ * Rules (ELSTER specification, section 2.2):
+ * - exactly eleven digits, contiguous or printed in the official 2-3-3-3 groups;
+ * - no leading zero (leading zeros are reserved for test identification numbers);
+ * - among the first ten digits, exactly one digit occurs twice or three times
+ *   and every other digit occurs at most once;
+ * - three equal digits must never stand at three directly consecutive positions;
+ * - the eleventh digit must equal the ELSTER check digit calculated from the
+ *   first ten digits.
+ *
+ * This is a syntactic check and does not prove that the BZSt issued the number.
+ *
+ * References:
+ * - ELSTER / Bayerisches Landesamt für Steuern, "Prüfung der Steuer- und
+ *   Steueridentifikationsnummer sowie der Ordnungskriterien bei der Grundsteuer"
+ *   (Stand 16 November 2026), section 2.2
+ * - Steueridentifikationsnummerverordnung (StIdV), section 1
+ * - Abgabenordnung (AO), section 139b
+ */
+export function validateGermanTaxId(value: string, _context?: string): boolean {
+  // Accept inline spaces (including NBSP) between the official digit groups.
+  // Hyphens and dots are not official separators and are rejected.
+  const cleaned = value.replace(/[^\S\r\n]/g, "");
+
+  if (!/^\d{11}$/.test(cleaned) || cleaned[0] === "0") {
+    return false;
+  }
+
+  const body = cleaned.slice(0, 10);
+  const counts = new Array<number>(10).fill(0);
+  for (const char of body) {
+    counts[Number(char)]++;
+  }
+
+  let repeatedDigits = 0;
+  for (const count of counts) {
+    if (count > 3) {
+      return false;
+    }
+    if (count === 2 || count === 3) {
+      repeatedDigits++;
+    }
+  }
+
+  if (repeatedDigits !== 1) {
+    return false;
+  }
+
+  // Three identical digits anywhere in the body are allowed only when they
+  // are not all directly consecutive.
+  if (/(\d)\1\1/.test(body)) {
+    return false;
+  }
+
+  return germanIdNrCheckDigit(body) === Number(cleaned[10]);
+}
+
+/**
+ * French social security number (NIR) validator, full 15-character form
+ * (13-character NIR plus 2-digit check key).
+ *
+ * The INSEE XML schema defines the shape as `[0-9]{6}[0-9AB][0-9]{8}` and the
+ * key as `97 - (N mod 97)`, where N is the 13-digit NIR with `A` replaced by
+ * `0` and 1,000,000 subtracted, or `B` replaced by `0` and 2,000,000 subtracted
+ * for Corsica. Leading sex digits, month codes and department semantics are
+ * not validated because official sources leave provisional numbers, special
+ * month codes and the handling of department letters unsettled.
+ *
+ * References:
+ * - INSEE, "Identifiant d'individus : NIR" (XML schema and key formula)
+ * - INSEE, "Numéro d'inscription au répertoire" definition
+ * - Service-Public.fr, "Que signifie le numéro de Sécurité sociale ?"
+ */
+export function validateFrenchSocialSecurity(
+  value: string,
+  _context?: string,
+): boolean {
+  const cleaned = value.replace(/[^\S\r\n]|-/g, "").toUpperCase();
+
+  if (!/^[0-9]{6}[0-9AB][0-9]{8}$/.test(cleaned)) {
+    return false;
+  }
+
+  const body = cleaned.slice(0, 13);
+  const key = cleaned.slice(13);
+
+  let numeric = Number(body.replace(/[AB]/g, "0"));
+  if (body.includes("A")) {
+    numeric -= 1_000_000;
+  } else if (body.includes("B")) {
+    numeric -= 2_000_000;
+  }
+
+  const remainder = ((numeric % 97) + 97) % 97;
+  const expectedKey = String(97 - remainder).padStart(2, "0");
+
+  return key === expectedKey;
+}
+
+/**
+ * Indian Elector Photo Identity Card (EPIC / Voter ID) validator.
+ *
+ * Official structure: ten characters, three letters (Functional Unique Serial
+ * Number code) followed by seven digits (six-digit running serial and one
+ * check digit). The Election Commission of India does not publish the
+ * check-digit algorithm or the FUSN letter ranges, so validation is structural
+ * only.
+ *
+ * Reference: Election Commission of India, Manual on Electoral Rolls,
+ * section 14.4.1.
+ */
+export function validateIndianEPIC(epic: string, _context?: string): boolean {
+  return /^[A-Z]{3}\d{7}$/.test(epic.toUpperCase());
+}
+
+/**
+ * Indian driving licence number validator.
+ *
+ * Supports two official structures:
+ * - current national 16-character format: two-letter state code, two-character
+ *   authority code, issue type N/R/D, four-digit issue year, six-digit serial
+ *   and one check digit;
+ * - legacy Sarathi entry format: two-letter state code, two-digit RTO code,
+ *   four-digit year and seven-digit serial (15 characters, or 16 characters
+ *   with the official hyphen or space).
+ *
+ * Other separator placements are rejected.
+ *
+ * The check-digit algorithm is not published in the cited MoRTH document, so
+ * the final digit is checked as a digit only. State codes, authority codes and
+ * years are not validated semantically.
+ *
+ * References:
+ * - Ministry of Road Transport and Highways, "Required Data Elements for
+ *   Driver's License Card (First Issuance)", field 6 (DL Number)
+ * - Parivahan, "Know Your Driving Licence Status" (entry format note)
+ */
+export function validateIndianDrivingLicense(
+  value: string,
+  _context?: string,
+): boolean {
+  const normalized = value.toUpperCase();
+
+  // Legacy Sarathi entry format: SS + RR + YYYY + seven-digit serial,
+  // contiguous or with the official hyphen or space.
+  if (
+    /^[A-Z]{2}\d{13}$/.test(normalized) ||
+    /^[A-Z]{2}-\d{13}$/.test(normalized) ||
+    /^[A-Z]{2}\d{2}[^\S\r\n]\d{11}$/.test(normalized)
+  ) {
+    return true;
+  }
+
+  // Current national format: SS + authority (2 chars) + N/R/D + year (4) +
+  // serial (6) + check digit (1), contiguous or in the printed VIZ layout
+  // SCACN-yyyy-123456C.
+  return /^[A-Z]{2}[A-Z0-9]{2}[NRD](?:-\d{4}-\d{7}|\d{11})$/.test(normalized);
+}
+
+/**
+ * Indian passport number validator.
+ *
+ * Documented structure: eight characters, one letter followed by seven digits.
+ * No check digit is published. A two-letter and six-digit e-passport number
+ * has been reported in press coverage but is not confirmed by an official
+ * MEA specification, so it is not accepted here.
+ *
+ * References: Government of India receiving forms (Embassy of India, Yerevan;
+ * BRIC BioE3) recorded in docs/pattern-research/missing-identifiers.md.
+ */
+export function validateIndianPassport(
+  passport: string,
+  _context?: string,
+): boolean {
+  return /^[A-Z]\d{7}$/.test(passport.toUpperCase());
+}
+
+/**
+ * Indian ABHA (Ayushman Bharat Health Account) number validator.
+ *
+ * ABHA numbers are randomly generated 14-digit numbers with no published
+ * check digit or internal structure. Only the 14-digit shape is enforced.
+ *
+ * References:
+ * - Ayushman Bharat Digital Mission, ABHA FAQ (14-digit number)
+ * - National Health Authority, ABHA V3 integrator guide (14-digit examples)
+ */
+export function validateIndianABHA(value: string, _context?: string): boolean {
+  const cleaned = value.replace(/[^\S\r\n]|-/g, "");
+
+  return /^\d{14}$/.test(cleaned);
+}
+
+/**
+ * Indian Universal Account Number (UAN, EPFO) validator.
+ *
+ * EPFO documents the UAN as a 12-digit number. An older KYC file-structure
+ * manual states that UANs follow the Verhoeff algorithm, but current official
+ * EPFO pages only confirm the 12-digit format and no current official
+ * specification of a check digit was located; the checksum is therefore not
+ * enforced.
+ *
+ * References:
+ * - EPFO FAQ, "What is the Universal Account Number?"
+ * - EPFO FAQ, "What is UAN?"
+ */
+export function validateIndianUAN(value: string, _context?: string): boolean {
+  return /^\d{12}$/.test(value);
+}
+
+/**
  * Argentina CUIT/CUIL — weighted mod-11 check digit.
  * Prefixes: 20, 23, 24, 27 (people); 30, 33, 34 (legal entities).
  * A result of 10 has no valid check digit and is rejected, matching ARCA's validator.

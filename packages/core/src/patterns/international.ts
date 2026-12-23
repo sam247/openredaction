@@ -4,7 +4,17 @@
  */
 
 import type { PIIPattern } from "../types";
-import { validateAadhaar, validatePAN } from "../validators";
+import {
+  validateAadhaar,
+  validateFrenchSocialSecurity,
+  validateGermanTaxId,
+  validateIndianABHA,
+  validateIndianDrivingLicense,
+  validateIndianEPIC,
+  validateIndianPassport,
+  validateIndianUAN,
+  validatePAN,
+} from "../validators";
 import { africaPatterns } from "./international/africa";
 import { centralAsiaPatterns } from "./international/central-asia";
 import { easternEuropePatterns } from "./international/eastern-europe";
@@ -16,72 +26,68 @@ import { southeastAsiaPatterns } from "./international/southeast-asia";
 // ==================== EUROPE ====================
 
 /**
- * German Tax ID (Steueridentifikationsnummer)
- * Format: 11 digits with checksum
+ * German Tax ID (Steueridentifikationsnummer / IdNr)
+ * Format: 11 digits; the eleventh digit is an ELSTER check digit.
+ * Accepted forms: contiguous 11 digits, or the official 2-3-3-3 digit groups
+ * separated by inline spaces (as printed on the BZSt notification letter).
+ * Hyphens and dots are not official separators and are not matched.
+ * The validator enforces no leading zero, the repeated-digit rule, the
+ * no-three-consecutive-equal-digits rule, the ELSTER check digit and
+ * German/tax context. "Steuernummer" alone is not accepted as context.
  */
 export const GERMAN_TAX_ID: PIIPattern = {
   type: "GERMAN_TAX_ID",
-  regex: /\b(\d{11})\b/g,
+  regex:
+    /(?<!\d(?:[^\S\r\n])*)\b(\d{11}|\d{2}[^\S\r\n]+\d{3}[^\S\r\n]+\d{3}[^\S\r\n]+\d{3})\b(?!(?:[^\S\r\n])*\d)/g,
   placeholder: "[DE_TAX_ID_{n}]",
   priority: 85,
   severity: "high",
-  description: "German Tax Identification Number (Steueridentifikationsnummer)",
+  description:
+    "German Tax Identification Number (Steueridentifikationsnummer / IdNr)",
   validator: (value: string, context: string) => {
-    // Normalize separators
-    const cleaned = value.replace(/[\s\u00A0.-]/g, "");
+    if (!validateGermanTaxId(value)) {
+      return false;
+    }
 
-    // Must be exactly 11 digits after normalization
-    if (!/^\d{11}$/.test(cleaned)) return false;
-
-    // Must be in German/tax context
-    const relevantContext = /steuer|tax|german|deutschland|finanzamt/i.test(
+    // Require German or tax context. Word boundaries keep "Steuernummer" from
+    // unlocking the pattern on its own.
+    return /\b(?:steuer(?:[\s-]?id(?:entifikationsnummer)?)?|identifikationsnummer|id(?:-?nr)|lohnsteuer|elster|bzst|finanzamt|german|deutschland|tax(?:payer)?)\b/i.test(
       context,
     );
-    if (!relevantContext) return false;
-
-    // Checksum validation (simplified - full validation is complex)
-    const digits = cleaned.split("").map(Number);
-
-    // Basic rules: exactly 11 digits, one digit appears 2 or 3 times, others max once
-    const digitCounts = new Map<number, number>();
-    digits.forEach((d) => {
-      digitCounts.set(d, (digitCounts.get(d) || 0) + 1);
-    });
-
-    const counts = Array.from(digitCounts.values());
-    const hasDoubleOrTriple = counts.some((c) => c === 2 || c === 3);
-    const noQuadruple = counts.every((c) => c <= 3);
-
-    return hasDoubleOrTriple && noQuadruple;
   },
 };
 
 /**
- * French Social Security Number (Numéro de Sécurité Sociale)
- * Format: 15 digits (1 sex + 2 year + 2 month + 2 dept + 3 commune + 3 order + 2 key)
+ * French Social Security Number (Numéro de Sécurité Sociale / NIR)
+ * Format: full 15-character NIR with key: 13-character NIR plus a 2-digit
+ * mod-97 key. The 13-character body is sex (1) + year (2) + month (2) +
+ * place of birth (5: dept/commune, DOM dept/commune, or 99 + country) +
+ * order (3). Department 2A/2B (Corsica) is adjusted as defined by INSEE.
+ *
+ * Accepted forms: contiguous 15 characters, or grouped forms with inline
+ * spaces or hyphens between the official groups (including the INSEE example
+ * shape `1 21 12 77 131 232 - 50`). Line breaks end a number. The validator
+ * enforces the INSEE XML shape and key only; leading digits, month codes and
+ * department letters are left as documented open questions.
  */
 export const FRENCH_SOCIAL_SECURITY: PIIPattern = {
   type: "FRENCH_SOCIAL_SECURITY",
-  regex: /\b([12]\s?\d{2}\s?\d{2}\s?\d{2}\s?\d{3}\s?\d{3}\s?\d{2})\b/g,
+  regex:
+    /(?<!\d(?:[^\S\r\n]|-)*)\b(\d(?:[^\S\r\n]*(?:-[^\S\r\n]*)?)\d{2}(?:[^\S\r\n]*(?:-[^\S\r\n]*)?)\d{2}(?:[^\S\r\n]*(?:-[^\S\r\n]*)?)\d[0-9AB](?:[^\S\r\n]*(?:-[^\S\r\n]*)?)\d{3}(?:[^\S\r\n]*(?:-[^\S\r\n]*)?)\d{3}(?:[^\S\r\n]*(?:-[^\S\r\n]*)?)\d{2})\b(?!(?:[^\S\r\n]|-)*\d)/gi,
   placeholder: "[FR_SSN_{n}]",
   priority: 90,
   severity: "high",
-  description: "French Social Security Number",
-  validator: (value: string, _context: string) => {
-    const cleaned = value.replace(/\s/g, "");
+  description: "French Social Security Number (NIR)",
+  validator: (value: string, context: string) => {
+    if (!validateFrenchSocialSecurity(value)) {
+      return false;
+    }
 
-    // Must start with 1 or 2 (sex)
-    if (!/^[12]/.test(cleaned)) return false;
-
-    // Year (positions 2-3) should be valid
-    const year = parseInt(cleaned.substring(1, 3));
-    if (year > 99) return false;
-
-    // Month (positions 4-5) should be 01-12 or special codes
-    const month = parseInt(cleaned.substring(3, 5));
-    if (month < 1 || month > 20) return false; // 20 allows for special codes
-
-    return true;
+    // The key rejects about 96% of arbitrary 15-digit strings; require a
+    // French or social-security context to keep false positives low.
+    return /\bnir\b|s[eé]curit[eé][\s-]?sociale|social[\s-]?security|num[eé]ro\s+d[eu]\s+s[eé]curit[eé]|insee|\bcpam\b|\bameli\b|assurance[\s-]?maladie|caisse\s+primaire|french|france|fran[cç]ais/i.test(
+      context,
+    );
   },
 };
 
@@ -372,6 +378,146 @@ export const INDIAN_PAN: PIIPattern = {
         context,
       );
     return relevantContext;
+  },
+};
+
+/**
+ * Indian Elector Photo Identity Card (EPIC / Voter ID) number
+ * Format: 3 letters (Functional Unique Serial Number code) + 6-digit serial
+ * + 1 check digit. The Election Commission of India does not publish the
+ * check-digit algorithm or FUSN letter ranges, so validation is structural.
+ */
+export const INDIAN_EPIC: PIIPattern = {
+  type: "INDIAN_EPIC",
+  regex: /\b([A-Z]{3}\d{7})\b/gi,
+  placeholder: "[IN_EPIC_{n}]",
+  priority: 90,
+  severity: "high",
+  description: "Indian Voter ID / Elector Photo Identity Card (EPIC) number",
+  validator: (value: string, context: string) => {
+    if (!validateIndianEPIC(value)) {
+      return false;
+    }
+
+    // "EPIC" is also an ordinary English word. The acronym is accepted in
+    // uppercase, and lowercase "epic" only with a label ("epic no.",
+    // "epic:"); other voter/India context is accepted in any case.
+    return (
+      /\bEPIC\b/.test(context) ||
+      /\bepic\s*(?:card|number|no\.?|id)\b|\bepic\s*[:=]|photo\s+identity\s+card|\bvoter\b|\belector(?:al)?\b|election\s+commission|\bindia(?:n)?\b|मतदाता/i.test(
+        context,
+      )
+    );
+  },
+};
+
+/**
+ * Indian Driving Licence number
+ * Formats:
+ * - current national 16-character format: state code (2 letters) + authority
+ *   code (2 chars) + issue type N/R/D + year (4 digits) + serial (6 digits) +
+ *   check digit (1 digit); printed on VIZ as SCACN-yyyy-123456C;
+ * - legacy Sarathi entry format: SS RR YYYY NNNNNNN (15 characters, or 16
+ *   characters with a hyphen after the state code or a space after the RTO
+ *   code, as accepted by Parivahan).
+ * The checksum algorithm is not published, so the final digit is validated as
+ * a digit only. Detection requires driving-licence or India context; bare
+ * "DL-..." does not unlock the pattern on its own.
+ */
+export const INDIAN_DRIVING_LICENSE: PIIPattern = {
+  type: "INDIAN_DRIVING_LICENSE",
+  regex:
+    /\b([A-Z]{2}[A-Z0-9]{2}[NRD](?:-\d{4}-\d{7}|\d{11})|[A-Z]{2}-\d{2}\d{11}|[A-Z]{2}\d{2}[^\S\r\n]\d{11}|[A-Z]{2}\d{13})\b/gi,
+  placeholder: "[IN_DL_{n}]",
+  priority: 90,
+  severity: "high",
+  description: "Indian Driving Licence Number",
+  validator: (value: string, context: string) => {
+    if (!validateIndianDrivingLicense(value)) {
+      return false;
+    }
+
+    return /driving[\s-]?licen[cs]e|driver'?s?\s+licen[cs]e|driving[\s-]?permit|motor\s+driving|\bparivahan\b|\bsarathi\b|\brto\b|\bd\.?l\.?\s*(?:no\.?|number|#|[:=])|\bindia(?:n)?\b/i.test(
+      context,
+    );
+  },
+};
+
+/**
+ * Indian Passport Number
+ * Format: 1 letter + 7 digits (documented on Indian government receiving
+ * forms). No public checksum. Detection requires passport context; the name
+ * of the country alone is not enough. A reported two-letter, six-digit
+ * e-passport format is not confirmed by an official MEA specification and is
+ * not covered.
+ */
+export const INDIAN_PASSPORT: PIIPattern = {
+  type: "INDIAN_PASSPORT",
+  regex: /\b([A-Z]\d{7})\b/gi,
+  placeholder: "[IN_PASSPORT_{n}]",
+  priority: 90,
+  severity: "high",
+  description: "Indian Passport Number",
+  validator: (value: string, context: string) => {
+    if (!validateIndianPassport(value)) {
+      return false;
+    }
+
+    return /\bpassport\b|travel\s+document|पासपोर्ट/i.test(context);
+  },
+};
+
+/**
+ * Indian ABHA (Ayushman Bharat Health Account) Number
+ * Format: 14-digit random number. Official documents show it contiguous, in
+ * the ABDM deck's 4-4-4-2 grouping (`0000-1111-2222-33`) and in the ABHA V3
+ * integrator guide's 2-4-4-4 grouping (`91-1601-4548-XXXX`). Hyphens or inline
+ * spaces are accepted between those groups. There is no published checksum,
+ * so validation checks the 14-digit shape only. Detection requires ABHA,
+ * Ayushman Bharat, ABDM or health-account context.
+ */
+export const INDIAN_ABHA: PIIPattern = {
+  type: "INDIAN_ABHA",
+  regex:
+    /(?<!\d(?:[^\S\r\n]|-)*)\b(\d{14}|\d{2}(?:[^\S\r\n]|-)\d{4}(?:[^\S\r\n]|-)\d{4}(?:[^\S\r\n]|-)\d{4}|\d{4}(?:[^\S\r\n]|-)\d{4}(?:[^\S\r\n]|-)\d{4}(?:[^\S\r\n]|-)\d{2})\b(?!(?:[^\S\r\n]|-)*\d)/g,
+  placeholder: "[IN_ABHA_{n}]",
+  priority: 90,
+  severity: "high",
+  description: "Indian ABHA (Ayushman Bharat Health Account) Number",
+  validator: (value: string, context: string) => {
+    if (!validateIndianABHA(value)) {
+      return false;
+    }
+
+    return /\babha\b|ayushman\s+bharat|\babdm\b|\bnha\b|health[\s-]?account|health[\s-]?id|digital\s+health/i.test(
+      context,
+    );
+  },
+};
+
+/**
+ * Indian Universal Account Number (UAN, EPFO)
+ * Format: 12 digits. EPFO documents the UAN as a 12-digit number with no
+ * published internal structure in its current FAQ. An older KYC manual states
+ * a Verhoeff check, but no current official specification was located, so the
+ * checksum is not enforced. Detection requires UAN/EPFO/provident-fund
+ * context.
+ */
+export const INDIAN_UAN: PIIPattern = {
+  type: "INDIAN_UAN",
+  regex: /\b(\d{12})\b/g,
+  placeholder: "[IN_UAN_{n}]",
+  priority: 85,
+  severity: "high",
+  description: "Indian Universal Account Number (UAN, EPFO)",
+  validator: (value: string, context: string) => {
+    if (!validateIndianUAN(value)) {
+      return false;
+    }
+
+    return /\buan\b|universal\s+account|\bepfo\b|\bepf\b|provident\s+fund|\bpf\b/i.test(
+      context,
+    );
   },
 };
 
@@ -781,6 +927,11 @@ export const internationalPatterns: PIIPattern[] = [
   // Asia-Pacific
   INDIAN_AADHAAR,
   INDIAN_PAN,
+  INDIAN_EPIC,
+  INDIAN_DRIVING_LICENSE,
+  INDIAN_PASSPORT,
+  INDIAN_ABHA,
+  INDIAN_UAN,
   AUSTRALIAN_MEDICARE,
   AUSTRALIAN_TFN,
   SINGAPORE_NRIC,
