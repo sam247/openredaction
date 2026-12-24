@@ -607,6 +607,192 @@ export function validateFrenchSocialSecurity(
 }
 
 /**
+ * Dutch Burgerservicenummer (BSN) validator.
+ *
+ * Rules:
+ * - exactly nine digits, contiguous, with no separators;
+ * - the 11-proof: 9*d0 + 8*d1 + ... + 2*d7 - d8 must be divisible by 11;
+ * - the first three digits must contain at least one non-zero digit.
+ *
+ * Leading zeros are allowed. Official Dutch sources state that a BSN can
+ * begin with one or more zeros and that an 8-digit BSN is padded with a
+ * leading zero. Rejecting all leading zeros would miss valid BSNs. The
+ * Belastingdienst rule requiring at least one non-zero digit among the first
+ * three positions rejects 000... values such as 000000000.
+ *
+ * References:
+ * - RvIG, Logisch Ontwerp BSN 2025.Q4 (11 November 2025), section I.2.3
+ * - Belastingdienst, Gegevensspecificaties aangifte loonheffingen 2026/2027
+ * - NederlandWereldwijd, "Over het burgerservicenummer (BSN) in het buitenland"
+ * - Rijksoverheid, "Hoe kom ik aan een burgerservicenummer (bsn)?"
+ */
+export function validateDutchBSN(value: string, _context?: string): boolean {
+  if (!/^\d{9}$/.test(value)) {
+    return false;
+  }
+
+  if (value.startsWith("000")) {
+    return false;
+  }
+
+  let sum = 0;
+  for (let i = 0; i < 8; i++) {
+    sum += Number(value[i]) * (9 - i);
+  }
+  sum -= Number(value[8]);
+
+  return sum % 11 === 0;
+}
+
+/**
+ * Calendar-date helper for the Polish PESEL validator. Kept separate from
+ * other shared date helpers to avoid changing unrelated validators.
+ */
+function isValidPeselCalendarDate(
+  year: number,
+  month: number,
+  day: number,
+): boolean {
+  if (month < 1 || month > 12 || day < 1) {
+    return false;
+  }
+
+  const isLeapYear = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const daysInMonth = [
+    31,
+    isLeapYear ? 29 : 28,
+    31,
+    30,
+    31,
+    30,
+    31,
+    31,
+    30,
+    31,
+    30,
+    31,
+  ];
+
+  return day <= daysInMonth[month - 1];
+}
+
+/**
+ * Polish PESEL validator.
+ *
+ * Official rules:
+ * - exactly eleven digits, contiguous, with no separators;
+ * - positions 1-6 encode the birth date: two-digit year, month with century
+ *   offset, and day;
+ * - month offsets: 1800-1899 +80, 1900-1999 +0, 2000-2099 +20,
+ *   2100-2199 +40, 2200-2299 +60 (the last two ranges appear in the
+ *   official gov.pl service table; the Act text lists the first three);
+ * - the encoded date must be a valid Gregorian calendar date, including leap
+ *   years (1800, 1900, 2100 and 2200 are not leap years; 2000 is);
+ * - positions 1-10 weighted by 1,3,7,9,1,3,7,9,1,3; the check digit is
+ *   (10 - (sum mod 10)) mod 10, so a zero sum digit gives check digit 0;
+ * - position 10 encodes sex and may be any digit (0-9 are all valid);
+ *   checking consistency with another sex field is outside this validator.
+ *
+ * This is a syntactic check and does not prove that the Polish authority
+ * issued the number.
+ *
+ * References:
+ * - Ustawa z dnia 24 września 2010 r. o ewidencji ludności, article 15(2)
+ *   (consolidated text, 2025)
+ * - Rozporządzenie Ministra Spraw Wewnętrznych z dnia 4 stycznia 2012 r.
+ *   w sprawie nadania lub zmiany numeru PESEL, section 7 (weights and check digit)
+ * - gov.pl, "Czym jest numer PESEL" (updated 18 March 2026), month-offset table
+ */
+export function validatePolishPESEL(value: string, _context?: string): boolean {
+  if (!/^\d{11}$/.test(value)) {
+    return false;
+  }
+
+  const yearSuffix = Number(value.slice(0, 2));
+  const encodedMonth = Number(value.slice(2, 4));
+  const day = Number(value.slice(4, 6));
+
+  let century: number;
+  let month: number;
+
+  if (encodedMonth >= 81 && encodedMonth <= 92) {
+    century = 1800;
+    month = encodedMonth - 80;
+  } else if (encodedMonth >= 1 && encodedMonth <= 12) {
+    century = 1900;
+    month = encodedMonth;
+  } else if (encodedMonth >= 21 && encodedMonth <= 32) {
+    century = 2000;
+    month = encodedMonth - 20;
+  } else if (encodedMonth >= 41 && encodedMonth <= 52) {
+    century = 2100;
+    month = encodedMonth - 40;
+  } else if (encodedMonth >= 61 && encodedMonth <= 72) {
+    century = 2200;
+    month = encodedMonth - 60;
+  } else {
+    return false;
+  }
+
+  if (!isValidPeselCalendarDate(century + yearSuffix, month, day)) {
+    return false;
+  }
+
+  const weights = [1, 3, 7, 9, 1, 3, 7, 9, 1, 3];
+  let sum = 0;
+  for (let i = 0; i < 10; i++) {
+    sum += Number(value[i]) * weights[i];
+  }
+
+  const expectedCheckDigit = (10 - (sum % 10)) % 10;
+  return Number(value[10]) === expectedCheckDigit;
+}
+
+const SPANISH_NIF_LETTERS = "TRWAGMYFPDXBNJZSQVHLCKE";
+
+/**
+ * Spanish DNI/NIE (personal NIF) validator.
+ *
+ * Rules (Ministerio del Interior; Agencia Tributaria):
+ * - DNI/NIF: eight digits (leading zeros are allowed) plus one control letter;
+ * - NIE: X, Y or Z, seven digits, and one control letter;
+ * - replace X/Y/Z with 0/1/2 for an NIE, divide the eight-digit number by 23,
+ *   and take the letter at that remainder from TRWAGMYFPDXBNJZSQVHLCKE;
+ * - the format is contiguous: spaces and hyphens are not part of the official
+ *   DNI or NIE format.
+ *
+ * NIF K/L/M issued by the Agencia Tributaria for individuals without a DNI or
+ * NIE has a different mixed format and is not covered here. Legacy 10-character
+ * NIE cards are not covered; the current official format is nine characters.
+ *
+ * References:
+ * - Ministerio del Interior, "Cálculo del dígito de control del NIF/NIE"
+ * - Agencia Tributaria, "Personas físicas" (Modelo 036 guide, NIF composition)
+ * - Agencia Tributaria, "Cómo identificarte mediante número de DNI o NIE"
+ */
+export function validateSpanishDNI(value: string, _context?: string): boolean {
+  const normalized = value.toUpperCase();
+
+  if (!/^(?:\d{8}|[XYZ]\d{7})[A-Z]$/.test(normalized)) {
+    return false;
+  }
+
+  const body = normalized.slice(0, 8);
+  const letter = normalized[8];
+  const numeric =
+    body[0] === "X"
+      ? `0${body.slice(1)}`
+      : body[0] === "Y"
+        ? `1${body.slice(1)}`
+        : body[0] === "Z"
+          ? `2${body.slice(1)}`
+          : body;
+
+  const expectedLetter = SPANISH_NIF_LETTERS[Number(numeric) % 23];
+  return letter === expectedLetter;
+}
+
+/**
  * Indian Elector Photo Identity Card (EPIC / Voter ID) validator.
  *
  * Official structure: ten characters, three letters (Functional Unique Serial

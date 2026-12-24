@@ -6,6 +6,7 @@
 import type { PIIPattern } from "../types";
 import {
   validateAadhaar,
+  validateDutchBSN,
   validateFrenchSocialSecurity,
   validateGermanTaxId,
   validateIndianABHA,
@@ -14,6 +15,8 @@ import {
   validateIndianPassport,
   validateIndianUAN,
   validatePAN,
+  validatePolishPESEL,
+  validateSpanishDNI,
 } from "../validators";
 import { africaPatterns } from "./international/africa";
 import { centralAsiaPatterns } from "./international/central-asia";
@@ -92,40 +95,31 @@ export const FRENCH_SOCIAL_SECURITY: PIIPattern = {
 };
 
 /**
- * Spanish DNI/NIE (Documento Nacional de Identidad / Número de Identidad de Extranjero)
- * Format: 8 digits + 1 letter OR Letter + 7 digits + 1 letter
+ * Spanish DNI/NIE (Documento Nacional de Identidad / Número de Identidad de
+ * Extranjero), which is the personal NIF for Spanish nationals and foreign
+ * residents. Format: 8 digits + 1 control letter, or X/Y/Z + 7 digits + 1
+ * control letter. Leading zeros are allowed in DNI numbers. Official formats
+ * are contiguous; spaces, hyphens and dots are not accepted. The mod-23
+ * control letter and the NIE X/Y/Z mapping are enforced by
+ * validateSpanishDNI. Detection requires DNI, NIE, NIF, Spanish or tax/interior
+ * context because the check letter alone rejects only 22 of 23 letters.
  */
 export const SPANISH_DNI: PIIPattern = {
   type: "SPANISH_DNI",
-  regex: /\b([0-9]{8}[-\s]?[A-Z]|[XYZ][-\s]?[0-9]{7}[-\s]?[A-Z])\b/gi,
+  regex:
+    /(?<!\d(?:[^\S\r\n\u2028\u2029]|-)*)\b([0-9]{8}[A-Z]|[XYZ][0-9]{7}[A-Z])\b(?!(?:[^\S\r\n\u2028\u2029]|-)*\d)/gi,
   placeholder: "[ES_DNI_{n}]",
   priority: 90,
   severity: "high",
-  description: "Spanish National ID (DNI) or Foreigner ID (NIE)",
-  validator: (value: string, _context: string) => {
-    const cleaned = value.replace(/[-\s]/g, "").toUpperCase();
-    const letters = "TRWAGMYFPDXBNJZSQVHLCKE";
-
-    let numbers: string;
-    let letter: string;
-
-    if (/^[XYZ]/.test(cleaned)) {
-      // NIE format
-      numbers = cleaned.substring(1, 8);
-      letter = cleaned[8];
-      // Replace X, Y, Z with 0, 1, 2 for calculation
-      const prefix = cleaned[0] === "X" ? "0" : cleaned[0] === "Y" ? "1" : "2";
-      numbers = prefix + numbers;
-    } else {
-      // DNI format
-      numbers = cleaned.substring(0, 8);
-      letter = cleaned[8];
+  description: "Spanish National ID or Foreigner ID (DNI/NIE, personal NIF)",
+  validator: (value: string, context: string) => {
+    if (!validateSpanishDNI(value)) {
+      return false;
     }
 
-    const num = parseInt(numbers);
-    const expectedLetter = letters[num % 23];
-
-    return letter === expectedLetter;
+    return /\b(?:dni|nie|nif)\b|documento\s+nacional\s+de\s+identidad|n[uú]mero\s+de\s+identidad\s+de\s+extranjero|n[uú]mero\s+de\s+identificaci[oó]n\s+fiscal|identificaci[oó]n\s+fiscal|\bspanish\b|\bspain\b|espa[nñ]a|espa[nñ]ol(?:a)?|\bministerio\s+del\s+interior\b|\bagencia\s+tributaria\b/i.test(
+      context,
+    );
   },
 };
 
@@ -244,73 +238,58 @@ export const ITALIAN_FISCAL_CODE: PIIPattern = {
 
 /**
  * Dutch BSN (Burgerservicenummer)
- * Format: 9 digits with checksum (11-proof)
+ * Format: 9 contiguous digits with the official 11-proof (weights 9..2 on the
+ * first eight digits and -1 on the last digit; the total is divisible by 11).
+ * Leading zeros are valid: official Dutch guidance says a BSN can begin with
+ * one or more zeros and that an 8-digit BSN is padded with a leading zero.
+ * The first three digits must contain a non-zero digit (Belastingdienst), so
+ * 000... values are rejected. Detection requires BSN, Dutch or Netherlands
+ * context.
  */
 export const DUTCH_BSN: PIIPattern = {
   type: "DUTCH_BSN",
-  regex: /\b(\d{9})\b/g,
+  regex:
+    /(?<!\d(?:[^\S\r\n\u2028\u2029]|-)*)\b(\d{9})\b(?!(?:[^\S\r\n\u2028\u2029]|-)*\d)/g,
   placeholder: "[NL_BSN_{n}]",
   priority: 90,
   severity: "high",
   description: "Dutch Citizen Service Number (BSN)",
   validator: (value: string, context: string) => {
-    // Normalize separators
-    const cleaned = value.replace(/[\s\u00A0.-]/g, "");
+    if (!validateDutchBSN(value)) {
+      return false;
+    }
 
-    // Must be exactly 9 digits after normalization
-    if (!/^\d{9}$/.test(cleaned)) return false;
-
-    // Must be in Dutch context
-    const relevantContext = /bsn|dutch|netherlands|nederland|burger/i.test(
+    return /\bbsn\b|burgerservicenummer|burger\s*service\s*nummer|\bsofi(?:nummer)?\b|\bdutch\b|\bnetherlands\b|\bnederland(?:s)?\b|\bbelastingdienst\b|\brvig\b|\bsvb\b|\bcitizen\s+service\s+number\b/i.test(
       context,
     );
-    if (!relevantContext) return false;
-
-    // 11-proof checksum
-    const digits = cleaned.split("").map(Number);
-    let sum = 0;
-    for (let i = 0; i < 8; i++) {
-      sum += digits[i] * (9 - i);
-    }
-    sum -= digits[8]; // Last digit is subtracted
-
-    return sum % 11 === 0;
   },
 };
 
 /**
  * Polish PESEL
- * Format: 11 digits (birthdate + serial + sex + checksum)
+ * Format: 11 contiguous digits: birth date (YY, encoded month with century
+ * offset, DD), four-digit serial with sex on the last digit, and one check
+ * digit under weights 1,3,7,9,1,3,7,9,1,3. The month offsets decode 1800-1899
+ * (+80), 1900-1999 (0), 2000-2099 (+20), 2100-2199 (+40) and 2200-2299 (+60),
+ * and the encoded date must be a valid Gregorian date. Detection requires
+ * PESEL, Polish or Poland context.
  */
 export const POLISH_PESEL: PIIPattern = {
   type: "POLISH_PESEL",
-  regex: /\b(\d{11})\b/g,
+  regex:
+    /(?<!\d(?:[^\S\r\n\u2028\u2029]|-)*)\b(\d{11})\b(?!(?:[^\S\r\n\u2028\u2029]|-)*\d)/g,
   placeholder: "[PL_PESEL_{n}]",
   priority: 90,
   severity: "high",
   description: "Polish National Identification Number (PESEL)",
   validator: (value: string, context: string) => {
-    // Normalize separators
-    const cleaned = value.replace(/[\s\u00A0.-]/g, "");
-
-    // Must be exactly 11 digits after normalization
-    if (!/^\d{11}$/.test(cleaned)) return false;
-
-    // Must be in Polish context
-    const relevantContext = /pesel|polish|poland|polska/i.test(context);
-    if (!relevantContext) return false;
-
-    // Checksum validation
-    const weights = [1, 3, 7, 9, 1, 3, 7, 9, 1, 3];
-    const digits = cleaned.split("").map(Number);
-
-    let sum = 0;
-    for (let i = 0; i < 10; i++) {
-      sum += digits[i] * weights[i];
+    if (!validatePolishPESEL(value)) {
+      return false;
     }
 
-    const checkDigit = (10 - (sum % 10)) % 10;
-    return checkDigit === digits[10];
+    return /\bpesel\b|\bpolish\b|\bpoland\b|\bpolska\b|(?:powszechny\s+elektroniczny\s+system\s+)?ewidencji\s+ludno[sś]ci/i.test(
+      context,
+    );
   },
 };
 
