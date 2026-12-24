@@ -4,6 +4,7 @@
  */
 
 import type { PIIPattern } from "../../types";
+import { validateNewZealandIRD } from "../../validators";
 
 /**
  * New Zealand Driver License Number
@@ -25,20 +26,27 @@ export const NEW_ZEALAND_DRIVER_LICENSE: PIIPattern = {
 
 /**
  * New Zealand IRD Number (Tax ID)
- * Format: 8-9 digits with check digit
+ * Format: 8 or 9 digits — a 7- or 8-digit base number plus a trailing check
+ * digit; eight-digit numbers take a leading zero in nine-digit fields.
+ * Inland Revenue validates the 10,000,000-200,000,000 range and the modulus
+ * 11 check digit (primary weights 3, 2, 7, 6, 5, 4, 3, 2; secondary weights
+ * 7, 4, 3, 2, 5, 2, 7, 6 when the check digit would be 10). Both compact and
+ * grouped (49-091-850, 136-410-132) forms are accepted after an IRD label.
  */
 export const NEW_ZEALAND_IRD: PIIPattern = {
   type: "NEW_ZEALAND_IRD",
-  regex: /\bIRD[-\s]?(?:NO|NUM|NUMBER)?[-\s]?[:#]?\s*(\d{8,9})\b/gi,
+  regex:
+    /\bIRD[-\s]?(?:NO|NUM|NUMBER)?[-\s]?[:#]?\s*(\d{8,9}|\d{2,3}[-\s]\d{3}[-\s]\d{3})\b/gi,
   placeholder: "[NZ_IRD_{n}]",
   priority: 90,
   severity: "high",
-  description: "New Zealand IRD Number (Tax ID)",
+  description: "New Zealand IRD Number (Tax ID, 8 or 9 digits)",
   validator: (value: string, context: string) => {
-    const len = value.length;
-    if (len !== 8 && len !== 9) return false;
+    if (!validateNewZealandIRD(value)) {
+      return false;
+    }
 
-    return /new\s?zealand|nz|ird|tax|inland\s?revenue/i.test(context);
+    return /new\s?zealand|\bnz\b|\bird\b|tax|inland\s?revenue/i.test(context);
   },
 };
 

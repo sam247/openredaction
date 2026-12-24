@@ -4,8 +4,8 @@
  *
  * Every measurement runs in an isolated Node process with a V8 heap limit and
  * a hard kill timeout. The baseline reports relative scaling across input
- * sizes and presets, per-detector cost for African and Middle East patterns,
- * adversarial regex inputs and failure behaviour. A timed-out or failed case
+ * sizes and presets, per-detector cost for African, Middle East and
+ * Asia-Pacific patterns, adversarial regex inputs and failure behaviour. A timed-out or failed case
  * is reported and makes the script exit non-zero.
  *
  * Usage (from the repository root):
@@ -46,6 +46,12 @@ const MIDDLE_EAST_TYPES = [
   "OMAN_CIVIL_ID",
   "JORDAN_NATIONAL_ID",
   "LEBANON_NATIONAL_ID",
+];
+const ASIA_PACIFIC_TYPES = [
+  "JAPANESE_MY_NUMBER",
+  "JAPANESE_CORPORATE_NUMBER",
+  "NEW_ZEALAND_IRD",
+  "INDONESIA_NIK",
 ];
 const DETECTOR_CANDIDATES = 500;
 
@@ -101,6 +107,13 @@ const DETECTOR_FIXTURES = {
     label: "Lebanon national ID: ",
     value: "1234567",
   },
+  JAPANESE_MY_NUMBER: { label: "My Number: ", value: "123456789018" },
+  JAPANESE_CORPORATE_NUMBER: {
+    label: "Corporate Number: ",
+    value: "8700110005901",
+  },
+  NEW_ZEALAND_IRD: { label: "IRD number: ", value: "49091850" },
+  INDONESIA_NIK: { label: "Indonesia NIK: ", value: "3101011505980001" },
 };
 
 const ADVERSARIAL_CASES = [
@@ -126,6 +139,12 @@ const ADVERSARIAL_CASES = [
     name: "middle-east-near-miss-ids-1250",
     specKind: "middle-east-near-miss",
     repeats: 1250,
+    preset: "government",
+  },
+  {
+    name: "asia-pacific-near-miss-ids-1000",
+    specKind: "asia-pacific-near-miss",
+    repeats: 1000,
     preset: "government",
   },
 ];
@@ -237,6 +256,14 @@ async function runAdversarial(core, job) {
       "TC Kimlik No: 12345678901",
       "UAE VAT number: 100000000000004",
       "Saudi VAT number: 300000000000004",
+    ].join("\n")}\n`;
+    text = line.repeat(job.repeats);
+  } else if (job.specKind === "asia-pacific-near-miss") {
+    const line = `${[
+      "My Number: 123456789010",
+      "Corporate Number: 8700110005902",
+      "IRD number: 49091851",
+      "Indonesia NIK: 4101011505980001",
     ].join("\n")}\n`;
     text = line.repeat(job.repeats);
   } else {
@@ -478,7 +505,7 @@ function main() {
     }
   }
 
-  for (const types of [AFRICA_TYPES, MIDDLE_EAST_TYPES]) {
+  for (const types of [AFRICA_TYPES, MIDDLE_EAST_TYPES, ASIA_PACIFIC_TYPES]) {
     for (const type of types) {
       const result = runIsolated({
         kind: "detector",
@@ -519,6 +546,10 @@ function main() {
   printDetectors(
     detectors.filter((row) => MIDDLE_EAST_TYPES.includes(row.type)),
     "Middle East detectors",
+  );
+  printDetectors(
+    detectors.filter((row) => ASIA_PACIFIC_TYPES.includes(row.type)),
+    "Asia-Pacific detectors",
   );
   printAdversarial(adversarial);
 

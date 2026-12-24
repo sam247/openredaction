@@ -4,7 +4,11 @@
  */
 
 import type { PIIPattern } from "../types";
-import { validateAadhaar } from "../validators";
+import {
+  validateAadhaar,
+  validateJapaneseCorporateNumber,
+  validateJapaneseMyNumber,
+} from "../validators";
 import { africaPatterns } from "./international/africa";
 import { centralAsiaPatterns } from "./international/central-asia";
 import { easternEuropePatterns } from "./international/eastern-europe";
@@ -448,37 +452,54 @@ export const SINGAPORE_NRIC: PIIPattern = {
 };
 
 /**
- * Japanese My Number
- * Format: 12 digits with checksum
+ * Japanese My Number (individual number)
+ * Format: 12 digits — an 11-digit number followed by a trailing check digit.
+ * The check digit follows Ordinance No. 85 of 2014, Article 5 (weights
+ * 6, 5, 4, 3, 2, 7, 6, 5, 4, 3, 2 from the left; remainder 0 or 1 gives 0).
+ * The separate 13-digit Corporate Number has the check digit first; see
+ * JAPANESE_CORPORATE_NUMBER. Shape and checksum only.
  */
 export const JAPANESE_MY_NUMBER: PIIPattern = {
   type: "JAPANESE_MY_NUMBER",
-  regex: /\b(\d{4}\s?\d{4}\s?\d{4})\b/g,
+  regex: /(?<!\w)(?<!\d\s?)(\d{4}\s?\d{4}\s?\d{4})(?!\w)(?!\s?\d)/g,
   placeholder: "[JP_MY_NUMBER_{n}]",
   priority: 95,
   severity: "high",
-  description: "Japanese My Number",
+  description: "Japanese My Number (individual number, 12 digits)",
   validator: (value: string, context: string) => {
-    const cleaned = value.replace(/\s/g, "");
-
-    // Must be in Japanese context
-    const relevantContext = /my.number|japan|japanese|マイナンバー/i.test(
-      context,
-    );
-    if (!relevantContext) return false;
-
-    // Checksum validation (Luhn-like)
-    const digits = cleaned.split("").map(Number);
-    const weights = [1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1];
-
-    let sum = 0;
-    for (let i = 0; i < 11; i++) {
-      const product = digits[i] * weights[i];
-      sum += Math.floor(product / 10) + (product % 10);
+    if (!validateJapaneseMyNumber(value)) {
+      return false;
     }
 
-    const checkDigit = (10 - (sum % 10)) % 10;
-    return checkDigit === digits[11];
+    // Must be in Japanese My Number context.
+    return /my[\s.-]?number|japan(?:ese)?|マイナンバー|個人番号/i.test(context);
+  },
+};
+
+/**
+ * Japanese Corporate Number (法人番号)
+ * Format: 13 digits — a one-digit check digit followed by a 12-digit base
+ * number (the reverse layout of the 12-digit My Number, whose check digit is
+ * last). The check digit follows Cabinet Order No. 155 of 2014, Article 35
+ * and Ministry of Finance Ordinance No. 70 of 2014, Article 2: weights
+ * alternate 1, 2 from the right of the base; check digit = 9 - (sum mod 9);
+ * it is always 1 to 9. The Corporate Number is a public identifier, so
+ * detection requires an explicit label.
+ */
+export const JAPANESE_CORPORATE_NUMBER: PIIPattern = {
+  type: "JAPANESE_CORPORATE_NUMBER",
+  regex:
+    /(?:\b(?:corporate\s*number|houjin[\s-]?bangou)|法人番号)[-:\s#]*?(\d(?:[-\s]?\d{4}){3})\b/gi,
+  placeholder: "[JP_CORPORATE_NUMBER_{n}]",
+  priority: 85,
+  severity: "medium",
+  description: "Japanese Corporate Number (法人番号, 13 digits)",
+  validator: (value: string, context: string) => {
+    if (!validateJapaneseCorporateNumber(value)) {
+      return false;
+    }
+
+    return /corporate\s*number|houjin|hojin|法人番号/i.test(context);
   },
 };
 
@@ -751,6 +772,7 @@ export const internationalPatterns: PIIPattern[] = [
   AUSTRALIAN_TFN,
   SINGAPORE_NRIC,
   JAPANESE_MY_NUMBER,
+  JAPANESE_CORPORATE_NUMBER,
   SOUTH_KOREAN_RRN,
 
   // Americas

@@ -12,9 +12,13 @@ import {
   validateEmail,
   validateEmiratesID,
   validateIBAN,
+  validateIndonesiaNIK,
   validateIsraelID,
+  validateJapaneseCorporateNumber,
+  validateJapaneseMyNumber,
   validateLuhn,
   validateName,
+  validateNewZealandIRD,
   validateNHS,
   validateNINO,
   validatePeruRUC,
@@ -507,6 +511,109 @@ describe("Validators", () => {
       expect(validateTurkeyID("02345678901")).toBe(false);
       expect(validateTurkeyID("1234567895")).toBe(false);
       expect(validateTurkeyID("123456789500")).toBe(false);
+    });
+  });
+
+  describe("validateJapaneseMyNumber", () => {
+    it("should validate 12-digit My Numbers with the ordinance No. 85 check digit", () => {
+      expect(validateJapaneseMyNumber("123456789018")).toBe(true);
+      expect(validateJapaneseMyNumber("621498320257")).toBe(true);
+      expect(validateJapaneseMyNumber("6214 9832 0257")).toBe(true);
+      expect(validateJapaneseMyNumber("110000000000")).toBe(true);
+      expect(validateJapaneseMyNumber("100000100000")).toBe(true);
+    });
+
+    it("should reject wrong check digits and lengths", () => {
+      expect(validateJapaneseMyNumber("123456789010")).toBe(false);
+      expect(validateJapaneseMyNumber("123456789019")).toBe(false);
+      expect(validateJapaneseMyNumber("110000000001")).toBe(false);
+      expect(validateJapaneseMyNumber("100000100001")).toBe(false);
+      expect(validateJapaneseMyNumber("12345678901")).toBe(false);
+      expect(validateJapaneseMyNumber("1234567890180")).toBe(false);
+      expect(validateJapaneseMyNumber("12345678901A")).toBe(false);
+    });
+  });
+
+  describe("validateJapaneseCorporateNumber", () => {
+    it("should validate 13-digit Corporate Numbers with the check digit first", () => {
+      expect(validateJapaneseCorporateNumber("8700110005901")).toBe(true);
+      expect(validateJapaneseCorporateNumber("7000012050002")).toBe(true);
+      expect(validateJapaneseCorporateNumber("7123456789012")).toBe(true);
+      expect(validateJapaneseCorporateNumber("8-7001-1000-5901")).toBe(true);
+    });
+
+    it("should reject wrong check digits, leading zero and lengths", () => {
+      expect(validateJapaneseCorporateNumber("8700110005902")).toBe(false);
+      expect(validateJapaneseCorporateNumber("0700110005901")).toBe(false);
+      expect(validateJapaneseCorporateNumber("7123456789013")).toBe(false);
+      expect(validateJapaneseCorporateNumber("700110005901")).toBe(false);
+      expect(validateJapaneseCorporateNumber("87001100059010")).toBe(false);
+      expect(validateJapaneseCorporateNumber("870011000590A")).toBe(false);
+    });
+  });
+
+  describe("validateNewZealandIRD", () => {
+    it("should validate 8- and 9-digit IRD numbers with primary and secondary weights", () => {
+      expect(validateNewZealandIRD("49091850")).toBe(true);
+      expect(validateNewZealandIRD("35901981")).toBe(true);
+      expect(validateNewZealandIRD("49098576")).toBe(true);
+      expect(validateNewZealandIRD("136410132")).toBe(true);
+      expect(validateNewZealandIRD("49-091-850")).toBe(true);
+      expect(validateNewZealandIRD("136-410-132")).toBe(true);
+    });
+
+    it("should accept the leading-zero nine-digit form of an eight-digit IRD", () => {
+      expect(validateNewZealandIRD("049091850")).toBe(true);
+      expect(validateNewZealandIRD("049-091-850")).toBe(true);
+    });
+
+    it("should enforce the 2026 range 10,000,000 to 200,000,000", () => {
+      expect(validateNewZealandIRD("150000009")).toBe(true); // above old 150M limit
+      expect(validateNewZealandIRD("199999990")).toBe(true);
+      expect(validateNewZealandIRD("09999996")).toBe(false); // checksum valid, below range
+      expect(validateNewZealandIRD("200000005")).toBe(false); // checksum valid, above range
+    });
+
+    it("should reject wrong check digits and lengths", () => {
+      expect(validateNewZealandIRD("49091851")).toBe(false);
+      expect(validateNewZealandIRD("136410133")).toBe(false);
+      expect(validateNewZealandIRD("9125568")).toBe(false);
+      expect(validateNewZealandIRD("4909185")).toBe(false);
+      expect(validateNewZealandIRD("490918500")).toBe(false);
+      expect(validateNewZealandIRD("4909185A")).toBe(false);
+    });
+  });
+
+  describe("validateIndonesiaNIK", () => {
+    it("should validate 16-digit NIK and NIT structures with birth dates", () => {
+      expect(validateIndonesiaNIK("3101011505980001")).toBe(true);
+      expect(validateIndonesiaNIK("3101015505980001")).toBe(true);
+      expect(validateIndonesiaNIK("3101012902960001")).toBe(true);
+      expect(validateIndonesiaNIK("9601013108230001")).toBe(true);
+      expect(validateIndonesiaNIK("9912341505980001")).toBe(true);
+    });
+
+    it("should reject unknown province codes and invalid NIT prefixes", () => {
+      expect(validateIndonesiaNIK("4101011505980001")).toBe(false);
+      expect(validateIndonesiaNIK("9701011505980001")).toBe(false);
+      expect(validateIndonesiaNIK("9812341505980001")).toBe(false);
+      expect(validateIndonesiaNIK("2012341505980001")).toBe(false);
+    });
+
+    it("should reject invalid dates and female day offsets", () => {
+      expect(validateIndonesiaNIK("3101011513980001")).toBe(false);
+      expect(validateIndonesiaNIK("3101013205980001")).toBe(false);
+      expect(validateIndonesiaNIK("3101014005980001")).toBe(false);
+      expect(validateIndonesiaNIK("3101017205980001")).toBe(false);
+      expect(validateIndonesiaNIK("3101013104980001")).toBe(false);
+      expect(validateIndonesiaNIK("3101012902990001")).toBe(false);
+      expect(validateIndonesiaNIK("9912342902990001")).toBe(false);
+    });
+
+    it("should reject wrong lengths and non-digits", () => {
+      expect(validateIndonesiaNIK("310101150598000")).toBe(false);
+      expect(validateIndonesiaNIK("31010115059800010")).toBe(false);
+      expect(validateIndonesiaNIK("310101150598000A")).toBe(false);
     });
   });
 });

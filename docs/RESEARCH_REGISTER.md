@@ -4,7 +4,7 @@ Persistent log for the Testing and Research Agent working on openredaction.
 It records inspected architecture, assignments, reproducible findings, tests,
 proposed fixes, and next priorities. Update it at the end of each session.
 
-- **Last updated:** 2026-12-23 (Session 3; branch synced to main `85445e5`,
+- **Last updated:** 2026-12-24 (Session 4; base main `85445e5`,
   `@openredaction/core` 2.0.10)
 - **Agent:** OpenRedaction Testing and Research Agent (Freebuff; daily,
   10:00 UK time).
@@ -12,7 +12,7 @@ proposed fixes, and next priorities. Update it at the end of each session.
 - **Handover record:**
   [docs/agent-handover/openredaction-testing-research.md](agent-handover/openredaction-testing-research.md)
 - **Base commit inspected:** `85445e5` (main, `@openredaction/core` 2.0.10;
-  branch synced by merge `0e5b960`)
+  branch synced by merge `0e5b960`; main unchanged in Session 4)
 - **Rules:** synthetic data only; no real personal data; security issues go
   through [SECURITY.md](../SECURITY.md), not public issues or PRs. Do not
   store private information, credentials, or unpublished security details
@@ -30,15 +30,15 @@ proposed fixes, and next priorities. Update it at the end of each session.
   analysis → proximity/domain rules → optional multi-pass/NER; redaction by
   position). Optional subsystems (audit, metrics, RBAC, learning, batch,
   streaming, documents, workers, webhooks, tenancy) live on subpath exports.
-- **Patterns:** 582 entries / 578 unique types in `allPatterns` on this branch
-  (main `85445e5`: 580 / 576). The default detector loads 111.
-  International ID and industry patterns are opt-in via `categories` or
-  `patterns`; `categories: ["government"]` loads 98 patterns on this branch
-  (main: 96; UK/US government + international).
+- **Patterns:** 583 entries / 579 unique types in `allPatterns` on this branch
+  (main `85445e5`: 580 / 576). The default detector loads 111. International
+  patterns total 79 on this branch. International ID and industry patterns are
+  opt-in via `categories` or `patterns`; `categories: ["government"]` loads 99
+  patterns on this branch (main: 96; UK/US government + international).
 - **Detection safety controls:** `safeExec` timeout (default 100 ms), pattern
   match cap (10,000 per pattern), `maxInputSize` (10 MiB), custom-pattern regex
   validation, false-positive filter, confidence threshold 0.5, whitelist.
-- **Test suites:** 39 core Vitest files after Session 3 (2,501 passed, 36
+- **Test suites:** 40 core Vitest files after Session 4 (2,593 passed, 36
   expected fail). False-positive baselines:
   `technical-false-positives.test.ts` has 0 known lines;
   `everyday-messages-false-positives.test.ts` has 35 `it.fails` rows
@@ -50,17 +50,22 @@ proposed fixes, and next priorities. Update it at the end of each session.
   (Oman, Jordan and Lebanon had no cases), leaving 69 of the 76
   `internationalPatterns` without dedicated cases. After Session 1 (12 Latin
   American patterns), Session 2 (8 African patterns), Session 3 (all 12 Middle
-  East patterns, including 2 new VAT/TRN patterns) and Aadhaar (merged PR
-  #208), 45 of the 78 still have no dedicated cases.
+  East patterns, including 2 new VAT/TRN patterns), Aadhaar (merged PR #208)
+  and Session 4 (3 existing Asia-Pacific patterns — `JAPANESE_MY_NUMBER`,
+  `NEW_ZEALAND_IRD`, `INDONESIA_NIK` — plus the new `JAPANESE_CORPORATE_NUMBER`,
+  all in `asia-pacific-patterns.test.ts`), 42 of the 79 still have no dedicated
+  cases.
 
 ## Open issues and pull requests (at session start)
 
 - **Open issues:** #75 (help wanted: improve/expand PII patterns; maintainer
   notes DATE and sentence-opening NAME false positives remain), #140
   (benchmark invitation; maintainer deferred).
-- **Open PRs:** at the start of Session 3, #206 (Dependabot CodeQL action
-  bump) was the only open PR; 0 agent-generated PRs open; limit is 3. PR #210
-  and release PR #212 merged during the session (see below).
+- **Open PRs:** at the start of Session 4 (2026-12-24), #206 (Dependabot
+  CodeQL action bump) is the only open PR; 0 agent-generated PRs are open;
+  limit is 3. PR #210 and release PR #212 merged in Session 3 (see below). The
+  weekly allocation was used by merged PR #207, so no routine PR before
+  2026-12-28.
 - **Historical fixes reviewed:** #168/#167 (email/IBAN false positives), #177
   → #184 (credit card decimals/IBAN overlap), #188 (technical strings baseline
   87 → 0), #190/#198 (everyday messages, sentence context), #29 (NAME `#`
@@ -92,6 +97,13 @@ proposed fixes, and next priorities. Update it at the end of each session.
 - The pattern agent's branch `origin/freebuff/f90b48172fe920147d697392` is at
   `9b65150` (India PAN and Europe design docs); it is unmerged and has no open
   PR. Pattern agent owns India and Europe; this agent owns Middle East.
+- **Session 4 (2026-12-24):** main unchanged at `85445e5` (`@openredaction/core`
+  2.0.10). The branch keeps Session 2 and Session 3 commits and adds the
+  Session 4 Asia-Pacific batch. The pattern agent branch
+  `origin/freebuff/f90b48172fe920147d697392` advanced to `a567404` (merged
+  main at `ad01c47`): new Europe and India validators and tests (`validateGermanTaxId`,
+  `validateFrenchSocialSecurity`, `validatePAN`, India EPIC/driving licence/
+  passport/ABHA/UAN), research docs and audit fixes; unmerged, no open PR.
 - Open agent-generated PRs: 0. The weekly PR allocation was used by merged PR
   #207; no new routine PR before 2026-12-28.
 
@@ -176,9 +188,10 @@ improve performance.
 | PR #208 (pattern agent) | Merged 2026-12-21 | Aadhaar Verhoeff and coverage registers; merge `370bb8a`; no Africa overlap |
 | Session 2 Africa batch | Committed on branch 2026-12-22 (`696c4d0` plus audit-fix follow-up `f45a579`); no PR before 28 Dec | South Africa/Egypt validation, African test suite, baseline script, register and handover |
 | Session 3 Middle East batch | Committed on branch 2026-12-23 (`f3cf3e2` plus audit-fix follow-up); no PR before 28 Dec | Saudi/UAE/Israel/Turkey checksums, Saudi VAT and UAE TRN patterns, 144-test Middle East suite, baseline extension, register and handover |
-| Handover record | Updated in Session 2 and Session 3 batch commits (2026-12-22/23) | `docs/agent-handover/openredaction-testing-research.md` |
-| New routine pull request this week | On hold | Weekly allocation used by merged PR #207; one consolidated PR (Africa + Middle East) ready for week of 2026-12-28 |
-| Resource consumption and complexity baseline | Completed Sessions 2 and 3 | `scripts/resource-baseline.mjs`; Session 3 adds Middle East detector measurements; `all` 1 MiB timeout and default/government exponents over the 1.30 budget remain |
+| Session 4 Asia-Pacific batch | Committed on branch 2026-12-24 (initial commit plus audit-fix follow-up); no PR before 28 Dec | Japan My Number official check digit, new Japan Corporate Number (13 digits), NZ IRD modulus-11 with 2026 range and leading zero, Indonesia NIK province/date/offset validation, 80-test Asia-Pacific suite, 12 validator tests, baseline extension, register and handover |
+| Handover record | Updated in Session 2, Session 3 and Session 4 batch commits (2026-12-22/23/24) | `docs/agent-handover/openredaction-testing-research.md` |
+| New routine pull request this week | On hold | Weekly allocation used by merged PR #207; one consolidated PR (Africa + Middle East + Asia-Pacific) ready for week of 2026-12-28 |
+| Resource consumption and complexity baseline | Completed Sessions 2, 3 and 4 | `scripts/resource-baseline.mjs`; Session 4 adds four Asia-Pacific detectors and a fifth adversarial case; `all` 1 MiB timeout and default/government exponents over the 1.30 budget remain |
 
 ## Session 1 — Latin American check digits and classification (2026-12-21)
 
@@ -753,7 +766,8 @@ four adversarial cases.
   edits are in separate locations from the pattern agent's `validatePAN`.
 - The pattern agent's generated coverage register will not show the two new
   Middle East patterns (it is not regenerated here to avoid conflicts); our
-  register records 582 entries / 578 unique on this branch.
+  Session 3 register recorded 582 entries / 578 unique on this branch
+  (Session 4 now records 583 entries / 579 unique).
 - Do not start Europe work.
 
 ### Compatibility and limitations
@@ -780,6 +794,311 @@ four adversarial cases.
   only (no checksum research this session; Kuwait's comment mentions a check
   digit that is not enforced).
 
+## Session 4 — Asia-Pacific checksums and identifier validation (2026-12-24)
+
+### Assignment
+
+Asia-Pacific checksums, the next region in the register priorities: Japan My
+Number (12-digit individual number and the corporate form, official check
+digit rule and shape differences); New Zealand IRD number (8 or 9 digits, check
+digit and leading-zero rules); add one more Asia-Pacific identifier from the
+register if evidence allows and state why; cite official sources; enforce only
+published rules and say when no check digit is official; add synthetic
+regression tests and an Asia-Pacific suite; keep bounded resource rules and
+rerun `scripts/resource-baseline.mjs`; no PR before 2026-12-28; do not start
+Europe or India work, do not edit pattern-agent files, and do not touch
+African or Middle East validators beyond existing tests.
+
+### Patterns investigated (4)
+
+`JAPANESE_MY_NUMBER` (fixed checksum and boundaries),
+`JAPANESE_CORPORATE_NUMBER` (new, 13 digits), `NEW_ZEALAND_IRD` (checksum,
+range, leading-zero form and grouped display), and `INDONESIA_NIK` (third
+identifier, chosen from the coverage queue).
+
+### Why Indonesia NIK was chosen as the third identifier
+
+- It is the next queued Asia-Pacific entry in the pattern-research coverage
+  queue (`docs/pattern-research/missing-identifiers.md`: `INDONESIA_NIK`,
+  Medium, queued: "no province, birth-date or female day-offset validation"),
+  and Session 3 noted that 45 of 78 international patterns had no dedicated
+  cases. It is a high-volume national identifier, so the gap matters.
+- The rules are official and specific enough to enforce without a check digit:
+  Government Regulation No. 40 of 2019 (PP 40/2019), Articles 31-32, define
+  the 16-digit shape, the 6-digit region code, the DDMMYY birth date with +40
+  for women, the 4-digit serial, and the NIT form for citizens abroad
+  (99 + 3-digit country code + 1-digit representative code). No check-digit
+  algorithm is published, so shape, province/NIT prefix, calendar date, female
+  day offset and context are enforced and the limitation is recorded.
+- It had no tests, and the old validator accepted any 16 digits in Indonesian
+  or generic "national ID" context.
+
+### Sources used
+
+- **Japan My Number (individual number):** Cabinet Order No. 155 of 2014
+  (行政手続における特定の個人を識別するための番号の利用等に関する法律施行令),
+  Article 6: an 11-digit number followed by a one-digit check digit —
+  https://laws.e-gov.go.jp/law/426CO0000000155. Ministry of Internal Affairs
+  and Communications Ordinance No. 85 of 2014 (平成26年総務省令第85号), Article 5,
+  check-digit formula: number the 11 body digits from the right as P1..P11,
+  weight with Qn = n + 1 for 1 <= n <= 6 and Qn = n - 5 for 7 <= n <= 11
+  (left to right 6, 5, 4, 3, 2, 7, 6, 5, 4, 3, 2), sum Pn * Qn, take the
+  remainder mod 11; use 0 when the remainder is 0 or 1, otherwise 11 -
+  remainder — https://laws.e-gov.go.jp/law/426M60000008085. Official worked
+  example `123456789018` (11-digit 12345678901 gives check digit 8); Digital
+  Agency law index — https://www.digital.go.jp/laws. `python-stdnum`
+  `jp/in_.py` example `621498320257` was used as a cross-check.
+- **Japan Corporate Number (法人番号):** National Tax Agency Corporate Number
+  Publication Site FAQ and PDFs: 13 digits = one-digit check digit followed
+  by a 12-digit base number; check digit = 9 - (Σ Pn * Qn mod 9), where Pn is
+  the n-th digit of the base from the right and Qn is 1 for odd n and 2 for
+  even n; the check digit is always 1 to 9 and is the first digit —
+  https://www.houjin-bangou.nta.go.jp/shitsumon/shosai.html?selQaId=00007,
+  https://www.houjin-bangou.nta.go.jp/documents/houjinbangounokousei.pdf,
+  https://www.houjin-bangou.nta.go.jp/documents/checkdigit.pdf. Legal basis:
+  Cabinet Order No. 155 of 2014, Article 35 and Ministry of Finance Ordinance
+  No. 70 of 2014, Article 2. NTA worked example: base `700110005901` gives
+  `8700110005901`; NTA's own Corporate Number is `7000012050002`. NTA states
+  the number can be used freely (public identifier, not personal data). The
+  notification slip groups digits 1-4-4-4, while the legal number has no
+  hyphens (FAQ 00022). Corporate numbers are therefore matched only with an
+  explicit label.
+- **New Zealand IRD number:** Inland Revenue "Payroll calculations and business
+  rules specification" (2026-2027), IRD number validation, and "Payday Filing
+  File Upload Specification 2026-2027", section 5.8: 8 or 9 digits (7- or
+  8-digit base plus trailing check digit); valid range 10,000,000 to
+  200,000,000; drop the check digit and left-pad a 7-digit base to 8 digits;
+  primary weights 3, 2, 7, 6, 5, 4, 3, 2; remainder 0 gives 0, otherwise
+  11 - remainder; if 10, recalculate with secondary weights 7, 4, 3, 2, 5, 2,
+  7, 6; a second 10 makes the number invalid —
+  https://www.ird.govt.nz/-/media/project/ir/home/documents/digital-service-providers/software-providers/payroll-calculations-business-rules-specifications/payroll-calculations-and-business-rules-specification.pdf
+  and
+  https://www.ird.govt.nz/-/media/project/ir/home/documents/digital-service-providers/iir-file-upload-specification/payday-filing-file-upload-specification-2026-2027.pdf.
+  Specification examples: `49091850` (remainder 0), `35901981` (11 - 10),
+  `49098576` (secondary weights), `136410132` (9-digit secondary); invalid
+  examples `136410133` and `9125568`. IRD news (10 February 2026) raises the
+  upper limit from 150,000,000 to 200,000,000 and keeps 9-digit length —
+  https://www.ird.govt.nz/updates/news-folder/2026/increase-to-ird-number-validation-upper-limit;
+  the older 2025 specification and third-party guides use 150,000,000. IRD
+  help says an 8-digit IRD number is entered with a leading 0 in 9-digit
+  fields — http://www.ird.govt.nz/myir-help/logging-in/ird-numbers. No date
+  or region data is published; validation is range, checksum and context.
+- **Indonesia NIK:** Government Regulation No. 40 of 2019 (PP 40/2019),
+  Article 31: 16 digits = 6-digit region code (province, regency/city,
+  district) + 6-digit birth date DDMMYY with 40 added to the day for women +
+  4-digit serial from SIAK; Article 32(2)-(3): the NIT for citizens abroad is
+  equated with NIK and uses 99 + 3-digit country code + 1-digit
+  representative code for the first six digits —
+  https://peraturan.go.id/files/pp40-2019bt.pdf and
+  https://peraturan.go.id/id/pp-no-40-tahun-2019. Dukcapil explains the DDMMYY
+  layout, the +40 rule and the NIT 99 prefix —
+  https://dukcapil.kemendagri.go.id/ikdnasional/read/yuk-simak-ini-perbedaan-nik-dan-nit
+  and
+  https://dukcapil.kemendagri.go.id/blog/read/nit-jadi-identitas-wni-dukcapil-pastikan-hak-wni-di-luar-negeri-terlindungi.
+  Province codes 11-96 cover the current 38 provinces (including 91-96 in
+  Papua) per Kepmendagri No. 300.2.2-2138 of 25 April 2025 —
+  https://peraturan.bpk.go.id/Details/322942/ and
+  https://api-pelita.kemendagri.go.id/uploads/foto/1784946104482.pdf. No
+  check-digit algorithm is published; shape, province/NIT prefix, calendar
+  date, female day offset and context only.
+
+### Confirmed defects before the fix
+
+1. `JAPANESE_MY_NUMBER` used a Luhn-like alternating 1,2 weight with digit-sum
+   folding and mod 10 instead of the Ordinance No. 85 mod-11 formula. It
+   rejected the official example `123456789018` (old code computed check digit
+   2) and accepted `123456789012`, which fails the official check digit.
+2. `JAPANESE_MY_NUMBER` context `my.number` treated the dot as a wildcard, so
+   `MyXnumber` unlocked the pattern; the 12-digit regex could also match 12
+   digits inside a longer spaced 4-4-4-4 group.
+3. No pattern existed for the 13-digit Corporate Number (check digit first,
+   public identifier) and the shape difference from the 12-digit individual
+   number (check digit last) was undocumented in code.
+4. `NEW_ZEALAND_IRD` comment and description claimed a check digit, but the
+   validator checked only length 8/9 and context. It accepted wrong check
+   digits (`49091851`, `136410133`) and out-of-range 8/9-digit values such as
+   `200000005`; it did not accept grouped display forms (`49-091-850`,
+   `136-410-132`), used the 150,000,000-era range, had an unanchored `nz`
+   context token and no tests.
+5. `INDONESIA_NIK` accepted any 16 digits with Indonesian or generic "national
+   ID" context; it did not check province codes, calendar dates or the female
+   +40 day offset, and `nik` had no word boundary (so `Nikon` matched). It
+   accepted invalid values such as `4101011505980001` (unknown province) and
+   `3101011513980001` (month 13), had no NIT handling and no tests.
+
+### Changes delivered
+
+- `packages/core/src/validators/index.ts`: added `validateJapaneseMyNumber`
+  (12 digits, official weights and remainder-0/1 rule),
+  `validateJapaneseCorporateNumber` (13 digits, base from the right with
+  alternating 1,2 weights, 9 - mod 9, first digit),
+  `validateNewZealandIRD` (8/9 digits, 2026 range 10,000,000-200,000,000,
+  left-pad base to 8 digits, primary and secondary mod-11 weights) and
+  `validateIndonesiaNIK` (16 digits, 38 province codes or NIT 99 prefix,
+  DDMMYY calendar date, female +40 day offset; no check digit). Re-exported
+  all four from `packages/core/src/index.ts`.
+- `packages/core/src/patterns/international.ts`: `JAPANESE_MY_NUMBER` enforces
+  the validator, uses context `my[\s.-]?number|japan(?:ese)?|マイナンバー|個人番号`
+  and lookarounds that reject 12-digit matches inside longer or spaced number
+  runs; added `JAPANESE_CORPORATE_NUMBER` (`[JP_CORPORATE_NUMBER_{n}]`,
+  priority 85, medium, explicit label required: Corporate Number / Houjin
+  Bangou / 法人番号, optional 1-4-4-4 grouping); added it to
+  `internationalPatterns` after `JAPANESE_MY_NUMBER`.
+- `packages/core/src/patterns/international/oceania.ts`: `NEW_ZEALAND_IRD`
+  enforces the validator; regex accepts compact or grouped 8/9-digit values
+  after an IRD label; context uses `\bnz\b`; comment/description updated.
+- `packages/core/src/patterns/international/southeast-asia.ts`: `INDONESIA_NIK`
+  enforces the validator; context requires Indonesia/Indonesian, `\bnik\b`,
+  `\bnit\b`, Nomor Induk or `\bktp\b` and no longer accepts generic "national
+  ID"; comment updated.
+- `packages/core/tests/asia-pacific-patterns.test.ts`: new 80-test suite for
+  the four patterns (official and synthetic valid/invalid fixtures, check
+  digit 0 cases, leading-zero IRD forms, 2026 upper range, NIT, dates and
+  female offset, context/boundary/redaction checks, classification and
+  separated integration document, 600 near-miss lines under 1,000 ms).
+- `packages/core/tests/validators.test.ts`: added 12 tests for the four
+  validators (77 -> 89 tests in the file).
+- `.changeset/harden-asia-pacific-id-validation.md`: patch changeset for
+  `@openredaction/core`.
+- `scripts/resource-baseline.mjs`: added four Asia-Pacific detectors, fixture
+  entries, a 1,000-repeat Asia-Pacific near-miss adversarial case (109,000
+  bytes) and an Asia-Pacific detector table; `RECORD` unchanged for
+  comparability; now 24 regional detectors and five adversarial cases.
+- `docs/RESEARCH_REGISTER.md` and
+  `docs/agent-handover/openredaction-testing-research.md`: this Session 4
+  record in the same commit.
+
+### Test results
+
+- Targeted: `tests/asia-pacific-patterns.test.ts` (80 tests) and
+  `tests/validators.test.ts` (89 tests) — 169 passed.
+- Core: 40 files, 2,593 passed, 36 expected fail (2,629 total; +92 passed vs
+  Session 3, from 80 suite tests and 12 validator tests). `tsc --noEmit`,
+  Biome lint, core build and attw passed. Root with
+  `TURBO_CACHE_DIR=/tmp/turbo-cache`: lint 8/8, build 8/8, typecheck 8/8, test
+  8/8 (build before typecheck).
+- Synthetic data only; official Japanese, New Zealand and Indonesian
+  documentation examples are used as fixtures where stated.
+
+### Resource consumption and complexity baseline
+
+Run 2026-12-24: Node v24.22.1, `--max-old-space-size=256`, 30,000 ms timeout
+per isolated case, true median of 2-3 runs. Reproduction:
+`(cd packages/core && bun run build) && node scripts/resource-baseline.mjs`.
+The script reports 24 regional detectors (8 African + 12 Middle East + 4
+Asia-Pacific) and five adversarial cases. `RECORD` is unchanged.
+
+| Preset | Bytes | Median ms | ms/MiB | Detections | Peak RSS MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| default | 16,384 | 38.85 | 2,486.59 | 315 | 78.3 |
+| default | 65,536 | 284.74 | 4,555.77 | 1,257 | 86.2 |
+| default | 262,144 | 1,745.99 | 6,983.96 | 5,027 | 110.1 |
+| default | 1,048,576 | 14,846.20 | 14,846.20 | 19,250 | 266.8 |
+| government | 16,384 | 19.15 | 1,225.77 | 364 | 74.7 |
+| government | 65,536 | 47.22 | 755.46 | 1,463 | 84.4 |
+| government | 262,144 | 881.19 | 3,524.75 | 5,860 | 114.4 |
+| government | 1,048,576 | 10,911.75 | 10,911.75 | 23,450 | 215.8 |
+| all | 16,384 | 56.95 | 3,645.02 | 627 | 80.8 |
+| all | 65,536 | 297.38 | 4,758.13 | 2,511 | 94.6 |
+| all | 262,144 | 5,365.45 | 21,461.79 | 10,049 | 125.7 |
+| all | 1,048,576 | >30,000 timeout | n/a | n/a | n/a |
+
+- Relative scaling (budget <= 1.30): default 4x steps gave 7.33x, 6.13x and
+  8.50x time; exponent 1.43 (Session 3: 1.37). Government gave 2.47x, 18.66x
+  and 12.38x; exponent 1.53 (Session 3: 1.52). `all` is incomplete (3/4; 1 MiB
+  timed out). Both exponents still exceed the budget.
+- **Change vs Session 3:** absolute timings are mixed (default 16 KiB 43.14 ->
+  38.85 ms, 1 MiB 12,947.62 -> 14,846.20 ms; government 16 KiB 20.83 ->
+  19.15 ms, 1 MiB 11,465.27 -> 10,911.75 ms; `all` 256 KiB 6,180.19 ->
+  5,365.45 ms), so run-level environment variance or main changes also
+  contribute. The government preset now loads 99 patterns (was 98) because
+  `JAPANESE_CORPORATE_NUMBER` is in the opt-in international group; `RECORD`
+  contains no Corporate Number, so detection counts are unchanged. Peak RSS at
+  1 MiB: 266.8 MiB default, 215.8 MiB government (Session 3: 271.7 / 215.7).
+  No speedup is claimed and the indexed overlap-lookup remediation is not
+  implemented.
+- **Asia-Pacific detectors (500 labelled candidates each):** all 4 returned
+  500 detections; median 15.44-18.71 ms (30.88-37.42 ms/1k); peak RSS
+  72.4-75.4 MiB. Per detector (median ms / ms per 1k): `JAPANESE_MY_NUMBER`
+  18.50 / 36.99; `JAPANESE_CORPORATE_NUMBER` 18.71 / 37.42; `NEW_ZEALAND_IRD`
+  17.12 / 34.24; `INDONESIA_NIK` 15.44 / 30.88.
+- **Middle East detectors:** all 12 returned 500 detections; median
+  13.11-26.33 ms (26.21-52.66 ms/1k); peak RSS 71.9-75.3 MiB.
+- **African detectors:** all 8 returned 500 detections; median 12.03-20.06 ms
+  (24.06-40.12 ms/1k); peak RSS 72.3-75.0 MiB.
+- **Adversarial (government):** 1 MiB digit run 86.01 ms, 0 detections;
+  2,500 near-miss ID pairs (162,500 bytes) 48.91 ms, 0 detections; 1 MiB letter
+  run 43.94 ms, 0 detections; 1,250 Middle East near-miss blocks (220,000
+  bytes) 77.52 ms, 0 detections; 1,000 Asia-Pacific near-miss blocks
+  (109,000 bytes) 51.77 ms, 0 detections; peak RSS 59.5-74.1 MiB.
+- **Failure behaviour:** oversized input blocked; error sanitized; redaction
+  removed the synthetic email. All true.
+- **Harness exit status 1:** `all` 1 MiB timeout plus default (1.43) and
+  government (1.53) exponent budget failures; same three open findings. The
+  remediation awaits maintainer decision 5 and is not implemented.
+
+### Pull request and contribution status
+
+- Main: `85445e5` after release PR #212; release 2.0.10 published. Working
+  branch contains Session 2 and Session 3 batches and now the Session 4 batch
+  (initial commit plus audit-fix follow-up) with a patch changeset.
+- No PR opened; weekly allocation used by merged PR #207. Open agent-generated
+  PRs: 0. Keep Africa, Middle East and Asia-Pacific batches ready for one
+  consolidated PR in the week of 2026-12-28.
+
+### Coordination with the 11:00 pattern agent
+
+- Pattern agent branch `origin/freebuff/f90b48172fe920147d697392` is at
+  `a567404` (unmerged, no PR): `ad01c47` merges main (`85445e5`), `2cbf423`
+  adds Europe and India validators (`validateGermanTaxId`,
+  `validateFrenchSocialSecurity`, `validatePAN` plus India EPIC, driving
+  licence, passport, ABHA and UAN), `279c969` records the research,
+  `a567404` applies audit fixes. Their tests are
+  `german-tax-id-pattern.test.ts`, `french-social-security-pattern.test.ts`,
+  `india-identifiers.test.ts` and `pan-pattern.test.ts`.
+- No India or Europe work and no edits to `docs/pattern-research/*`,
+  `docs/agent-handover/openredaction-pattern-coverage.md`, their tests or
+  `scripts/build-pattern-coverage-register.ts` were made in Session 4.
+  Shared files `packages/core/src/patterns/international.ts`,
+  `packages/core/src/validators/index.ts` and `packages/core/src/index.ts`
+  are also edited on their branch at different locations (imports, Germany/
+  France/India blocks, Asia-Pacific export list); our import and export-list
+  lines adjoin their hunks, so resolve the small merge conflict when the
+  consolidated PR is prepared after 2026-12-28. Their generated coverage
+  register will not list `JAPANESE_CORPORATE_NUMBER`; do not regenerate it in
+  this batch.
+
+### Compatibility and limitations
+
+- Asia-Pacific patterns remain opt-in via `categories: ["government"]` or
+  explicit `patterns`; default preset behavior is unchanged (111 patterns).
+- Japan individual My Number: 12 digits, shape and official check digit only;
+  it does not prove issuance. Leading zeros and all-zero values are accepted
+  when the formula matches because no published rule rejects them; the check
+  digit can be 0 (remainders 0 and 1). The pattern accepts plain or single
+  spaced 4-4-4 display, not hyphenated forms.
+- Japan Corporate Number: 13 digits with the check digit first (opposite to
+  the 12-digit My Number, which has the check digit last). It is a public
+  business identifier, not personal data; it is in the opt-in international
+  group (government category), severity medium, and requires an explicit
+  Corporate Number / Houjin Bangou / 法人番号 label. No registration check is
+  possible offline. Placement of a public identifier in PII detection is
+  raised as maintainer decision 6.
+- New Zealand IRD: 8 or 9 digits, range 10,000,000-200,000,000 including the
+  2026 upper limit; a leading zero is accepted for the 9-digit field form of
+  an 8-digit IRD; primary and secondary mod-11 weights are applied; grouped
+  values are accepted only in 2-3-3 or 3-3-3 forms after an IRD label. The
+  regex still requires the literal IRD label, so a New Zealand tax number
+  without that label is not detected; no date or region data exists.
+- Indonesia NIK: 16 digits, province codes 11-96 (38 provinces) or NIT 99
+  prefix, DDMMYY calendar date with day 41-71 for women (day + 40), context
+  requires Indonesia/Indonesian/NIK/NIT/Nomor Induk/KTP. No check digit is
+  published, so shape, date and context only are enforced. Regency/district
+  codes, NIT country and representative codes, and the 4-digit serial are not
+  validated; a valid shape does not prove issuance.
+- No African or Middle East validator or pattern was changed in Session 4;
+  their existing suites remain unchanged and pass.
+
 ## Confirmed issues for future sessions
 
 - **South Africa (fixed on Session 2 branch, pending weekly PR):** Luhn check
@@ -797,10 +1116,21 @@ four adversarial cases.
   added; the `TURKEY_ID` `tc` substring bug is fixed. The Session 2 note that
   `12345678901` should end in `55` was wrong; the valid synthetic value is
   `12345678950`.
-- **New Zealand:** `NEW_ZEALAND_IRD` description says "with check digit"; no
-  checksum check and no tests.
-- **Japan:** `JAPANESE_MY_NUMBER` checksum implementation needs verification
-  against the official formula; no tests.
+- **Asia-Pacific (fixed on Session 4 branch, pending weekly PR):**
+  `JAPANESE_MY_NUMBER` enforces the official Ordinance No. 85 mod-11 check
+  digit and boundary lookarounds; `JAPANESE_CORPORATE_NUMBER` (new, 13 digits)
+  uses the official NTA check digit and requires a label; `NEW_ZEALAND_IRD`
+  enforces the Inland Revenue modulus-11 rule, the 10,000,000-200,000,000
+  range and the leading-zero form; `INDONESIA_NIK` validates the province or
+  NIT prefix, calendar date and female day offset (no published check digit)
+  and requires an Indonesia/NIK/NIT/KTP signal.
+- **Asia-Pacific remaining:** Australia, Singapore, South Korea, Thailand,
+  Malaysia, the Philippines, Vietnam, Myanmar and the Pacific/Central Asian
+  patterns still lack dedicated cases; several need checksum or date review
+  (Thailand's MOD 11 rule is implemented but untested; Malaysia MyKad date
+  checks are range-only; Philippines UMID and Vietnam CCCD have no published
+  check digit in the pattern). India Aadhaar is covered; India PAN and other
+  India patterns belong to the pattern agent branch.
 - **Resource scaling:** multi-pattern detection still scales superlinearly
   (Session 3 exponents 1.37 default and 1.52 government over 16 KiB to 1 MiB,
   above the 1.30 harness budget; `all` 1 MiB timed out at 30 s). The hotspot
@@ -825,17 +1155,19 @@ four adversarial cases.
 ## Documentation discrepancies
 
 - README says "570+ curated regex patterns" and "570+ PII patterns"; actual
-  `allPatterns` is 582 entries / 578 unique types on this branch (main
-  `85445e5`: 580 / 576), while the default config loads 111 and the government
-  category loads 98. The opt-in status of international and industry patterns
-  is not explained in README or docs/site getting-started.
+  `allPatterns` is 583 entries / 579 unique types on this branch (main
+  `85445e5`: 580 / 576), international patterns total 79, the default config
+  loads 111 and the government category loads 99. The opt-in status of
+  international and industry patterns is not explained in README or docs/site
+  getting-started.
 - `docs/site` says "500+ tested regex patterns"; consider aligning counts and
   explaining `categories` / `patterns` options.
 - Pattern comments/descriptions contradicted implementation for South Africa,
-  Israel, Turkey, India (Aadhaar) and New Zealand IRD; South Africa (Session 2),
-  Aadhaar (merged PR #208) and Israel/Turkey/Saudi Arabia (Session 3) are
-  corrected. Remaining: New Zealand IRD. No README or site docs edits were made
-  in Sessions 2 or 3.
+  Israel, Turkey, India (Aadhaar), New Zealand IRD and Japan My Number; South
+  Africa (Session 2), Aadhaar (merged PR #208), Israel/Turkey/Saudi Arabia
+  (Session 3) and New Zealand IRD / Japan My Number (Session 4) are corrected.
+  Remaining: Kuwait's comment still mentions a check digit that is not
+  enforced. No README or site docs edits were made in Sessions 2-4.
 
 ## Outstanding maintainer decisions
 
@@ -854,13 +1186,18 @@ four adversarial cases.
 5. Approve the indexed overlap-lookup remediation for the resource-scaling
    defect, and confirm whether it belongs in the consolidated PR for the week
    of 2026-12-28 or a later batch.
+6. Keep `JAPANESE_CORPORATE_NUMBER` (a public business identifier published
+   freely by the National Tax Agency) in the opt-in international/government
+   patterns, or exclude public business identifiers from PII detection?
 
 ## Security findings
 
-- No confirmed exploitable vulnerability in Sessions 2 and 3. No public
-  GitHub security advisories were found in the Session 1 check. Session 3
-  regexes are bounded literal/digit patterns and the new validators are linear;
-  no catastrophic backtracking or unbounded allocation was found.
+- No confirmed exploitable vulnerability in Sessions 2, 3 and 4. No public
+  GitHub security advisories were found in the Session 1 check. Session 3 and
+  Session 4 regexes are bounded literal/digit patterns (with fixed or short
+  lookarounds for number boundaries) and the new validators are linear; no
+  catastrophic backtracking or unbounded allocation was found in review or in
+  the bounded baseline.
 - Security triage of the resource-scaling finding: classified as a
   performance/resource defect, not a vulnerability. Input size is bounded by
   `maxInputSize` (10 MiB default), per-execution regex timeouts and per-pattern
@@ -873,20 +1210,25 @@ four adversarial cases.
 
 ## Next research priorities
 
-1. Weekly contribution: keep the Session 2 Africa and Session 3 Middle East
-   batches ready for one consolidated PR in the week of `2026-12-28` (no PR
-   before then). Sync with main and check pattern-agent overlaps when opening.
+1. Weekly contribution: keep the Session 2 Africa, Session 3 Middle East and
+   Session 4 Asia-Pacific batches ready for one consolidated PR in the week of
+   `2026-12-28` (no PR before then). Sync with main, reconcile shared
+   `international.ts`/`index.ts`/`validators/index.ts` hunks with the pattern
+   agent branch, and check for overlaps before opening.
 2. Resource-scaling remediation: approve and implement the indexed overlap
    lookup, add regression coverage, and rerun the bounded baseline; target
-   near-linear scaling and the `all` 1 MiB case under 30 seconds (Session 3
-   exponents 1.37 / 1.52; still over budget).
+   near-linear scaling and the `all` 1 MiB case under 30 seconds (Session 4
+   exponents 1.43 / 1.53; still over budget).
 3. Middle East follow-up if the maintainer approves: generic "national ID"
    context hardening for Saudi, UAE, Israel and Turkey; Kuwait Civil ID
    check-digit research; recheck whether official Saudi/UAE/Israel
    check-digit texts are published; any official UAE trade licence format.
-4. Asia-Pacific remaining checksums: Japan My Number formula, New Zealand IRD
-   mod-11; add tests. India Aadhaar is complete in merged PR #208; India PAN
-   belongs to the pattern agent's unmerged branch.
+4. Asia-Pacific remaining: verify/complete checksums and dates for the other
+   regional patterns (Thailand MOD 11 tests, Malaysia MyKad calendar date and
+   state codes, Indonesia NPWP shape, Philippines UMID, Vietnam CCCD,
+   Australia/Singapore/South Korea existing checksums) and add tests. India
+   Aadhaar is complete in merged PR #208; India PAN and other India patterns
+   belong to the pattern agent's unmerged branch.
 5. Cross-country generic context: "Peru DNI" vs "Argentina DNI", generic
    "Cédula" and generic "national ID"; decide disambiguation approach.
 6. Adversarial testing: Unicode normalization, fullwidth digits, zero-width
@@ -926,6 +1268,17 @@ four adversarial cases.
 - Coordination check with the pattern agent branch recorded: India PAN and
   Europe design commits unmerged, no PR, no file overlap; Middle East work did
   not touch their files (2026-12-23).
+- Asia-Pacific identifier research and validation (Japan My Number official
+  check digit, new Japan Corporate Number with check digit first, New Zealand
+  IRD modulus-11 with 2026 range and leading zero, Indonesia NIK province/
+  date/female-offset validation with no published check digit), an 80-test
+  Asia-Pacific suite, 12 validator tests and an extended bounded baseline
+  (24 regional detectors, five adversarial cases) completed on branch
+  (Session 4, 2026-12-24).
+- Coordination check with the pattern agent branch at `a567404` recorded:
+  Europe and India validators unmerged, no PR; shared `international.ts`,
+  `validators/index.ts` and `index.ts` hunks need small conflict resolution
+  when preparing the consolidated PR (2026-12-24).
 - Branch synced to main `85445e5` and release 2.0.10 verified on remote during
   Session 3; this register and the handover updated in the Session 3 commit
   (2026-12-23).

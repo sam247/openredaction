@@ -808,6 +808,198 @@ export function validateTurkeyID(id: string, _context?: string): boolean {
 }
 
 /**
+ * Japan My Number (individual number) — 12 digits.
+ * Cabinet Order No. 155 of 2014, Article 6: an 11-digit number followed by a
+ * one-digit check digit. Ordinance No. 85 of 2014, Article 5: number the 11
+ * body digits from the right as P1..P11, weight them with Qn = n + 1 for
+ * 1 <= n <= 6 and Qn = n - 5 for 7 <= n <= 11 (left to right the weights are
+ * 6, 5, 4, 3, 2, 7, 6, 5, 4, 3, 2), sum the products, take the remainder mod
+ * 11, and use 0 when the remainder is 0 or 1; otherwise use 11 - remainder.
+ * Shape and checksum only; it does not prove that a number was issued.
+ */
+export function validateJapaneseMyNumber(
+  value: string,
+  _context?: string,
+): boolean {
+  const cleaned = value.replace(/[\s-]/g, "");
+  if (!/^\d{12}$/.test(cleaned)) {
+    return false;
+  }
+
+  const weights = [6, 5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
+  let sum = 0;
+  for (let i = 0; i < 11; i++) {
+    sum += parseInt(cleaned[i], 10) * weights[i];
+  }
+
+  const remainder = sum % 11;
+  const checkDigit = remainder <= 1 ? 0 : 11 - remainder;
+  return checkDigit === parseInt(cleaned[11], 10);
+}
+
+/**
+ * Japan Corporate Number (法人番号) — 13 digits.
+ * Cabinet Order No. 155 of 2014, Article 35 and Ministry of Finance Ordinance
+ * No. 70 of 2014, Article 2: a 12-digit base number preceded by a one-digit
+ * check digit. Number the base digits from the right as P1..P12 and weight
+ * them with Qn = 1 for odd n and Qn = 2 for even n; the check digit is
+ * 9 - (sum of Pn * Qn mod 9), which is always 1 to 9 and is the first digit.
+ * Corporate numbers are public identifiers; validation checks shape and
+ * checksum only and does not prove registration.
+ */
+export function validateJapaneseCorporateNumber(
+  value: string,
+  _context?: string,
+): boolean {
+  const cleaned = value.replace(/[\s-]/g, "");
+  if (!/^\d{13}$/.test(cleaned)) {
+    return false;
+  }
+
+  let sum = 0;
+  for (let i = 0; i < 12; i++) {
+    const digit = parseInt(cleaned[12 - i], 10);
+    const weight = (i + 1) % 2 === 1 ? 1 : 2;
+    sum += digit * weight;
+  }
+
+  const checkDigit = 9 - (sum % 9);
+  return checkDigit === parseInt(cleaned[0], 10);
+}
+
+/**
+ * New Zealand IRD number — 8 or 9 digits.
+ * Inland Revenue "Payroll calculations and business rules specification"
+ * (2026-2027), IRD number validation: a 7- or 8-digit base number plus a
+ * trailing check digit. The valid range is 10,000,000 to 200,000,000 (the
+ * upper limit increased from 150,000,000 in 2026). Drop the check digit and
+ * left-pad a 7-digit base to 8 digits. Primary weights from left to right are
+ * 3, 2, 7, 6, 5, 4, 3, 2. A remainder of 0 gives check digit 0; otherwise the
+ * check digit is 11 - remainder. If that is 10, recalculate with the secondary
+ * weights 7, 4, 3, 2, 5, 2, 7, 6; a second 10 makes the number invalid.
+ * Eight-digit IRD numbers are written with a leading zero in nine-digit
+ * fields, so leading zeros are accepted.
+ */
+export function validateNewZealandIRD(
+  value: string,
+  _context?: string,
+): boolean {
+  const cleaned = value.replace(/[\s-]/g, "");
+  if (!/^\d{8,9}$/.test(cleaned)) {
+    return false;
+  }
+
+  const numeric = parseInt(cleaned, 10);
+  if (numeric < 10_000_000 || numeric > 200_000_000) {
+    return false;
+  }
+
+  const base = cleaned.slice(0, -1).padStart(8, "0");
+  const digits = base.split("").map(Number);
+
+  const calculate = (weights: number[]): number => {
+    let sum = 0;
+    for (let i = 0; i < 8; i++) {
+      sum += digits[i] * weights[i];
+    }
+    const remainder = sum % 11;
+    return remainder === 0 ? 0 : 11 - remainder;
+  };
+
+  let checkDigit = calculate([3, 2, 7, 6, 5, 4, 3, 2]);
+  if (checkDigit === 10) {
+    checkDigit = calculate([7, 4, 3, 2, 5, 2, 7, 6]);
+  }
+  if (checkDigit === 10) {
+    return false;
+  }
+
+  return checkDigit === parseInt(cleaned.slice(-1), 10);
+}
+
+/**
+ * Indonesia NIK (Nomor Induk Kependudukan) — 16 digits.
+ * Government Regulation No. 40 of 2019 (PP 40/2019), Article 31: six-digit
+ * region code (province, regency/city, district), six-digit birth date
+ * DDMMYY with 40 added to the day for women, and four-digit serial from SIAK.
+ * Article 32(3) defines the NIT for citizens abroad as "99", a three-digit
+ * country code and a one-digit representative code, followed by the same
+ * birth date and serial. Province codes follow Ministry of Home Affairs region
+ * codes (11 to 96; 38 provinces per Kepmendagri 300.2.2-2138 of 2025). No
+ * check digit is published, so this checks shape, province/NIT prefix,
+ * calendar date and female day offset only. Regency, district, country and
+ * representative codes and the serial are not checked, and a valid shape does
+ * not prove issuance.
+ */
+const INDONESIA_PROVINCE_CODES: ReadonlySet<string> = new Set([
+  "11",
+  "12",
+  "13",
+  "14",
+  "15",
+  "16",
+  "17",
+  "18",
+  "19",
+  "21",
+  "31",
+  "32",
+  "33",
+  "34",
+  "35",
+  "36",
+  "51",
+  "52",
+  "53",
+  "61",
+  "62",
+  "63",
+  "64",
+  "65",
+  "71",
+  "72",
+  "73",
+  "74",
+  "75",
+  "76",
+  "81",
+  "82",
+  "91",
+  "92",
+  "93",
+  "94",
+  "95",
+  "96",
+]);
+
+export function validateIndonesiaNIK(
+  value: string,
+  _context?: string,
+): boolean {
+  const cleaned = value.replace(/[\s-]/g, "");
+  if (!/^\d{16}$/.test(cleaned)) {
+    return false;
+  }
+
+  const province = cleaned.substring(0, 2);
+  if (province !== "99" && !INDONESIA_PROVINCE_CODES.has(province)) {
+    return false;
+  }
+
+  const dayPart = parseInt(cleaned.substring(6, 8), 10);
+  let day = dayPart;
+  if (dayPart >= 41 && dayPart <= 71) {
+    day = dayPart - 40;
+  } else if (dayPart < 1 || dayPart > 31) {
+    return false;
+  }
+
+  const month = parseInt(cleaned.substring(8, 10), 10);
+  const year = 2000 + parseInt(cleaned.substring(10, 12), 10);
+  return isValidCalendarDate(year, month, day);
+}
+
+/**
  * Context-aware name validator to reduce false positives
  */
 export function validateName(name: string, context: string): boolean {

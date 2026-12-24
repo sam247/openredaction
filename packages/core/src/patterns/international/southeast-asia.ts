@@ -4,11 +4,16 @@
  */
 
 import type { PIIPattern } from "../../types";
+import { validateIndonesiaNIK } from "../../validators";
 
 /**
  * Indonesia NIK (Nomor Induk Kependudukan)
- * Format: 16 digits (DDMMYY location codes)
- * Example: 1234567890123456
+ * Format: 16 digits: 6-digit region code (province, regency/city, district),
+ * 6-digit birth date DDMMYY (40 added to the day for women), and a 4-digit
+ * serial. Citizens abroad use the NIT form: first two digits 99, then a
+ * 3-digit country code and 1-digit representative code. Government Regulation
+ * No. 40 of 2019, Articles 31-32. No check digit is published; validation
+ * covers shape, province/NIT prefix, calendar date and female day offset only.
  */
 export const INDONESIA_NIK: PIIPattern = {
   type: "INDONESIA_NIK",
@@ -18,10 +23,12 @@ export const INDONESIA_NIK: PIIPattern = {
   severity: "high",
   description: "Indonesia NIK (National ID number, 16 digits)",
   validator: (value: string, context: string) => {
-    if (value.length !== 16) return false;
+    if (!validateIndonesiaNIK(value)) {
+      return false;
+    }
 
-    // Context validation required
-    return /indonesia|indonesian|nik|nomor[- ]?induk|ktp|national[- ]?id/i.test(
+    // Require an Indonesia/NIK/NIT signal; generic "national ID" is ambiguous.
+    return /indonesia|indonesian|\bnik\b|\bnit\b|nomor[- ]?induk|\bktp\b/i.test(
       context,
     );
   },
