@@ -62,6 +62,17 @@ describe("Asia-Pacific ID detection", () => {
       ["unrelated context", "Phone: 123456789018"],
       ["'my' + arbitrary character + 'number'", "MyXnumber: 123456789018"],
       ["16-digit grouped card number", "My Number: 1234 5678 9018 7654"],
+      [
+        "double-spaced longer sequence after value",
+        "My Number: 1234 5678 9018  7654",
+      ],
+      [
+        "double-spaced longer sequence before value",
+        "My Number: 7654  1234 5678 9018",
+      ],
+      ["hyphen and digits after value", "My Number: 123456789018-7654"],
+      ["space and digits after value", "My Number: 123456789018 7654"],
+      ["newline grouping", "My Number: 1234\n5678\n9018"],
     ])("rejects %s", async (_reason, text) => {
       expect(await detectTypes(detector, text)).not.toContain(
         "JAPANESE_MY_NUMBER",
@@ -95,6 +106,7 @@ describe("Asia-Pacific ID detection", () => {
       ["Corporate Number: 7000012050002", "7000012050002"],
       ["法人番号: 8700110005901", "8700110005901"],
       ["法人番号 7000012050002", "7000012050002"],
+      ["法人番号：8700110005901", "8700110005901"],
       ["Houjin Bangou: 8700110005901", "8700110005901"],
       // Notification-slip display grouping: 1-4-4-4.
       ["Corporate Number: 8-7001-1000-5901", "8-7001-1000-5901"],
@@ -117,6 +129,11 @@ describe("Asia-Pacific ID detection", () => {
       ["14 digits", "Corporate Number: 87001100059010"],
       ["missing label", "8700110005901"],
       ["unrelated label", "Number: 8700110005901"],
+      ["space and digit after value", "Corporate Number: 8700110005901 7"],
+      ["hyphen and digit after value", "Corporate Number: 8700110005901-7"],
+      ["newline inside label", "Corporate\nNumber: 8700110005901"],
+      ["newline after Japanese label", "法人番号\n8700110005901"],
+      ["newline inside grouped value", "Corporate Number: 8-7001-\n1000-5901"],
     ])("rejects %s", async (_reason, text) => {
       expect(await detectTypes(detector, text)).not.toContain(
         "JAPANESE_CORPORATE_NUMBER",
@@ -144,6 +161,8 @@ describe("Asia-Pacific ID detection", () => {
       ["IRD number: 35901981", "35901981"],
       ["IRD number: 49098576", "49098576"],
       ["IRD number: 136410132", "136410132"],
+      ["IRD No. 49091850", "49091850"],
+      ["IRD No.: 136-410-132", "136-410-132"],
       // Grouped display forms: 2-3-3 for eight digits, 3-3-3 for nine.
       ["IRD number: 49-091-850", "49-091-850"],
       ["IRD number: 136-410-132", "136-410-132"],
@@ -168,6 +187,11 @@ describe("Asia-Pacific ID detection", () => {
       ["valid checksum above the 200,000,000 range", "IRD number: 200000005"],
       ["missing IRD label", "New Zealand tax number: 49091850"],
       ["the number alone", "49091850"],
+      ["hyphen and digit after grouped value", "IRD number: 136-410-132-9"],
+      ["hyphen and digit after compact value", "IRD number: 49091850-1"],
+      ["space and digit after value", "IRD number: 49091850 1"],
+      ["newline inside label", "IRD\nnumber: 49091850"],
+      ["newline inside grouped value", "IRD number: 136-410-\n132"],
     ])("rejects %s", async (_reason, text) => {
       expect(await detectTypes(detector, text)).not.toContain(
         "NEW_ZEALAND_IRD",
@@ -221,6 +245,11 @@ describe("Asia-Pacific ID detection", () => {
       ["missing context", "3101011505980001"],
       ["generic national ID label", "National ID: 3101011505980001"],
       ["'nik' inside a word", "Nikon: 3101011505980001"],
+      ["hyphen and digit after value", "Indonesia NIK: 3101011505980001-1"],
+      [
+        "longer spaced sequence before value",
+        "Indonesia NIK: 1234 3101011505980001",
+      ],
     ])("rejects %s", async (_reason, text) => {
       expect(await detectTypes(detector, text)).not.toContain("INDONESIA_NIK");
     });

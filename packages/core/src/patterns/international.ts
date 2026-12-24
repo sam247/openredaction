@@ -461,7 +461,8 @@ export const SINGAPORE_NRIC: PIIPattern = {
  */
 export const JAPANESE_MY_NUMBER: PIIPattern = {
   type: "JAPANESE_MY_NUMBER",
-  regex: /(?<!\w)(?<!\d\s?)(\d{4}\s?\d{4}\s?\d{4})(?!\w)(?!\s?\d)/g,
+  regex:
+    /(?=\d)(?<![\w-])(?<!\d[^\S\r\n]*)(\d{4}[^\S\r\n]?\d{4}[^\S\r\n]?\d{4})(?![\w-])(?![^\S\r\n]*(?:-[^\S\r\n]*)?\d)/g,
   placeholder: "[JP_MY_NUMBER_{n}]",
   priority: 95,
   severity: "high",
@@ -489,7 +490,7 @@ export const JAPANESE_MY_NUMBER: PIIPattern = {
 export const JAPANESE_CORPORATE_NUMBER: PIIPattern = {
   type: "JAPANESE_CORPORATE_NUMBER",
   regex:
-    /(?:\b(?:corporate\s*number|houjin[\s-]?bangou)|法人番号)[-:\s#]*?(\d(?:[-\s]?\d{4}){3})\b/gi,
+    /(?:\b(?:corporate[^\S\r\n]*number|houjin(?:[^\S\r\n]|-)?bangou)|法人番号)(?:[-:：#]|[^\S\r\n])*?(\d(?:(?:[^\S\r\n]|-)?\d{4}){3})(?![\w-])(?![^\S\r\n]*(?:-[^\S\r\n]*)?\d)/gi,
   placeholder: "[JP_CORPORATE_NUMBER_{n}]",
   priority: 85,
   severity: "medium",

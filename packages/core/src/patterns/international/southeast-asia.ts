@@ -14,10 +14,12 @@ import { validateIndonesiaNIK } from "../../validators";
  * 3-digit country code and 1-digit representative code. Government Regulation
  * No. 40 of 2019, Articles 31-32. No check digit is published; validation
  * covers shape, province/NIT prefix, calendar date and female day offset only.
+ * Value boundaries reject attached longer numbers.
  */
 export const INDONESIA_NIK: PIIPattern = {
   type: "INDONESIA_NIK",
-  regex: /\b(\d{16})\b/g,
+  regex:
+    /(?=\d)(?<![\w-])(?<!\d[^\S\r\n]*)(\d{16})(?![\w-])(?![^\S\r\n]*(?:-[^\S\r\n]*)?\d)/g,
   placeholder: "[ID_NIK_{n}]",
   priority: 90,
   severity: "high",

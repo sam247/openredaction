@@ -31,12 +31,14 @@ export const NEW_ZEALAND_DRIVER_LICENSE: PIIPattern = {
  * Inland Revenue validates the 10,000,000-200,000,000 range and the modulus
  * 11 check digit (primary weights 3, 2, 7, 6, 5, 4, 3, 2; secondary weights
  * 7, 4, 3, 2, 5, 2, 7, 6 when the check digit would be 10). Both compact and
- * grouped (49-091-850, 136-410-132) forms are accepted after an IRD label.
+ * grouped (49-091-850, 136-410-132) forms are accepted after an IRD label
+ * (for example "IRD No."); value boundaries reject attached longer numbers
+ * and labels or grouping split across lines.
  */
 export const NEW_ZEALAND_IRD: PIIPattern = {
   type: "NEW_ZEALAND_IRD",
   regex:
-    /\bIRD[-\s]?(?:NO|NUM|NUMBER)?[-\s]?[:#]?\s*(\d{8,9}|\d{2,3}[-\s]\d{3}[-\s]\d{3})\b/gi,
+    /\bIRD(?:[^\S\r\n]|-)?(?:NO\.?|NUM|NUMBER)?(?:[^\S\r\n]|-)?[:#]?[^\S\r\n]*(\d{8,9}|\d{2,3}(?:[^\S\r\n]|-)\d{3}(?:[^\S\r\n]|-)\d{3})(?![\w-])(?![^\S\r\n]*(?:-[^\S\r\n]*)?\d)/gi,
   placeholder: "[NZ_IRD_{n}]",
   priority: 90,
   severity: "high",

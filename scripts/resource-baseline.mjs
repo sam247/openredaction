@@ -434,15 +434,16 @@ function printScaling(results) {
 }
 
 function printDetectors(results, title) {
+  const width = Math.max(21, ...results.map((row) => row.type.length));
   console.log(`\n${title} (500 labelled candidates, isolated process)`);
   console.log(
-    "detector              median ms  ms/1k   detections  peak RSS MiB",
+    `${"detector".padEnd(width)} median ms  ms/1k   detections  peak RSS MiB`,
   );
 
   for (const row of results) {
     console.log(
       [
-        row.type.padEnd(21),
+        row.type.padEnd(width),
         formatNumber(row.medianMs).padStart(9),
         formatNumber(row.msPer1k).padStart(6),
         String(row.detections).padStart(11),
@@ -453,15 +454,16 @@ function printDetectors(results, title) {
 }
 
 function printAdversarial(results) {
+  const width = Math.max(23, ...results.map((row) => row.name.length));
   console.log("\nAdversarial inputs (government preset, isolated process)");
   console.log(
-    "case                    bytes     elapsed ms  detections  peak RSS MiB",
+    `${"case".padEnd(width)} bytes     elapsed ms  detections  peak RSS MiB`,
   );
 
   for (const row of results) {
     console.log(
       [
-        row.name.padEnd(23),
+        row.name.padEnd(width),
         String(row.bytes).padStart(8),
         formatNumber(row.elapsedMs).padStart(12),
         String(row.detections).padStart(11),
