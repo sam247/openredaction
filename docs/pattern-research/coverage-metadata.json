@@ -1,5 +1,41 @@
 {
   "patterns": {
+    "DUTCH_BSN": {
+      "country": "NL",
+      "region": "Europe",
+      "family": "national-id",
+      "reference": "[RvIG — Logisch Ontwerp BSN 2025.Q4](https://www.rvig.nl/media/799/download); [NederlandWereldwijd — Wat is een BSN?](https://www.nederlandwereldwijd.nl/bsn/wat-is-bsn); [Rijksoverheid — Hoe kom ik aan een burgerservicenummer?](https://www.rijksoverheid.nl/onderwerpen/privacy-en-persoonsgegevens/vraag-en-antwoord/hoe-kom-ik-aan-een-burgerservicenummer-bsn); [Belastingdienst — Gegevens voor de aangifte loonheffingen 2026 (LH9861T61FD)](https://download.belastingdienst.nl/belastingdienst/docs/gegevens_aangifte_loonheffingen_2026_lh9861t61fd.pdf); [Belastingdienst — Burgerservicenummer](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/aangifte_doen/praktische_informatie/burgerservicenummer)",
+      "validation": "Exact 9 contiguous digits; no separators. The first three digits must contain a non-zero digit, so an all-zero 000 prefix is rejected. Other leading zeros are accepted and an 8-digit BSN may be padded left with zero to 9 digits, as official Dutch sources state. The 11-proof uses weights 9,8,7,6,5,4,3,2,-1 on the nine digits; the weighted sum must be divisible by 11. The validator returns only true or false. Detection requires BSN, burgerservicenummer, burger service nummer, sofinummer, Dutch, Netherlands, Nederland(s), Belastingdienst, RvIG, SVB or citizen service number context; guards reject captures inside longer digit runs and separator-plus-digit continuations.",
+      "knownLimitations": "Syntactic check only; it does not prove that RvIG or the Belastingdienst issued the number. The 2026-12-24 assignment brief said to reject leading zeros, but RvIG, NederlandWereldwijd, Rijksoverheid and Belastingdienst allow leading zeros and padding; the implementation follows the official sources and rejects only the 000 first-three-digit prefix. This departure needs maintainer confirmation. Only the contiguous 9-digit form is detected; 8-digit unpadded values, separators and line breaks are not accepted. International patterns are opt-in via patterns/categories and are not in the default pattern set.",
+      "researchStatus": "reviewed",
+      "lastReviewed": "2026-12-24",
+      "proposedImprovements": "Confirm with maintainers that the official leading-zero rule takes precedence over the assignment brief. Revisit if an official source publishes a different display form or prefix restriction.",
+      "issuesPrs": "#75"
+    },
+    "POLISH_PESEL": {
+      "country": "PL",
+      "region": "Europe",
+      "family": "national-id",
+      "reference": "[gov.pl — Czym jest numer PESEL (updated 18 March 2026)](https://www.gov.pl/web/gov/czym-jest-numer-pesel); [Ministry of Digitalisation — Rejestr PESEL](https://www.gov.pl/web/cyfryzacja/rejestr-pesel); [Act on the population register (consolidated text)](https://dziennikustaw.gov.pl/D2025000027401.pdf); [Regulation of 29 January 2015, § 7](https://api.sejm.gov.pl/eli/acts/DU/2015/1984/text.html); [gov.pl PESEL teaching attachment](https://www.gov.pl/attachment/f5fea545-7a8f-4fd0-bfc8-59b533709ec9)",
+      "validation": "11 contiguous digits; no separators. Birth date: YY, encoded month and DD, with month offsets +80 for 1800-1899, +0 for 1900-1999, +20 for 2000-2099, +40 for 2100-2199 and +60 for 2200-2299; the encoded date must be a real Gregorian date including leap-year rules. Checksum weights 1,3,7,9,1,3,7,9,1,3 on digits 1-10; the expected check digit is (10 - (weighted sum mod 10)) mod 10. The validator returns only true or false. Detection requires PESEL, Polish, Poland, Polska or Ewidencji Ludności context; guards reject captures inside longer digit runs and separator-plus-digit continuations.",
+      "knownLimitations": "Syntactic check only; it does not prove that a Polish authority issued the number. The Act text lists three century ranges, while the gov.pl service page updated 18 March 2026 lists five offsets including 2100-2199 and 2200-2299; the implementation accepts the five gov.pl offsets and records the discrepancy as an open question. Serial and sex-semantic rules are not validated beyond the check digit and date. Only contiguous 11 digits are accepted; separators and line breaks are not. International patterns are opt-in via patterns/categories and are not in the default pattern set.",
+      "researchStatus": "reviewed",
+      "lastReviewed": "2026-12-24",
+      "proposedImprovements": "Confirm with maintainers whether the five gov.pl century offsets should stay or be restricted to the Act's three ranges. Revisit the date range if an official source changes.",
+      "issuesPrs": "#75"
+    },
+    "SPANISH_DNI": {
+      "country": "ES",
+      "region": "Europe",
+      "family": "national-id",
+      "reference": "[Ministerio del Interior — Cálculo del dígito de control del NIF/NIE](https://www.interior.gob.es/opencms/es/servicios-al-ciudadano/tramites-y-gestiones/dni/calculo-del-digito-de-control-del-nif-nie); [Agencia Tributaria — Modelo 036, composición del NIF de personas físicas](https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/guia-practica-cumplimentacion-modelo-censal-036/anexos/anexo-01-solicitud-nif-documentacion-aportar/informacion-sobre-numero-identificacion-fiscal/composicion-nif/personas-fisicas.html); [Agencia Tributaria — Identificarse mediante número DNI/NIE](https://sede.agenciatributaria.gob.es/Sede/ayuda/consultas-informaticas/firma-digital-sistema-clave-pin-tecnica/identificarte-mediante-numero-dni-nie-contraste.html)",
+      "validation": "Contiguous 9 characters: DNI as 8 digits plus control letter (leading zeros allowed) or NIE as X/Y/Z plus 7 digits plus control letter. Control letter from the mod-23 table TRWAGMYFPDXBNJZSQVHLCKE, with NIE prefixes X/Y/Z mapped to 0/1/2. Detection is case-insensitive and validation uppercases the value; spaces, hyphens, dots and line breaks are rejected. Detection requires DNI, NIE, NIF, Documento Nacional de Identidad, Número de Identidad de Extranjero, Número de Identificación Fiscal, identificación fiscal, Spanish, Spain, España, español(a), Ministerio del Interior or Agencia Tributaria context; guards reject captures inside longer tokens and separator-plus-digit continuations.",
+      "knownLimitations": "Covers personal DNI (8 digits plus letter) and NIE (X/Y/Z plus 7 digits plus letter) only. K/L/M special NIFs for children and legacy 10-character NIEs are not covered. The validator cannot prove issuance. Context is now required and separators are no longer accepted, unlike the earlier permissive pattern. International patterns are opt-in via patterns/categories and are not in the default pattern set.",
+      "researchStatus": "reviewed",
+      "lastReviewed": "2026-12-24",
+      "proposedImprovements": "Confirm the context requirement and decide whether K/L/M NIFs and legacy 10-character NIEs need separate handling. Add printed separator forms only if an official source shows them.",
+      "issuesPrs": "#75"
+    },
     "FRENCH_SOCIAL_SECURITY": {
       "country": "FR",
       "region": "Europe",

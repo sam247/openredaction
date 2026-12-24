@@ -1,6 +1,6 @@
 # Missing Identifiers and Coverage Improvement Register
 
-Last updated: 2026-12-23
+Last updated: 2026-12-24
 Tracking issue: [#75](https://github.com/sam247/openredaction/issues/75)
 
 This is the companion register to
@@ -25,9 +25,10 @@ own branch. Do not edit African or Middle Eastern validators or patterns.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 
 No missing identifiers are queued for the India/Europe ownership area as of
-2026-12-23. The previous India candidates are implemented on the working branch
-(see below). Research new candidates from official primary sources before
-adding rows.
+2026-12-24. The previous India candidates and the next three Europe candidates
+are implemented on the working branch (see below). Italy's codice fiscale is in
+the triage queue with a design only. Research new candidates from official
+primary sources before adding rows.
 
 ### Implemented on the working branch, awaiting release
 
@@ -37,13 +38,41 @@ All entries below are on branch `freebuff/f90b48172fe920147d697392`, not in
 All fixtures are synthetic. See [`validator-designs.md`](validator-designs.md)
 for the designs, sources, test plans and open questions.
 
+- **Dutch BSN (Burgerservicenummer)** — implemented in commit `bed3f8f`
+  (`DUTCH_BSN`, `validateDutchBSN`, 73 synthetic tests in
+  `packages/core/tests/dutch-bsn-pattern.test.ts`). Enforces 9 contiguous
+  digits, the official 11-proof (weights 9..2 and -1, total divisible by 11),
+  and a non-zero digit in the first three positions. Official Dutch sources
+  allow leading zeros and padding, so the implementation accepts leading-zero
+  BSNs and rejects only the `000` prefix; this deliberate departure from the
+  2026-12-24 assignment brief is recorded as an open question. Separators are
+  not accepted. Context requires BSN, burgerservicenummer, Dutch, Netherlands,
+  Belastingdienst, RvIG, SVB or related terms.
+- **Polish PESEL** — implemented in commit `bed3f8f` (`POLISH_PESEL`,
+  `validatePolishPESEL`, 90 synthetic tests in
+  `packages/core/tests/polish-pesel-pattern.test.ts`). Enforces 11 contiguous
+  digits, the five official month offsets (+80, 0, +20, +40, +60), a real
+  Gregorian birth date including leap years, and the official weighted
+  checksum (weights 1,3,7,9,1,3,7,9,1,3; check digit `(10 - sum mod 10) mod
+  10`). The Act's three-century list and the gov.pl five-offset page differ;
+  the implementation follows gov.pl and records the discrepancy. Context
+  requires PESEL, Polish, Poland, Polska or Ewidencji Ludności.
+- **Spanish NIF/NIE (personal DNI and NIE)** — implemented in commit `bed3f8f`
+  (`SPANISH_DNI`, `validateSpanishDNI`, 84 synthetic tests in
+  `packages/core/tests/spanish-nif-nie-pattern.test.ts`). Enforces 8 digits plus
+  a mod-23 control letter for DNI (leading zeros allowed) or X/Y/Z plus 7
+  digits plus the control letter for NIE, using the table
+  `TRWAGMYFPDXBNJZSQVHLCKE` and X/Y/Z to 0/1/2 mapping. Values are contiguous;
+  spaces, hyphens and dots are rejected. Context is required, which is a
+  behaviour change from the earlier permissive pattern. K/L/M special NIFs and
+  legacy 10-character NIEs are not covered.
 - **PAN (Permanent Account Number), India** — implemented in commit `d1e39fc`
   (`INDIAN_PAN`, `validatePAN`, 61 synthetic tests in
   `packages/core/tests/pan-pattern.test.ts`). The tenth-character check
   algorithm is not published, so validation is structural only and requires
   PAN, tax or India context.
 - **German tax ID (Steueridentifikationsnummer / IdNr)** — implemented in
-  commit `2cbf423` (`GERMAN_TAX_ID`, `validateGermanTaxId`, 63 synthetic tests
+  commit `2cbf423` (`GERMAN_TAX_ID`, `validateGermanTaxId`, 68 synthetic tests
   in `packages/core/tests/german-tax-id-pattern.test.ts`). Enforces the ELSTER
   check digit, 11-digit shape, no leading zero, one repeated or tripled digit in
   the first 10 digits, and no three equal consecutive digits. Accepts
@@ -52,7 +81,7 @@ for the designs, sources, test plans and open questions.
   not unlock the pattern (conservative open question). Leading-zero test IDs
   are not detected.
 - **French social security number (NIR)** — implemented in commit `2cbf423`
-  (`FRENCH_SOCIAL_SECURITY`, `validateFrenchSocialSecurity`, 72 synthetic tests
+  (`FRENCH_SOCIAL_SECURITY`, `validateFrenchSocialSecurity`, 77 synthetic tests
   in `packages/core/tests/french-social-security-pattern.test.ts`). Enforces
   the full 15-character INSEE XML shape and mod-97 key with the Corsica `2A`/
   `2B` adjustment; accepts contiguous or grouped forms with inline whitespace
@@ -130,6 +159,7 @@ Paths in the Evidence column are relative to `packages/core/src/patterns/`.
 
 | Pattern | Observed gap | Evidence | Proposed next step | Priority | Status | Last checked |
 | --- | --- | --- | --- | --- | --- | --- |
+| `ITALIAN_FISCAL_CODE` | Existing validator checks 16-character shape, month letter and day 1-31/41-71 only; it does not reject impossible calendar dates (for example 31 April) or non-leap 29 February, rejects valid omocodia substitutions and 11-digit provisional numeric codes, and has no context requirement. | `international.ts`: `ITALIAN_FISCAL_CODE` regex and inline validator. | Design recorded in [`validator-designs.md`](validator-designs.md) on 2026-12-24 (no code change); implement in a future session from D.M. 23 December 1976 and Agenzia guidance, deciding omocodia, provisional codes, context and place-code scope. | High | researched | 2026-12-24 |
 | `ISRAEL_ID` | Checksum claimed in comment and description; validator checks only length and context. | `international/middle-east.ts`: comment says "9 digits with Luhn checksum". | Verify the Israeli Ministry of Interior check-digit algorithm; implement and add fixtures. | High | queued | 2026-12-21 |
 | `TURKEY_ID` | Checksum claimed in comment and description; validator checks only length, first digit and context. | `international/middle-east.ts`: comment and description say "with checksum". | Verify the NVİ TC Kimlik No algorithm; implement both check digits and add fixtures. | High | queued | 2026-12-21 |
 | `SOUTH_AFRICA_ID` | Comment claims Luhn checksum; validator does not implement it. Date check accepts any month 1–12 and day 1–31; citizenship digit is not checked. | `international/africa.ts`: comment says "Checksum (Luhn algorithm)". | Verify Home Affairs/SARS specification; add Luhn, real calendar-date validation and citizenship check. | High | queued | 2026-12-21 |
@@ -141,7 +171,10 @@ Paths in the Evidence column are relative to `packages/core/src/patterns/`.
 | `EMPLOYEE_ID`, `CONTRACT_REFERENCE`, `SUPPLIER_ID`, `RFQ_NUMBER` | Each identifier is defined in two pattern files; `allPatterns` includes both definitions. | `EMPLOYEE_ID`: `personal.ts` + `industries/hr.ts`; `CONTRACT_REFERENCE`: `industries/legal.ts` + `industries/procurement.ts`; `SUPPLIER_ID`: `industries/procurement.ts` + `industries/manufacturing.ts`; `RFQ_NUMBER`: `industries/manufacturing.ts` + `industries/procurement.ts`. | Inspect both definitions, confirm intended category ownership with maintainers, then de-duplicate in a dedicated PR with tests. | Medium | queued | 2026-12-21 |
 
 `GERMAN_TAX_ID` and `FRENCH_SOCIAL_SECURITY` left this queue on 2026-12-23
-after implementation on the working branch. `AUSTRALIAN_MEDICARE` was removed
+after implementation on the working branch. `DUTCH_BSN`, `POLISH_PESEL` and
+`SPANISH_DNI` were reviewed and implemented on 2026-12-24 in commit `bed3f8f`.
+`ITALIAN_FISCAL_CODE` entered this queue on 2026-12-24 with a design only; no
+code was changed. `AUSTRALIAN_MEDICARE` was removed
 from this queue on 2026-12-21 after review: the validator multiplies the first
 8 digits by weights `1, 3, 7, 9, 1, 3, 7, 9`, takes the sum modulo 10 and
 compares with the 9th digit; the 10th digit is the issue number and does not

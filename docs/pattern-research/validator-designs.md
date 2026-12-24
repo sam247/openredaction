@@ -6,15 +6,18 @@ rules, the implemented validator and regex behaviour, the synthetic test plan,
 and open questions. Implementation status is recorded in the session log and the
 handover.
 
-Sources were consulted on 2026-12-22 and 2026-12-23. No real personal
-identifiers are used in this document or in tests.
+Sources were consulted on 2026-12-22, 2026-12-23 and 2026-12-24. No real
+personal identifiers are used in this document or in tests.
 
-Status overview (2026-12-23): India PAN (`INDIAN_PAN`, `validatePAN`) is
+Status overview (2026-12-24): India PAN (`INDIAN_PAN`, `validatePAN`) is
 implemented on the active branch in commit `d1e39fc`. `GERMAN_TAX_ID`,
 `FRENCH_SOCIAL_SECURITY`, `INDIAN_EPIC`, `INDIAN_DRIVING_LICENSE`,
 `INDIAN_PASSPORT`, `INDIAN_ABHA` and `INDIAN_UAN` are implemented on the active
-branch in commit `2cbf423`. None of these changes is in `main` or a released
-package yet. All tests use synthetic values only.
+branch in commit `2cbf423`, with audit follow-up `a567404`. `DUTCH_BSN`,
+`POLISH_PESEL` and `SPANISH_DNI` are implemented in commit `bed3f8f`. The
+`ITALIAN_FISCAL_CODE` section below is design only; its existing code was not
+changed. None of these changes is in `main` or a released package yet. All
+tests use synthetic values only.
 
 ## India — PAN (Permanent Account Number)
 
@@ -110,8 +113,8 @@ uppercase/lowercase ASCII letter (`[A-Z]`), not as a checksum.
 ## Europe — GERMAN_TAX_ID (Steueridentifikationsnummer / IdNr)
 
 Status: implemented on the working branch in commit `2cbf423`
-(`GERMAN_TAX_ID`, `validateGermanTaxId`); not yet released. The pattern,
-validator and 63 synthetic tests are in
+(`GERMAN_TAX_ID`, `validateGermanTaxId`), with audit follow-up `a567404`; not
+yet released. The pattern, validator and 68 synthetic tests are in
 `packages/core/src/patterns/international.ts`,
 `packages/core/src/validators/index.ts` and
 `packages/core/tests/german-tax-id-pattern.test.ts`. Owned by this agent after
@@ -235,7 +238,7 @@ the region split confirmed on 2026-12-22.
 
 Status: implemented on the working branch in commit `2cbf423`
 (`FRENCH_SOCIAL_SECURITY`, `validateFrenchSocialSecurity`); not yet released.
-The pattern, validator and 72 synthetic tests are in
+The pattern, validator and 77 synthetic tests are in
 `packages/core/src/patterns/international.ts`,
 `packages/core/src/validators/index.ts` and
 `packages/core/tests/french-social-security-pattern.test.ts`.
@@ -359,6 +362,384 @@ The pattern, validator and 72 synthetic tests are in
   15-digit strings; confirm this choice with maintainers.
 - Only inline whitespace and hyphens are accepted as separators; dots,
   parentheses and line-crossing groups are not covered.
+
+## Europe — DUTCH_BSN (Burgerservicenummer)
+
+Status: implemented in commit `bed3f8f` (`DUTCH_BSN`, `validateDutchBSN`); not
+yet released. The pattern, validator and 73 synthetic tests are in
+`packages/core/src/patterns/international.ts`,
+`packages/core/src/validators/index.ts` and
+`packages/core/tests/dutch-bsn-pattern.test.ts`.
+
+### Primary sources
+
+- RvIG, "Logisch Ontwerp BSN 2025.Q4" (BSN length, padding to 9 digits and
+  the 11-proof): <https://www.rvig.nl/media/799/download>
+- NederlandWereldwijd, "Wat is een BSN?" (notes that a BSN can begin with one
+  or more zeros): <https://www.nederlandwereldwijd.nl/bsn/wat-is-bsn>
+- Rijksoverheid, "Hoe kom ik aan een burgerservicenummer (BSN)?":
+  <https://www.rijksoverheid.nl/onderwerpen/privacy-en-persoonsgegevens/vraag-en-antwoord/hoe-kom-ik-aan-een-burgerservicenummer-bsn>
+- Belastingdienst, "Gegevens voor de aangifte loonheffingen 2026"
+  (LH9861T61FD; leading-zero padding, first three positions not all zero and
+  the 11-proof):
+  <https://download.belastingdienst.nl/belastingdienst/docs/gegevens_aangifte_loonheffingen_2026_lh9861t61fd.pdf>
+- Belastingdienst, "Burgerservicenummer":
+  <https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/aangifte_doen/praktische_informatie/burgerservicenummer>
+
+### Confirmed rules and resolution of the leading-zero conflict
+
+- A BSN has 9 digits in exchange and display form. Dutch sources describe
+  8-digit values that are padded with a leading zero to 9 digits; official
+  pages also state that a BSN can begin with one or more zeros.
+- The first three digits must contain a non-zero digit. An all-zero `000`
+  prefix is rejected, following the Belastingdienst 2026 specification.
+- The 11-proof uses weights `9, 8, 7, 6, 5, 4, 3, 2, -1` on the nine digits;
+  the weighted sum must be divisible by 11.
+- The 2026-12-24 assignment brief said "leading zero rejected". This
+  conflicts with the cited official Dutch sources. The implementation follows
+  the official sources: leading-zero BSNs are accepted when the 11-proof
+  passes and the first three digits are not all zero. This departure is
+  recorded as an open question for maintainers.
+
+### Implemented validator behaviour
+
+- `validateDutchBSN` accepts only exact 9 contiguous digits, rejects the
+  `000` prefix, and checks the 11-proof. It returns only `true` or `false`.
+- Separators (spaces, hyphens, dots), line breaks and 8- or 10-digit values
+  are rejected by both validator and pattern. An 8-digit unpadded value is not
+  detected; only the 9-digit padded form is covered.
+- Regex guards reject captures inside longer digit runs and separator-plus-digit
+  continuations (including leading/trailing grouped digits).
+- Detection requires BSN, burgerservicenummer, burger service nummer,
+  sofinummer, Dutch, Netherlands, Nederland(s), Belastingdienst, RvIG, SVB or
+  citizen service number context. Unrelated words containing `bsn` or
+  `burger` do not unlock the pattern.
+
+### Synthetic test plan (implemented)
+
+- Valid synthetic values satisfying the 11-proof: double-leading-zero,
+  one-leading-zero, sequential, repeated-digit and high-digit values,
+  including check digit zero. Official documentation examples are not
+  fixtures.
+- Reject wrong check digit, single-digit change, adjacent transposition,
+  body remainder 10, `000` prefix, all zeros, 8/10/12 digits, letters, spaces,
+  hyphens, dots, CR/LF/U+2028/U+2029 line separators and empty input.
+- Context matrix: BSN, burgerservicenummer, Dutch citizen service number,
+  Netherlands, Nederland, Belastingdienst, RvIG and SVB; multiple values,
+  punctuation and line breaks; negative context without a keyword, words
+  ending in `burger` and words containing `bsn`.
+- Boundaries: prefix/suffix digits, letters and underscores; grouped leading
+  and trailing digits; hyphen or space plus digit continuation.
+- Integration: redaction and `government` category availability.
+- Resource check: 2,000 and 8,000 near-matching BSN candidates with invalid
+  11-proofs; relative scaling below 10x for 4x input. Verified with the
+  bounded command (`NODE_OPTIONS=--max-old-space-size=256`, 30 s timeout). No
+  absolute times are reported.
+
+### Limitations and open questions
+
+- The check proves only shape, prefix and 11-proof; it does not prove that the
+  RvIG or Belastingdienst issued the number.
+- Leading-zero departure from the assignment brief needs maintainer
+  confirmation. If the brief is intentional policy, the validator and tests
+  would need a small change.
+- Only the contiguous 9-digit form is covered; 8-digit unpadded values and any
+  printed separators are not detected.
+- The context keyword set includes `SVB` and `sofinummer`; confirm with
+  maintainers whether these are too broad or insufficient.
+
+## Europe — POLISH_PESEL (Powszechny Elektroniczny System Ewidencji Ludności)
+
+Status: implemented in commit `bed3f8f` (`POLISH_PESEL`, `validatePolishPESEL`);
+not yet released. The pattern, validator and 90 synthetic tests are in
+`packages/core/src/patterns/international.ts`,
+`packages/core/src/validators/index.ts` and
+`packages/core/tests/polish-pesel-pattern.test.ts`.
+
+### Primary sources
+
+- gov.pl, "Czym jest numer PESEL" (updated 18 March 2026; five century month
+  offsets, checksum weights and real-date requirement):
+  <https://www.gov.pl/web/gov/czym-jest-numer-pesel>
+- Ministry of Digitalisation, "Rejestr PESEL":
+  <https://www.gov.pl/web/cyfryzacja/rejestr-pesel>
+- Act on the population register (consolidated text, PDF):
+  <https://dziennikustaw.gov.pl/D2025000027401.pdf>
+- Regulation of 29 January 2015, § 7 (check-digit rule):
+  <https://api.sejm.gov.pl/eli/acts/DU/2015/1984/text.html>
+- gov.pl teaching attachment (five century offsets):
+  <https://www.gov.pl/attachment/f5fea545-7a8f-4fd0-bfc8-59b533709ec9>
+
+### Confirmed rules and century-offset discrepancy
+
+- A PESEL has 11 digits: YY, encoded month, DD, a four-digit serial with the
+  sex digit last among the first 10 digits, and a check digit.
+- The month code carries the century offset: +80 for 1800-1899, +0 for
+  1900-1999, +20 for 2000-2099, +40 for 2100-2199 and +60 for 2200-2299.
+- The encoded date must be a real Gregorian date, including leap-year rules.
+- Checksum weights are `1, 3, 7, 9, 1, 3, 7, 9, 1, 3` over the first 10 digits.
+  The check digit is `(10 - (weighted sum mod 10)) mod 10`.
+- The consolidated Act lists three century ranges, while the gov.pl service
+  page updated 18 March 2026 and its teaching attachment list five offsets,
+  including 2100-2199 and 2200-2299. The implementation accepts the five
+  gov.pl offsets. This discrepancy is recorded as an open question.
+
+### Implemented validator behaviour
+
+- `validatePolishPESEL` requires 11 contiguous digits, decodes the five month
+  offsets, checks the real calendar date and leap years, and verifies the
+  checksum. It returns only `true` or `false`.
+- Invalid month codes (including 00, 13, 20, 33, 40, 53, 60, 73, 80, 93 and
+  99), invalid days (00, 32, 31 April, 30 February and 29 February in 1900,
+  2100 and 2200) are rejected even when the checksum is valid.
+- Separators (spaces, hyphens, dots), line breaks, 10/12 digits and letters
+  are rejected by both validator and pattern.
+- Regex guards reject captures inside longer digit runs and separator-plus-digit
+  continuations.
+- Detection requires PESEL, Polish, Poland, Polska, or `Ewidencji Ludności`
+  (including the full registry name when its suffix is inside the context
+  window). Words containing `pesel` do not unlock the pattern.
+
+### Synthetic test plan (implemented)
+
+- Valid synthetic values covering all five offsets, century boundaries 1800,
+  1900, 1999, 2000 and boundary centuries 2100/2200, and leap days in 1896 and
+  2004.
+- Reject wrong check digits, changed tenth digit, every invalid month-code
+  group listed above, day 00/32, month-specific impossible dates, 29 February
+  in non-leap years (1900, 2100, 2200), 10/12 digits, letters, separators,
+  line breaks (CR/LF/U+2028/U+2029) and empty input.
+- Context matrix: PESEL label, numer PESEL, Polish PESEL, Poland, Polska, full
+  registry name, lowercase label; multiple values, punctuation and line
+  breaks; negative context without a keyword and words containing `pesel`.
+- Boundaries: prefix/suffix digits, letters and underscores; grouped leading
+  and trailing digits; hyphen or space plus digit continuation.
+- Integration: redaction and `government` category availability.
+- Resource check: 2,000 and 8,000 near-matching PESEL candidates with invalid
+  checksums; relative scaling below 10x for 4x input, verified with the
+  bounded command (`NODE_OPTIONS=--max-old-space-size=256`, 30 s timeout).
+  No absolute times are reported.
+
+### Limitations and open questions
+
+- The check proves only format, calendar date and checksum; it does not prove
+  that a Polish authority issued the number.
+- The Act-versus-gov.pl century-offset discrepancy needs maintainer
+  confirmation: keep the five gov.pl offsets (current behaviour) or restrict
+  to the Act's three ranges.
+- Serial and sex-digit semantics are not validated beyond their role in the
+  checksum. Only contiguous 11 digits are covered.
+
+## Europe — SPANISH_DNI (DNI, NIE and personal NIF)
+
+Status: implemented in commit `bed3f8f` (`SPANISH_DNI`, `validateSpanishDNI`);
+not yet released. The pattern, validator and 84 synthetic tests are in
+`packages/core/src/patterns/international.ts`,
+`packages/core/src/validators/index.ts` and
+`packages/core/tests/spanish-nif-nie-pattern.test.ts`.
+
+### Primary sources
+
+- Ministerio del Interior, "Cálculo del dígito de control del NIF/NIE"
+  (mod-23 table, DNI/NIE format and X/Y/Z mapping):
+  <https://www.interior.gob.es/opencms/es/servicios-al-ciudadano/tramites-y-gestiones/dni/calculo-del-digito-de-control-del-nif-nie>
+- Agencia Tributaria, Modelo 036, "Composición del NIF de personas físicas"
+  (DNI 9 characters and leading zeros, X/Y/Z NIE, K/L/M special NIFs and
+  legacy 10-character NIEs):
+  <https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/guia-practica-cumplimentacion-modelo-censal-036/anexos/anexo-01-solicitud-nif-documentacion-aportar/informacion-sobre-numero-identificacion-fiscal/composicion-nif/personas-fisicas.html>
+- Agencia Tributaria, "Identificarte mediante número DNI/NIE" (no spaces or
+  hyphens):
+  <https://sede.agenciatributaria.gob.es/Sede/ayuda/consultas-informaticas/firma-digital-sistema-clave-pin-tecnica/identificarte-mediante-numero-dni-nie-contraste.html>
+
+### Confirmed rules
+
+- DNI: 8 digits plus a control letter; leading zeros are allowed. NIE: X, Y
+  or Z plus 7 digits plus a control letter.
+- Control letter: take the numeric part modulo 23 (X/Y/Z map to 0/1/2) and
+  index the table `TRWAGMYFPDXBNJZSQVHLCKE`.
+- Official forms are contiguous; spaces, hyphens and dots are not accepted.
+- K/L/M special NIFs for children and legacy 10-character NIEs exist in
+  official AEAT guidance but are outside the DNI/NIE validator scope.
+
+### Implemented validator behaviour
+
+- `validateSpanishDNI` uppercases the value, checks DNI or NIE shape, maps
+  X/Y/Z to 0/1/2, applies the mod-23 table and returns only `true` or
+  `false`.
+- Lowercase spellings are accepted and validated after uppercasing; detection
+  returns the original text span.
+- The pattern accepts only contiguous 8 digits plus letter or X/Y/Z plus 7
+  digits plus letter. Spaces, hyphens, dots, line breaks, 7-digit DNI values,
+  9-digit DNI values, K/L/M NIFs and legacy 10-character NIEs are not
+  detected.
+- Regex guards reject captures inside longer tokens and separator-plus-digit
+  continuations.
+- Detection requires DNI, NIE, NIF, Documento Nacional de Identidad, Número de
+  Identidad de Extranjero, Número de Identificación Fiscal, identificación
+  fiscal, Spanish, Spain, España, español(a), Ministerio del Interior or
+  Agencia Tributaria context. `NIFTY` does not unlock the pattern.
+- The previous `SPANISH_DNI` pattern was permissive and accepted separated
+  forms without context; the hardened pattern requires context and rejects
+  separators. This behaviour change is recorded for maintainer review.
+
+### Synthetic test plan (implemented)
+
+- Synthetic DNI and NIE values with valid control letters, including leading
+  zeros, X/Y/Z prefixes, lowercase spellings and an all-zero-leading DNI.
+- Reject wrong DNI/NIE control letters, letters outside the table, 7 digits
+  without a prefix, 9 digits plus letter, no letter, legacy 10-character NIE,
+  too many digits, two-letter prefix, hyphens/spaces/dots, CR/LF/U+2028/U+2029
+  line breaks, K/L/M special NIFs and empty input.
+- Context matrix: DNI, NIE, NIF labels, full Spanish names, identificación
+  fiscal, Spanish, Spain, Ministerio del Interior, Agencia Tributaria,
+  lowercase label/value; multiple values, punctuation and line breaks;
+  negative context without a keyword and `NIFTY`.
+- Boundaries: prefix/suffix digits and letters, underscores, grouped digits,
+  hyphen or space digit continuation, and NIE-specific variants.
+- Integration: redaction and `government` category availability.
+- Resource check: 2,000 and 8,000 near-matching DNI candidates with invalid
+  control letters; relative scaling below 10x for 4x input, verified with the
+  bounded command (`NODE_OPTIONS=--max-old-space-size=256`, 30 s timeout).
+  No absolute times are reported.
+
+### Limitations and open questions
+
+- The check proves only shape and control letter; it does not prove that the
+  Spanish authorities issued the number.
+- K/L/M special NIFs and legacy 10-character NIEs are not covered; decide
+  whether they need separate patterns or handling.
+- The context requirement is new for this pattern; confirm it with
+  maintainers. Add printed separator forms only if an official source shows
+  them.
+- Only contiguous values are detected; the earlier permissive separated form
+  is no longer accepted.
+
+## Europe — ITALIAN_FISCAL_CODE (codice fiscale) — design only
+
+Status: design only; no code or test change on 2026-12-24. The existing
+`ITALIAN_FISCAL_CODE` pattern and inline validator in
+`packages/core/src/patterns/international.ts` remain unchanged and unreviewed.
+This section records the proposed future design and synthetic test plan.
+
+### Primary sources
+
+- Agenzia delle Entrate, "Codice fiscale e tessera sanitaria — risposte alle
+  domande più frequenti":
+  <https://www.agenziaentrate.gov.it/portale/codice-fiscale-e-tessera-sanitaria/risposte-alle-domande-piu-frequenti>
+- Agenzia delle Entrate, "Che cos'è il codice fiscale" (updated 20 October
+  2026):
+  <https://www.agenziaentrate.gov.it/portale/codice-fiscale-e-tessera-sanitaria/che-cos->
+- Agenzia delle Entrate, omocodia guide (2026):
+  <https://www.agenziaentrate.gov.it/portale/documents/20143/9611273/FolderOmocodia_2026.pdf/ef418b5e-7a8a-ed43-12ff-59558ed1c63b>
+- D.M. 23 December 1976, Gazzetta Ufficiale 29 December 1976 n. 345
+  supplement (PDF):
+  <https://www.gazzettaufficiale.it/eli/gu/1976/12/29/345/so/0/sg/pdf>
+- D.M. 23 December 1976, article 7 (control-character tables),
+  Gazzetta Ufficiale:
+  <https://www.gazzettaufficiale.it/atto/serie_generale/caricaArticolo?art.codiceRedazionale=099A3188&art.dataPubblicazioneGazzetta=1999-04-27&art.flagTipoArticolo=6&art.idArticolo=1&art.idGruppo=0&art.idSottoArticolo=1&art.idSottoArticolo1=10&art.progressivo=0&art.versione=1>
+
+### Confirmed rules from the sources
+
+- Ordinary codice fiscale: 16 characters: 3 surname letters, 3 name letters,
+  2-digit birth year, month letter (`ABCDEHLMPRST` for January to December),
+  2-digit day, a 4-character place code (letter plus 3 digits; foreign state
+  codes start with Z) and a final check letter.
+- Day code is 01-31 for male and 41-71 for female (add 40).
+- Check character: sum the values of positions 1, 3, ..., 15 with the
+  odd-position table and positions 2, 4, ..., 14 with the even-position table
+  from D.M. 23 December 1976 article 7; map the sum modulo 26 to A-Z. The
+  existing inline validator implements these tables and the check-character
+  calculation; that part can be retained.
+- Omocodia: the 2026 Agenzia guide and the official technical schema allow
+  seven numeric positions (year positions 7-8, day positions 10-11, place
+  digits positions 13-15) to use substitution letters:
+  `0→L, 1→M, 2→N, 3→P, 4→Q, 5→R, 6→S, 7→T, 8→U, 9→V`. The shape is
+  `[A-Z]{6}[0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]`.
+- Provisional codes: 11-digit numeric codes are also valid and use the DM
+  check-character rule; the official schema shape is `[0-9]{11}`.
+- Agenzia guidance states that codes generated by third-party software do not
+  by themselves have fiscal value; validation proves formal correctness only.
+
+### Current gaps observed in the existing code
+
+- It checks month letter and day range only. It accepts impossible dates
+  such as 31 April or 30 February, and accepts 29 February for any two-digit
+  year.
+- It rejects all omocodia codes because the regex requires digits in the seven
+  substitutable positions.
+- It does not cover 11-digit provisional numeric codes.
+- It has no context requirement and no boundary guards beyond word
+  boundaries; the check letter alone rejects 25 of 26 arbitrary endings, so
+  unlabelled false positives remain possible.
+- It does not validate the place code against a current municipality/state
+  list.
+
+### Proposed design (not implemented)
+
+1. Keep the 16-character pattern type `ITALIAN_FISCAL_CODE`; add a dedicated
+   validator and small internal helpers for omocodia decoding and the article
+   7 check character. Return only a boolean and never expose a computed code.
+2. Accept the ordinary shape and the omocodia shape contiguously, with word
+   boundaries plus guards against longer tokens and hyphen/space digit
+   continuations, consistent with the other Europe patterns. Lowercase input
+   can be accepted after uppercasing as the current pattern does, pending a
+   decision below.
+3. Decode omocodia letters to digits before date checks. Validate month letter
+   and month-specific day counts (including 30-day months and February);
+   subtract 40 for female day codes. Apply leap-year rules; because the year
+   is two digits, treat years divisible by 4 as leap and record the `00`
+   century ambiguity (1900 and 2100 are not leap, 2000 is).
+4. Recompute the check letter over the 15 characters as written (including
+   omocodia letters) with the official tables. Verify this against Agenzia
+   omocodia examples before implementation; if the check is computed over the
+   decoded digits instead, adjust the design.
+5. Validate the 4-character place code syntactically only (letter plus three
+   digits or omocodia letters). Do not embed a municipality/state list unless a
+   maintainable official list and update process are agreed.
+6. Handle 11-digit provisional codes separately, for example a distinct
+   pattern with strong Italian fiscal-code context and the same check-character
+   rule; do not widen the 16-character regex to 11 digits, which would collide
+   with many unrelated numbers.
+7. Require Italian fiscal-code context such as `codice fiscale`, `fiscal
+   code`, `Agenzia delle Entrate`, `Italian`, `Italy`, `Italia`, or a clear
+   `CF` label. This is a behaviour change from the existing permissive
+   pattern and needs maintainer confirmation.
+8. Add a patch changeset and reviewed coverage metadata when implemented.
+
+### Future synthetic test plan (not implemented yet)
+
+- Generate synthetic 16-character codes from invented names and places for
+  all 12 month letters, male and female day codes, day boundaries 01, 31, 41
+  and 71, leap day, and every omocodia substitution position and digit-letter
+  map. Do not use real personal codes or official examples as fixtures.
+- Reject day 00, 32, 40 and 72; month letters outside `ABCDEHLMPRST`; 31 April,
+  30 February and other impossible month/day combinations; 29 February in
+  non-leap years; wrong check letter; 15/17 characters; letters in the wrong
+  positions; separators, dots and line breaks; and lowercase or whitespace
+  variants according to the final decision.
+- Synthetic 11-digit provisional codes with valid and invalid check digits,
+  plus non-provisional 11-digit controls in fiscal context to show the
+  separate pattern does not capture ordinary numbers.
+- Context matrix, negative context, multiple values, punctuation, line breaks;
+  boundary guards with adjacent digits/letters/underscores and grouped digits;
+  redaction and `government` category availability.
+- Bounded resource check with 2,000 and 8,000 near-matching candidates under
+  `NODE_OPTIONS=--max-old-space-size=256` and a 30 s timeout, reporting relative
+  scaling only.
+
+### Open questions for the Italy implementation
+
+- Should omocodia codes be supported in the first hardening change, or should
+  ordinary 16-character validation land first?
+- Are 11-digit provisional numeric codes in scope; if so, as a separate
+  pattern or a separately gated branch?
+- How should the two-digit year `00` century ambiguity be treated for 29
+  February, and is the check letter computed over omocodia letters as written?
+- Should the pattern keep accepting lowercase, and should context be mandatory?
+- Is syntactic place-code validation sufficient, or is an official and
+  maintainable municipality/state list required?
+- Does `ITALIAN_FISCAL_CODE` need to distinguish ordinary, omocodia and
+  provisional codes in metadata, placeholders or reporting?
 
 ## India — INDIAN_EPIC (Elector Photo Identity Card / Voter ID)
 

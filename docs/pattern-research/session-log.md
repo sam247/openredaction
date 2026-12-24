@@ -2,6 +2,176 @@
 
 Dated record of daily pattern research sessions. Newest entries go at the top.
 
+## 2026-12-24 — Netherlands BSN, Poland PESEL, Spain NIF/NIE; Italy design
+
+**Assignment:** Extend Europe coverage with Netherlands BSN, Poland PESEL and
+Spain NIF/NIE from official settled rules; add synthetic failure, boundary and
+context tests; if budget allows, write a design only for Italy's codice
+fiscale. Keep all registers, README, designs, session log and handover current;
+check shared-file overlap with the Testing & Research Agent; run focused tests,
+core suite and root checks. No PR before 2026-12-28. Do not edit African,
+Middle Eastern or Asia-Pacific validators, overlap logic or PatternManager.
+
+**Repository state at start:** Branch `freebuff/f90b48172fe920147d697392` at
+`a567404`; `origin/main` at `85445e5`. No agent pull request is open; only #206
+(Dependabot) is open. The Testing & Research Agent finished its Asia-Pacific
+session at 10:54 today on branch `freebuff/574e07ce6dcae9ff480512fc` (commits
+`514ce5a` and `4f81b08`), touching Japan, New Zealand, Indonesia, shared
+boundary helpers and a new Asia-Pacific test file. The weekly PR allocation is
+used, so no PR is opened before 2026-12-28.
+
+**Shared-file overlap with the testing branch (checked 2026-12-24):** Compared
+`85445e5..HEAD` on this branch with `85445e5..origin/freebuff/574e07ce6dcae9ff480512fc`.
+The files both branches modify are exactly:
+
+- `packages/core/src/index.ts` — both branches add validator exports.
+- `packages/core/src/patterns/international.ts` — this branch changes the
+  Europe patterns; the testing branch changes Japan, New Zealand and Indonesia
+  patterns. Neither branch edited the other's patterns.
+- `packages/core/src/validators/index.ts` — this branch adds Europe validators;
+  the testing branch adds shared boundary helpers and Asia-Pacific validators.
+
+No other shared file was found. The testing branch's Asia-Pacific test file,
+Japan/Indonesia pattern files and resource baseline are separate from our
+touched files; our new test files are separate from its test file. For the
+consolidated PRs in the week of 2026-12-28, sequence the two branches so the
+second one merges the first (or `main` after the first) and preserves both sets
+of exports, imports, validators and pattern blocks in these three files; then
+rerun both branches' focused tests. Do not merge now.
+
+**Research (2026-12-24):**
+
+- Netherlands BSN: RvIG "Logisch Ontwerp BSN 2025.Q4"
+  (<https://www.rvig.nl/media/799/download>); NederlandWereldwijd "Wat is een
+  BSN?" (<https://www.nederlandwereldwijd.nl/bsn/wat-is-bsn>); Rijksoverheid
+  BSN guidance
+  (<https://www.rijksoverheid.nl/onderwerpen/privacy-en-persoonsgegevens/vraag-en-antwoord/hoe-kom-ik-aan-een-burgerservicenummer-bsn>);
+  Belastingdienst 2026 payroll specification LH9861T61FD
+  (<https://download.belastingdienst.nl/belastingdienst/docs/gegevens_aangifte_loonheffingen_2026_lh9861t61fd.pdf>)
+  and Belastingdienst BSN page. Official sources allow leading zeros and
+  padding to 9 digits, and Belastingdienst says the first three positions must
+  not all be zero. The assignment brief said leading zero rejected; the
+  conflict was resolved toward the official sources (see decisions below).
+- Poland PESEL: gov.pl "Czym jest numer PESEL" (updated 18 March 2026;
+  <https://www.gov.pl/web/gov/czym-jest-numer-pesel>), Ministry of
+  Digitalisation PESEL register page
+  (<https://www.gov.pl/web/cyfryzacja/rejestr-pesel>), consolidated Act on the
+  population register (<https://dziennikustaw.gov.pl/D2025000027401.pdf>),
+  regulation § 7 (<https://api.sejm.gov.pl/eli/acts/DU/2015/1984/text.html>)
+  and the gov.pl teaching attachment
+  (<https://www.gov.pl/attachment/f5fea545-7a8f-4fd0-bfc8-59b533709ec9>).
+  The Act lists three century ranges while gov.pl lists five offsets; the
+  implementation accepts the five gov.pl offsets and records the discrepancy.
+- Spain NIF/NIE: Ministerio del Interior control-digit calculation
+  (<https://www.interior.gob.es/opencms/es/servicios-al-ciudadano/tramites-y-gestiones/dni/calculo-del-digito-de-control-del-nif-nie>),
+  Agencia Tributaria Modelo 036 personal NIF composition
+  (<https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/guia-practica-cumplimentacion-modelo-censal-036/anexos/anexo-01-solicitud-nif-documentacion-aportar/informacion-sobre-numero-identificacion-fiscal/composicion-nif/personas-fisicas.html>)
+  and AEAT identification page
+  (<https://sede.agenciatributaria.gob.es/Sede/ayuda/consultas-informaticas/firma-digital-sistema-clave-pin-tecnica/identificarte-mediante-numero-dni-nie-contraste.html>).
+  K/L/M special NIFs and legacy 10-character NIEs are documented but out of
+  scope.
+- Italy design only: Agenzia delle Entrate FAQ, "Che cos'è il codice fiscale"
+  (updated 20 October 2026), 2026 omocodia guide, D.M. 23 December 1976 in
+  Gazzetta Ufficiale and article 7 character tables; URLs are in
+  [`validator-designs.md`](validator-designs.md). No Italian code was changed.
+
+**Implementation (commit `bed3f8f`):**
+
+- `DUTCH_BSN` / `validateDutchBSN`: 9 contiguous digits only; official
+  11-proof with weights 9..2 and -1, total divisible by 11; first three digits
+  must not be all zero. Official leading zeros are accepted (including
+  double-leading-zero synthetic values); the 2026-12-24 brief's "leading zero
+  rejected" wording was deliberately not followed because all cited Dutch
+  official sources allow leading zeros. Separators and line breaks rejected;
+  lookaround guards reject longer digit runs and separator-plus-digit
+  continuations. Context requires BSN, burgerservicenummer, burger service
+  nummer, sofinummer, Dutch, Netherlands, Nederland(s), Belastingdienst, RvIG,
+  SVB or citizen service number. The validator returns only a boolean.
+- `POLISH_PESEL` / `validatePolishPESEL`: 11 contiguous digits; decodes five
+  month offsets (+80, 0, +20, +40, +60), checks real Gregorian dates including
+  leap years, and verifies weights 1,3,7,9,1,3,7,9,1,3 with check digit
+  `(10 - sum mod 10) mod 10`. Invalid month codes and impossible dates are
+  rejected even when the checksum passes. Guards and context match the other
+  Europe patterns; `Ewidencji Ludności` context works when the suffix is in the
+  50-character validation window.
+- `SPANISH_DNI` / `validateSpanishDNI`: contiguous 8 digits + letter for DNI
+  (leading zeros allowed) or X/Y/Z + 7 digits + letter for NIE; mod-23 table
+  `TRWAGMYFPDXBNJZSQVHLCKE`; X/Y/Z mapped to 0/1/2; case-insensitive detection
+  and validation. Spaces, hyphens and dots are rejected. Context is required,
+  a behaviour change from the earlier permissive pattern. K/L/M NIFs and
+  legacy 10-character NIEs are not covered.
+- Exported the three validators from `packages/core/src/index.ts`; registered
+  the patterns in `internationalPatterns` in place of the earlier permissive
+  definitions; added patch changeset
+  `.changeset/europe-bsn-pesel-nif-validators.md`.
+- Added synthetic tests: `packages/core/tests/dutch-bsn-pattern.test.ts` (73),
+  `packages/core/tests/polish-pesel-pattern.test.ts` (90) and
+  `packages/core/tests/spanish-nif-nie-pattern.test.ts` (84), 247 tests total.
+  They cover valid/invalid checksums, boundaries, context and negative
+  context, separators/non-breaking line separators, redaction,
+  `government` category availability and bounded 2,000/8,000 relative-scaling
+  checks. All fixtures are synthetic; official examples were not used.
+- Italy design only: added a design section and future test plan to
+  [`validator-designs.md`](validator-designs.md), and a researched/queued
+  triage row to [`missing-identifiers.md`](missing-identifiers.md). Existing
+  `ITALIAN_FISCAL_CODE` code and tests were not changed.
+
+**Tests and checks:**
+
+- Focused tests: 247 passed across the 3 new test files under
+  `NODE_OPTIONS=--max-old-space-size=256` and a 30 s timeout.
+- Full core suite: first run had one existing timing test failure
+  (`redaction-resource-limits.test.ts`, ratio 10.81 against <10); that test
+  passed in isolation and the full suite passed on rerun: 45 test files,
+  2,983 tests passed plus 35 existing expected failures (`it.fails`).
+- Core lint, typecheck and build passed.
+- Root `bun run lint` 8/8 passed; after building first, root `bun run build`
+  8/8, `bun run typecheck` 8/8 and `bun run test` 8/8 passed. (A first
+  typecheck attempt before the build failed because workspace package
+  declarations were not built yet; rerunning after the build passed.)
+- Coverage generator wrote 582 unique patterns (12 reviewed); metadata JSON
+  parsed and `git diff --check` passed. No workflow, release or credential
+  files were changed. No African, Middle Eastern or Asia-Pacific validator or
+  overlap logic was touched.
+
+**Register and documentation progress:** Added reviewed metadata for
+`DUTCH_BSN`, `POLISH_PESEL` and `SPANISH_DNI` (12 reviewed patterns, 12
+metadata entries) and regenerated `coverage-register.md` (586 definitions,
+582 unique identifiers, 483 definitions with a validator, 112 named in at
+least one test file). Updated `missing-identifiers.md` (three implemented
+entries, Italy triage row, corrected German/French test counts to 68/77),
+`validator-designs.md` (three implemented Europe sections, Italy design-only
+section, corrected counts), `README.md`, this session log and the handover.
+
+**Decisions and open questions:**
+
+- BSN leading zeros: followed official Dutch sources and rejected only the
+  `000` first-three-digit prefix. Needs maintainer confirmation because the
+  assignment brief said leading zero rejected.
+- PESEL century offsets: accepted the five gov.pl offsets; the Act lists a
+  narrower set. Open question for maintainers.
+- Spain: context is required and separators are rejected (new behaviour);
+  confirm context policy and whether K/L/M NIFs or legacy 10-character NIEs
+  need separate handling.
+- Italy design open questions: omocodia scope, 11-digit provisional codes,
+  check letter over omocodia letters as written, two-digit year `00` leap-day
+  ambiguity, mandatory context, lowercase acceptance and place-code validation.
+- Prior French, German, PAN, EPIC, DL, passport, ABHA, UAN and repository
+  settings questions remain open.
+
+**Pull request state:** No PR opened. Only #206 (Dependabot) is open. The
+weekly allocation stays used; this branch holds PAN, the 2026-12-23 Europe and
+India batch, the 2026-12-24 Europe batch, tests, changesets and docs for one
+consolidated PR on or after 2026-12-28.
+
+**Next assignment:** Run the once-per-session audit, apply worthwhile fixes,
+recheck, then keep the branch ready for the consolidated PR on or after
+2026-12-28. Sequence with the testing branch's three shared files. Next Europe
+candidate is the Italy codice fiscale design (no code yet); confirm the BSN
+leading-zero, PESEL century-offset and Spanish context/scope questions with
+maintainers before changing those rules. Do not edit other regions' validators
+or overlap logic.
+
 ## 2026-12-23 — Europe validators and remaining India identifiers
 
 **Assignment:** Sync the working branch from current `main`; implement

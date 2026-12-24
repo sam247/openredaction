@@ -23,7 +23,7 @@ record is
 | [`coverage-register.md`](coverage-register.md) | Inventory of every runtime pattern in `allPatterns`: identifier, country/region, family, implementation, reference, validation/checksum, test coverage, limitations, status, last review, proposed improvements, issues/PRs. | Generated. Do not edit by hand. |
 | [`coverage-metadata.json`](coverage-metadata.json) | Researched metadata overlay keyed by pattern type. If maintainers adopt metadata on `PIIPattern` (issue #75 discussion), this overlay is the migration source. | Edit by hand, then regenerate the coverage register. |
 | [`missing-identifiers.md`](missing-identifiers.md) | Separate register of missing identifiers and the triage queue for existing-pattern improvements. | Edit by hand. |
-| [`validator-designs.md`](validator-designs.md) | Validator design notes and synthetic test plans with primary sources and open questions (implemented Europe and India identifiers with open questions). | Edit by hand. |
+| [`validator-designs.md`](validator-designs.md) | Validator design notes and synthetic test plans with primary sources and open questions (implemented Europe and India identifiers, plus the Italy design, with open questions). | Edit by hand. |
 | [`session-log.md`](session-log.md) | Dated record of daily assignments, sources, test results and the next assignment. | Append one section per session. |
 | [`agent-handover/openredaction-pattern-coverage.md`](../agent-handover/openredaction-pattern-coverage.md) | Shared weekly handover record for maintainers and the Testing & Research Agent: active branch, latest batch commit, records changed, evidence, validation gaps, approvals, factual questions, review-ready and held changes. | Update in normal work without unnecessary commits or CI runs. No private information, credentials or unpublished security details. |
 
@@ -117,8 +117,9 @@ performance.
 
 The Aadhaar resource test is a bounded scan of 1,000 near-matching candidates.
 The PAN and German tax ID tests measure relative scaling between 4,000 and
-16,000 near-matching candidates; the French NIR and new India identifier tests
-compare 2,000 and 8,000 candidates. These tests were verified with
+16,000 near-matching candidates; the French NIR, Dutch BSN, Polish PESEL,
+Spanish DNI/NIE and new India identifier tests compare 2,000 and 8,000
+candidates. These tests were verified with
 `NODE_OPTIONS=--max-old-space-size=256` and a 30 s timeout. The Testing &
 Research Agent's resource baseline found superlinear
 scaling when many detectors run together, pointing at

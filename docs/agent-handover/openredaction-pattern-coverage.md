@@ -1,6 +1,6 @@
 # Agent handover: OpenRedaction pattern coverage
 
-Last updated: 2026-12-23
+Last updated: 2026-12-24
 Cadence: daily at 11:00 UK time, after the Testing & Research Agent runs at
 10:00 UK time
 Tracking issue: [#75](https://github.com/sam247/openredaction/issues/75)
@@ -10,22 +10,25 @@ Tracking issue: [#75](https://github.com/sam247/openredaction/issues/75)
 - **Agent name:** OpenRedaction Pattern Research & Coverage Manager
 - **Repository:** sam247/openredaction
 - **Active branch:** `freebuff/f90b48172fe920147d697392`
-- **Latest completed implementation batch commit:** `2cbf423`
-  (`feat(core): add Europe and India identifier validators`)
-- **Previous implementation batch commit:** `d1e39fc`
+- **Latest completed implementation batch commit:** `bed3f8f`
+  (`feat(core): harden Dutch, Polish and Spanish identifiers`)
+- **Previous implementation batch commit:** `2cbf423`
+  (`feat(core): add Europe and India identifier validators`), with audit
+  follow-up `a567404` (`fix(core): harden Europe and India patterns after audit`)
+- **Earlier implementation batches:** `d1e39fc`
   (`feat(core): add Indian PAN detection and structural validator`)
-- **Handover update commits:** documentation follow-up commit `279c969` and the
-  pre-push audit follow-up commit after it; run
+- **Handover update commits:** documentation follow-up commit on the active
+  branch after `bed3f8f`; run
   `git log --oneline -- docs/agent-handover/openredaction-pattern-coverage.md`
   to list commits touching this handover.
-- **Pre-push audit follow-up:** commit on the active branch after `279c969`; it
-  fixes line-separator handling, EPIC context, validator/separator alignment and
-  boundary guards, with expanded tests.
-- **Date of completed batch:** 2026-12-23
+- **Pre-push audit follow-up:** pending for the 2026-12-24 batch when this
+  documentation commit is written; update after the single audit run.
+- **Date of completed batch:** 2026-12-24
 - **Previous batches:** PR #208 merged by the maintainer on 2026-12-21 at
   13:52 UTC (merge commit `370bb8a`) and released in
-  `@openredaction/core@2.0.9`. The 2026-12-22 PAN batch (`d1e39fc`) and the
-  2026-12-23 Europe/India batch (`2cbf423`) are on this branch and not yet in
+  `@openredaction/core@2.0.9`. The 2026-12-22 PAN batch (`d1e39fc`), the
+  2026-12-23 Europe/India batch (`2cbf423`) with audit follow-up `a567404`, and
+  the 2026-12-24 Europe batch (`bed3f8f`) are on this branch and not yet in
   `main` or a release.
 - **Main sync (2026-12-23):** `origin/main` was at `85445e5`, which includes the
   merged community PR #210 and the 2.0.10 release (`openredaction@2.0.10`
@@ -163,10 +166,10 @@ request:
 
 ## Pending contributions and current work
 
-- **No PR is open for the 2026-12-22 or 2026-12-23 batches.** Keep them on this
-  branch and open one consolidated pull request in the week starting
-  2026-12-28, including only validated changes. PR #208 used that week's
-  allocation.
+- **No PR is open for the 2026-12-22, 2026-12-23 or 2026-12-24 batches.** Keep
+  them on this branch and open one consolidated pull request in the week
+  starting 2026-12-28, including only validated changes. PR #208 used that
+  week's allocation.
 - **Region coordination (confirmed 2026-12-22):** this workspace owns India and
   Europe. The 10:00 Testing & Research Agent covered Latin America, then Africa
   (South Africa and Egypt on 2026-12-22) and has pushed its Africa and Middle
@@ -178,13 +181,27 @@ request:
   approval. Do not duplicate that work or change overlap logic. Any new
   performance check must use the same bounded method (256 MiB heap, 30 s
   timeout) and report relative scaling.
-- **Next implementation:** the planned Europe validators and all five queued
-  India identifiers are implemented on the branch. The next work is audit
-  follow-up and maintainer review; select the next India/Europe candidate from
-  the triage register only after confirming official sources. The remaining
-  triage queue is mostly in other regions (Africa, Middle East, Latin America,
-  Oceania, Southeast Asia) or duplicate identifiers and needs coordination
-  before changes.
+- **Testing branch overlap (checked 2026-12-24):** the Testing & Research
+  Agent finished its Asia-Pacific session at 10:54 today on branch
+  `freebuff/574e07ce6dcae9ff480512fc` (commits `514ce5a` and `4f81b08`). It
+  touched Japan, New Zealand, Indonesia, shared boundary helpers and a new
+  Asia-Pacific test file. Relative to merge-base `85445e5`, the files both
+  branches modify are exactly `packages/core/src/index.ts`,
+  `packages/core/src/patterns/international.ts` and
+  `packages/core/src/validators/index.ts`. For the consolidated PRs in the week
+  of 2026-12-28, sequence the branches so the second preserves both sets of
+  exports, imports, validators and pattern blocks in these files, then rerun
+  both focused test sets. Do not merge now. Neither branch edited the other's
+  validators or patterns.
+- **Next implementation:** the planned Europe validators, the 2026-12-24
+  Dutch/Polish/Spanish batch and all five queued India identifiers are
+  implemented on the branch. The next Europe candidate is Italy's codice
+  fiscale: design and future test plan are recorded in `validator-designs.md`,
+  with no code change. Confirm official-source decisions with maintainers (BSN
+  leading zeros, PESEL century offsets, Spanish context and scope, Italy
+  design). The remaining triage queue is mostly in other regions (Africa,
+  Middle East, Latin America, Oceania, Southeast Asia) or duplicate identifiers
+  and needs coordination before changes.
 - **Weekly contribution rule:** accumulate related research and implementation
   through the week and submit at most one consolidated PR per agent per week.
   Keep unrelated or unvalidated changes out.
@@ -254,6 +271,44 @@ Pre-push audit follow-up commit on the same branch:
   `docs/pattern-research/README.md`, session log and this handover — corrected
   wording, coordination notes and refreshed counts.
 
+Fourth session and batch (2026-12-24), on the active branch and not yet in a
+pull request:
+
+- Implementation commit `bed3f8f`:
+  - `DUTCH_BSN` / `validateDutchBSN`: 9 contiguous digits, official 11-proof
+    with weights 9..2 and -1, total divisible by 11, and non-zero first three
+    digits. Official Dutch sources allow leading zeros and padding; the
+    implementation accepts leading-zero BSNs and rejects only the `000` prefix,
+    deliberately departing from the 2026-12-24 assignment brief's "leading
+    zero rejected" wording. Context and boundary guards added.
+  - `POLISH_PESEL` / `validatePolishPESEL`: 11 contiguous digits, five gov.pl
+    century month offsets (+80, 0, +20, +40, +60), real Gregorian date and
+    leap-year validation, checksum weights 1,3,7,9,1,3,7,9,1,3 with check digit
+    `(10 - sum mod 10) mod 10`, context and boundary guards. The Act-versus-
+    gov.pl century-offset discrepancy is recorded as an open question.
+  - `SPANISH_DNI` / `validateSpanishDNI`: contiguous DNI (8 digits plus letter,
+    leading zeros allowed) or NIE (X/Y/Z plus 7 digits plus letter), mod-23
+    table `TRWAGMYFPDXBNJZSQVHLCKE`, X/Y/Z mapped to 0/1/2, case-insensitive
+    detection and validation, context required, space/hyphen/dot separators
+    rejected. K/L/M special NIFs and legacy 10-character NIEs remain out of
+    scope.
+  - Exported the three validators from `packages/core/src/index.ts`; added
+    `.changeset/europe-bsn-pesel-nif-validators.md` (patch for
+    `@openredaction/core`).
+  - Added `packages/core/tests/dutch-bsn-pattern.test.ts` (73 tests),
+    `packages/core/tests/polish-pesel-pattern.test.ts` (90 tests) and
+    `packages/core/tests/spanish-nif-nie-pattern.test.ts` (84 tests): 247
+    synthetic tests total, with bounded 2,000/8,000 relative-scaling checks.
+- Documentation follow-up commit(s) on the same branch: added reviewed
+  metadata for the three patterns, regenerated the coverage register, added
+  the implemented entries and Italy triage row to `missing-identifiers.md`,
+  added three implemented Europe sections and the Italy design-only section to
+  `validator-designs.md`, updated `README.md`, added the 2026-12-24 session-log
+  entry with the shared-file overlap record, and updated this handover.
+- Italy design only: the existing permissive `ITALIAN_FISCAL_CODE` code was not
+  changed; the design records official sources, gaps, proposed validator and
+  future synthetic test plan.
+
 Earlier branch commits preserved through the main merge: `d1e39fc` (PAN code and
 tests), `ff6ff06` (PAN docs and registers) and `9b65150` (audit fixes). Earlier
 merged PR #208 changed the Aadhaar validator/pattern/exports,
@@ -261,12 +316,12 @@ merged PR #208 changed the Aadhaar validator/pattern/exports,
 the coverage generator, `docs/PUBLISHING.md` and the initial research registers.
 
 Register snapshot at handover: 586 pattern definitions, 582 unique identifiers,
-483 definitions with a validator, 109 identifiers named in at least one test
-file, 9 reviewed patterns (`INDIAN_AADHAAR`, `INDIAN_PAN`, `GERMAN_TAX_ID`,
+483 definitions with a validator, 112 identifiers named in at least one test
+file, 12 reviewed patterns (`INDIAN_AADHAAR`, `INDIAN_PAN`, `GERMAN_TAX_ID`,
 `FRENCH_SOCIAL_SECURITY`, `INDIAN_EPIC`, `INDIAN_DRIVING_LICENSE`,
-`INDIAN_PASSPORT`, `INDIAN_ABHA`, `INDIAN_UAN`), 9 metadata overlay entries,
-and 4 duplicate identifiers (`EMPLOYEE_ID`, `CONTRACT_REFERENCE`,
-`SUPPLIER_ID`, `RFQ_NUMBER`).
+`INDIAN_PASSPORT`, `INDIAN_ABHA`, `INDIAN_UAN`, `DUTCH_BSN`, `POLISH_PESEL`,
+`SPANISH_DNI`), 12 metadata overlay entries, and 4 duplicate identifiers
+(`EMPLOYEE_ID`, `CONTRACT_REFERENCE`, `SUPPLIER_ID`, `RFQ_NUMBER`).
 
 ## Supporting research and evidence
 
@@ -338,6 +393,38 @@ India sources (consulted 2026-12-23):
 - EPFO, UAN 2.0 user manual (2026):
   <https://pmvbry.epfindia.gov.in/wp-content/uploads/2026/01/UserManual_UAN2.0.pdf>
 
+Netherlands, Poland, Spain and Italy sources (consulted 2026-12-24):
+
+- RvIG, "Logisch Ontwerp BSN 2025.Q4": <https://www.rvig.nl/media/799/download>
+- NederlandWereldwijd, "Wat is een BSN?":
+  <https://www.nederlandwereldwijd.nl/bsn/wat-is-bsn>
+- Rijksoverheid, BSN guidance:
+  <https://www.rijksoverheid.nl/onderwerpen/privacy-en-persoonsgegevens/vraag-en-antwoord/hoe-kom-ik-aan-een-burgerservicenummer-bsn>
+- Belastingdienst, payroll specification 2026 (LH9861T61FD):
+  <https://download.belastingdienst.nl/belastingdienst/docs/gegevens_aangifte_loonheffingen_2026_lh9861t61fd.pdf>
+- Belastingdienst, BSN page:
+  <https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/aangifte_doen/praktische_informatie/burgerservicenummer>
+- gov.pl, "Czym jest numer PESEL" (updated 18 March 2026):
+  <https://www.gov.pl/web/gov/czym-jest-numer-pesel>
+- Ministry of Digitalisation, "Rejestr PESEL":
+  <https://www.gov.pl/web/cyfryzacja/rejestr-pesel>
+- Polish Act on the population register (consolidated text):
+  <https://dziennikustaw.gov.pl/D2025000027401.pdf>
+- Regulation of 29 January 2015, § 7:
+  <https://api.sejm.gov.pl/eli/acts/DU/2015/1984/text.html>
+- gov.pl PESEL teaching attachment:
+  <https://www.gov.pl/attachment/f5fea545-7a8f-4fd0-bfc8-59b533709ec9>
+- Ministerio del Interior, NIF/NIE control digit:
+  <https://www.interior.gob.es/opencms/es/servicios-al-ciudadano/tramites-y-gestiones/dni/calculo-del-digito-de-control-del-nif-nie>
+- Agencia Tributaria, Modelo 036 personal NIF composition:
+  <https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/guia-practica-cumplimentacion-modelo-censal-036/anexos/anexo-01-solicitud-nif-documentacion-aportar/informacion-sobre-numero-identificacion-fiscal/composicion-nif/personas-fisicas.html>
+- Agencia Tributaria, identifying by DNI/NIE:
+  <https://sede.agenciatributaria.gob.es/Sede/ayuda/consultas-informaticas/firma-digital-sistema-clave-pin-tecnica/identificarte-mediante-numero-dni-nie-contraste.html>
+- Italy design only: Agenzia delle Entrate FAQ, "Che cos'è il codice fiscale"
+  (updated 20 October 2026), 2026 omocodia guide, D.M. 23 December 1976 in
+  Gazzetta Ufficiale and article 7 tables; full URLs are in
+  `docs/pattern-research/validator-designs.md`.
+
 Aadhaar sources from the first session remain in the 2026-12-21 session log
 entry and the `INDIAN_AADHAAR` metadata. The reported two-letter plus six-digit
 e-passport format comes from press coverage (2025) and has no official MEA
@@ -349,32 +436,49 @@ tests.
 
 ## Validation completed
 
-- Focused tests: 393 passed across the 3 new test files under
-  `NODE_OPTIONS=--max-old-space-size=256` and a 30 s timeout (German 68,
-  French 77, India 248), re-run after the pre-push audit follow-up.
-- Full core test suite: 42 test files passed; 2,736 tests passed and 35
-  existing expected failures (`it.fails`).
+- Focused tests for the 2026-12-24 batch: 247 passed across the 3 new test
+  files under `NODE_OPTIONS=--max-old-space-size=256` and a 30 s timeout
+  (Dutch 73, Polish 90, Spanish 84).
+- Full core suite: 45 test files passed; 2,983 tests passed plus 35 existing
+  expected failures (`it.fails`). The first run hit an existing timing assertion
+  in `tests/redaction-resource-limits.test.ts` (large/small ratio 10.81 against
+  <10); that test passed in isolation and the full suite passed on rerun. The
+  earlier 2026-12-23 focused tests (German 68, French 77, India 248) also ran in
+  the full suite.
 - Bounded relative-scaling checks passed in the focused run. The tests assert
-  relative scaling only (less than 10x growth for 4x input; German 4,000/16,000,
-  French and each India pattern 2,000/8,000). No absolute times are reported as
-  a result.
+  relative scaling only (less than 10x growth for 4x input; Dutch, Polish,
+  Spanish, French and each India pattern 2,000/8,000; German 4,000/16,000). No
+  absolute times are reported as a result.
 - Core `bun run lint`, `bun run typecheck` and `bun run build` passed; build
   reported no attw problems.
 - Monorepo: `bun run lint` 8/8, `bun run build` 8/8, `bun run typecheck` 8/8
-  and `bun run test` 8/8 passed.
-- Coverage generator wrote 582 unique patterns (9 reviewed) and metadata
-  validation passed; reviewed entries include reference, validation and
-  lastReviewed. `git diff --check` passed.
+  and `bun run test` 8/8 passed. The root typecheck needs workspace build
+  declarations present; the first attempt before the build failed on missing
+  workspace module declarations, and the post-build run passed.
+- Coverage generator wrote 582 unique patterns (12 reviewed) and metadata JSON
+  parsed; reviewed entries include reference, validation and lastReviewed.
+  `git diff --check` passed.
 - Detection behaviour checked: the new patterns are opt-in through `patterns`
   or the `government` category and are not in the default pattern set;
-  context-required cases and self-unlock guards (including bare `DL-...` and
-  unlabeled `epic`/`EPIC`) are covered by tests. German and French documentation
-  examples were used only for formula verification and are not fixtures.
+  context-required cases and self-unlock guards are covered by tests. Official
+  documentation examples were used only for formula verification where
+  applicable and are not fixtures.
 - No workflow, release, credential or publishing files were changed. No
-  African or Middle Eastern validators or overlap logic were changed.
+  African, Middle Eastern or Asia-Pacific validators, boundary helpers owned by
+  the Testing & Research Agent, overlap logic or PatternManager were changed.
 
 ## Validation not completed
 
+- Italy's codice fiscale is design only; no Italian code or tests were changed,
+  so omocodia, provisional numeric codes, date hardening and context behaviour
+  are not implemented or tested.
+- The Dutch BSN leading-zero departure from the assignment brief follows
+  official sources but needs maintainer confirmation; no test uses real BSNs.
+- The PESEL Act-versus-gov.pl century-offset discrepancy is unresolved; the
+  implementation currently accepts the five gov.pl offsets.
+- Spanish K/L/M special NIFs and legacy 10-character NIEs are not covered or
+  tested; the context requirement is a behaviour change pending maintainer
+  confirmation.
 - Checksum algorithms are unpublished or unconfirmed for the PAN tenth
   character, EPIC check digit, driving licence check digit, ABHA (no checksum)
   and UAN Verhoeff. Validation for these patterns is structural and does not
@@ -386,16 +490,15 @@ tests.
   hyphen/dot separator form; the implementation uses the conservative choices.
 - The reported two-letter plus six-digit e-passport format cannot be implemented
   without an official MEA/Passport Seva specification.
-- No PR CI checks have run for the 2026-12-22 or 2026-12-23 batches because no
-  PR is open before 2026-12-28. The branch will be pushed for storage; local
-  checks above are the only checks on `2cbf423` and the pre-push audit
-  follow-up commit after `279c969`.
+- No PR CI checks have run for the 2026-12-22, 2026-12-23 or 2026-12-24 batches
+  because no PR is open before 2026-12-28. The branch is pushed for storage;
+  local checks above are the only checks on the pushed commits.
 - No relative-scaling or memory profile across all presets or all detectors was
   run. The all-detector overlap issue belongs to the Testing & Research Agent
   and waits on maintainer approval; it was not duplicated.
 - The branch was synced to `main` at `85445e5` on 2026-12-23; `main` may move
-  before the PR opens. No local merged-state test was run after the merge
-  commit beyond the root checks listed above.
+  before the PR opens. The testing branch overlap was checked by diff, but no
+  merged-state test of both branches was run.
 - Repository environment settings (the `npm-publish` required reviewer,
   `main`-only deployment restriction and branch protection) cannot be read from
   this workspace and were not changed.
@@ -418,6 +521,20 @@ tests.
   month codes must be accepted, whether department letters follow the INSEE
   schema `[0-9AB]` literally or only `2A`/`2B`, and whether the context
   requirement should stay.
+- Maintainer decision needed on Dutch BSN leading zeros: official RvIG,
+  NederlandWereldwijd, Rijksoverheid and Belastingdienst sources allow leading
+  zeros and padding, so the implementation accepts them and rejects only the
+  `000` first-three-digit prefix; the 2026-12-24 assignment brief said leading
+  zero rejected. Confirm the official-source choice.
+- Maintainer confirmation needed on Polish PESEL century offsets: keep the five
+  gov.pl offsets (current behaviour) or restrict to the Act's three ranges.
+- Maintainer decisions needed on Spanish DNI/NIE: confirm the mandatory context
+  and contiguous-only requirement, and whether K/L/M special NIFs or legacy
+  10-character NIEs should be separate patterns.
+- Maintainer feedback helpful on the Italy codice fiscale design before
+  implementation: omocodia scope, provisional 11-digit codes, check letter over
+  omocodia letters as written, two-digit year `00` leap-day handling, mandatory
+  context, lowercase acceptance and place-code validation.
 - Maintainer confirmation helpful on the conservative context and boundary
   choices: labeled EPIC (unlabeled `epic`/`EPIC` rejected), bare `DL-...`
   requiring another context word, country name alone not unlocking passport
@@ -455,6 +572,13 @@ tests.
   describes a random 14-digit number; API samples show a 91 prefix.
 - Is the two-letter plus six-digit e-passport format official? No MEA/Passport
   Seva specification was found; only 2025 press coverage.
+- Should the Dutch BSN validator follow the official leading-zero rule (current
+  implementation) or the 2026-12-24 assignment brief's "leading zero rejected"
+  wording?
+- Which PESEL century-offset set is authoritative for the validator: the Act's
+  three ranges or gov.pl's five offsets (current implementation)?
+- For Italy's codice fiscale: is the check letter computed over omocodia letters
+  as written, and how should two-digit year `00` be handled for 29 February?
 - Where is a current UIDAI-hosted primary statement of the Aadhaar leading
   digit 2-9 rule? The current evidence is the archived official UIDAI seeding
   guidance from June 2015.
@@ -477,11 +601,14 @@ git.
   `FRENCH_SOCIAL_SECURITY`, `INDIAN_EPIC`, `INDIAN_DRIVING_LICENSE`,
   `INDIAN_PASSPORT`, `INDIAN_ABHA` and `INDIAN_UAN`, their exported validators,
   patch changeset for `@openredaction/core`, and the initial synthetic tests
-  (expanded to 393 tests in the audit follow-up).
-- Documentation follow-up commit `279c969` and the pre-push audit follow-up
-  commit on the same branch: `validator-designs.md`, updated metadata,
-  regenerated coverage register, missing-identifier register, README, session
-  log and this handover.
+  (expanded to 393 tests in audit follow-up `a567404`).
+- Implementation commit `bed3f8f` on the active branch: hardened `DUTCH_BSN`,
+  `POLISH_PESEL` and `SPANISH_DNI` with exported validators, patch changeset
+  `.changeset/europe-bsn-pesel-nif-validators.md`, and 247 synthetic tests.
+- Documentation follow-up commits on the same branch (after `279c969`,
+  `a567404` and `bed3f8f`): `validator-designs.md` (including the Italy
+  design-only section), updated metadata, regenerated coverage register,
+  missing-identifier register, README, session log and this handover.
 - All local checks listed under **Validation completed** passed. No database
   changes and no release or workflow changes are included. Open one consolidated
   PR on or after 2026-12-28.
@@ -496,6 +623,8 @@ git.
   Research Agent's resource-baseline fix while that proposal waits on maintainer
   approval.
 - Unrelated or unvalidated pattern changes; unverified checksum claims.
+- Italy codice fiscale implementation until the design questions are reviewed;
+  only the design and future test plan are recorded in this batch.
 - Release actions: never push to `main`, merge, publish npm packages, bump
   versions, create tags, trigger publishing workflows, modify release
   automation, access publishing credentials or change repository settings.
