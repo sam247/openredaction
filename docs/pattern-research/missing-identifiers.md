@@ -39,7 +39,7 @@ All fixtures are synthetic. See [`validator-designs.md`](validator-designs.md)
 for the designs, sources, test plans and open questions.
 
 - **Dutch BSN (Burgerservicenummer)** — implemented in commit `bed3f8f`
-  (`DUTCH_BSN`, `validateDutchBSN`, 73 synthetic tests in
+  (`DUTCH_BSN`, `validateDutchBSN`, 72 synthetic tests in
   `packages/core/tests/dutch-bsn-pattern.test.ts`). Enforces 9 contiguous
   digits, the official 11-proof (weights 9..2 and -1, total divisible by 11),
   and a non-zero digit in the first three positions. Official Dutch sources
@@ -49,7 +49,7 @@ for the designs, sources, test plans and open questions.
   not accepted. Context requires BSN, burgerservicenummer, Dutch, Netherlands,
   Belastingdienst, RvIG, SVB or related terms.
 - **Polish PESEL** — implemented in commit `bed3f8f` (`POLISH_PESEL`,
-  `validatePolishPESEL`, 90 synthetic tests in
+  `validatePolishPESEL`, 89 synthetic tests in
   `packages/core/tests/polish-pesel-pattern.test.ts`). Enforces 11 contiguous
   digits, the five official month offsets (+80, 0, +20, +40, +60), a real
   Gregorian birth date including leap years, and the official weighted

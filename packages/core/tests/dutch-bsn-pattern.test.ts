@@ -15,7 +15,6 @@ const VALID = {
   twoLeadingZeros: "004827168",
   highDigits: "999999990",
   another: "271828109",
-  checkDigitZero: "999999990",
   zeroInside: "048271639",
   piDigits: "314159265",
   product: "482716393",

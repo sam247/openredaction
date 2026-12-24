@@ -366,7 +366,7 @@ The pattern, validator and 77 synthetic tests are in
 ## Europe — DUTCH_BSN (Burgerservicenummer)
 
 Status: implemented in commit `bed3f8f` (`DUTCH_BSN`, `validateDutchBSN`); not
-yet released. The pattern, validator and 73 synthetic tests are in
+yet released. The pattern, validator and 72 synthetic tests are in
 `packages/core/src/patterns/international.ts`,
 `packages/core/src/validators/index.ts` and
 `packages/core/tests/dutch-bsn-pattern.test.ts`.
@@ -451,7 +451,7 @@ yet released. The pattern, validator and 73 synthetic tests are in
 ## Europe — POLISH_PESEL (Powszechny Elektroniczny System Ewidencji Ludności)
 
 Status: implemented in commit `bed3f8f` (`POLISH_PESEL`, `validatePolishPESEL`);
-not yet released. The pattern, validator and 90 synthetic tests are in
+not yet released. The pattern, validator and 89 synthetic tests are in
 `packages/core/src/patterns/international.ts`,
 `packages/core/src/validators/index.ts` and
 `packages/core/tests/polish-pesel-pattern.test.ts`.

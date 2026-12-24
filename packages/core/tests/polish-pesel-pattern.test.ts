@@ -71,7 +71,6 @@ describe("validatePolishPESEL", () => {
     ["ten digits", "5407120381"],
     ["twelve digits", "540712038150"],
     ["letter in the serial", "5407120381A"],
-    ["letters in the date", "5407120381A"],
     ["space separators", "540 712 038 15"],
     ["hyphen separators", "540-712-038-15"],
     ["dot separators", "540.712.038.15"],

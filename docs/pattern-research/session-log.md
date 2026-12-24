@@ -104,9 +104,10 @@ rerun both branches' focused tests. Do not merge now.
   the patterns in `internationalPatterns` in place of the earlier permissive
   definitions; added patch changeset
   `.changeset/europe-bsn-pesel-nif-validators.md`.
-- Added synthetic tests: `packages/core/tests/dutch-bsn-pattern.test.ts` (73),
-  `packages/core/tests/polish-pesel-pattern.test.ts` (90) and
-  `packages/core/tests/spanish-nif-nie-pattern.test.ts` (84), 247 tests total.
+- Added synthetic tests: `packages/core/tests/dutch-bsn-pattern.test.ts` (72),
+  `packages/core/tests/polish-pesel-pattern.test.ts` (89) and
+  `packages/core/tests/spanish-nif-nie-pattern.test.ts` (84), 245 tests total
+  after the audit removed two duplicate fixture rows (initial count 247).
   They cover valid/invalid checksums, boundaries, context and negative
   context, separators/non-breaking line separators, redaction,
   `government` category availability and bounded 2,000/8,000 relative-scaling
@@ -118,17 +119,22 @@ rerun both branches' focused tests. Do not merge now.
 
 **Tests and checks:**
 
-- Focused tests: 247 passed across the 3 new test files under
+- Focused tests: 245 passed across the 3 new test files under
   `NODE_OPTIONS=--max-old-space-size=256` and a 30 s timeout.
-- Full core suite: first run had one existing timing test failure
-  (`redaction-resource-limits.test.ts`, ratio 10.81 against <10); that test
-  passed in isolation and the full suite passed on rerun: 45 test files,
-  2,983 tests passed plus 35 existing expected failures (`it.fails`).
+- Full core suite: parallel runs showed flaky wall-clock scaling assertions in
+  existing tests: our first run failed `redaction-resource-limits.test.ts`
+  (ratio 10.81 against <10) and the auditor's run failed
+  `india-identifiers.test.ts` ABHA scaling (ratio 25.5 against <10). Each
+  passed in isolation. The full suite passed on rerun (45 test files, 2,983
+  tests then 2,981 after duplicate-fixture cleanup, plus 35 existing expected
+  failures) and passed with `--no-file-parallelism` (45 files, 2,981 passed,
+  35 expected failures).
 - Core lint, typecheck and build passed.
 - Root `bun run lint` 8/8 passed; after building first, root `bun run build`
-  8/8, `bun run typecheck` 8/8 and `bun run test` 8/8 passed. (A first
-  typecheck attempt before the build failed because workspace package
-  declarations were not built yet; rerunning after the build passed.)
+  8/8, `bun run typecheck` 8/8 and `bun run test` 8/8 passed; root lint,
+  typecheck and test were rerun after the audit follow-up. (A first typecheck
+  attempt before the build failed because workspace package declarations were
+  not built yet; rerunning after the build passed.)
 - Coverage generator wrote 582 unique patterns (12 reviewed); metadata JSON
   parsed and `git diff --check` passed. No workflow, release or credential
   files were changed. No African, Middle Eastern or Asia-Pacific validator or
@@ -159,18 +165,30 @@ section, corrected counts), `README.md`, this session log and the handover.
 - Prior French, German, PAN, EPIC, DL, passport, ABHA, UAN and repository
   settings questions remain open.
 
+**Audit follow-up:** The single freebuff-auditor run found no functional
+validator defect and judged the registers, metadata counts, design document and
+three-file overlap record consistent. It flagged the pending audit line in the
+handover, wall-clock scaling checks that can flake under parallel test workers
+(its run failed the existing India ABHA scaling test), and two duplicate
+synthetic fixture rows. Follow-up removed the duplicate Dutch `checkDigitZero`
+row and duplicate PESEL `letters in the date` row, recorded the parallel timing
+flake and sequential full-suite pass, reran checks, and marked the audit
+complete in the handover. No validator logic or assertion threshold changed.
+Stabilizing the shared scaling-test harness is left as a future maintenance
+task because it spans older France/Germany/India/resource-limit tests and
+needs coordination with the Testing & Research Agent.
+
 **Pull request state:** No PR opened. Only #206 (Dependabot) is open. The
 weekly allocation stays used; this branch holds PAN, the 2026-12-23 Europe and
 India batch, the 2026-12-24 Europe batch, tests, changesets and docs for one
 consolidated PR on or after 2026-12-28.
 
-**Next assignment:** Run the once-per-session audit, apply worthwhile fixes,
-recheck, then keep the branch ready for the consolidated PR on or after
-2026-12-28. Sequence with the testing branch's three shared files. Next Europe
-candidate is the Italy codice fiscale design (no code yet); confirm the BSN
-leading-zero, PESEL century-offset and Spanish context/scope questions with
-maintainers before changing those rules. Do not edit other regions' validators
-or overlap logic.
+**Next assignment:** Keep the branch ready for the consolidated PR on or after
+2026-12-28 and sequence it with the testing branch's three shared files. Next
+Europe candidate is the Italy codice fiscale design (no code yet); confirm the
+BSN leading-zero, PESEL century-offset and Spanish context/scope questions with
+maintainers before changing those rules, and consider stabilizing the shared
+resource-scaling tests. Do not edit other regions' validators or overlap logic.
 
 ## 2026-12-23 — Europe validators and remaining India identifiers
 

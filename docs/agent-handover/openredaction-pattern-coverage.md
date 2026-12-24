@@ -17,12 +17,15 @@ Tracking issue: [#75](https://github.com/sam247/openredaction/issues/75)
   follow-up `a567404` (`fix(core): harden Europe and India patterns after audit`)
 - **Earlier implementation batches:** `d1e39fc`
   (`feat(core): add Indian PAN detection and structural validator`)
-- **Handover update commits:** documentation follow-up commit on the active
-  branch after `bed3f8f`; run
+- **Handover update commits:** documentation follow-up commit `f8595fc` and
+  the post-audit follow-up commit on the active branch after `f8595fc`; run
   `git log --oneline -- docs/agent-handover/openredaction-pattern-coverage.md`
   to list commits touching this handover.
-- **Pre-push audit follow-up:** pending for the 2026-12-24 batch when this
-  documentation commit is written; update after the single audit run.
+- **Pre-push audit follow-up:** completed 2026-12-24 in the post-audit follow-up
+  commit after `f8595fc`; the single audit found no functional validator
+  defect, removed two duplicate synthetic fixture rows (counts 72/89/84, 245
+  total), and recorded the parallel timing-test flake and sequential pass. No
+  validator logic or test assertion threshold changed.
 - **Date of completed batch:** 2026-12-24
 - **Previous batches:** PR #208 merged by the maintainer on 2026-12-21 at
   13:52 UTC (merge commit `370bb8a`) and released in
@@ -295,9 +298,10 @@ pull request:
   - Exported the three validators from `packages/core/src/index.ts`; added
     `.changeset/europe-bsn-pesel-nif-validators.md` (patch for
     `@openredaction/core`).
-  - Added `packages/core/tests/dutch-bsn-pattern.test.ts` (73 tests),
-    `packages/core/tests/polish-pesel-pattern.test.ts` (90 tests) and
-    `packages/core/tests/spanish-nif-nie-pattern.test.ts` (84 tests): 247
+  - Added `packages/core/tests/dutch-bsn-pattern.test.ts` (72 tests after
+    audit cleanup), `packages/core/tests/polish-pesel-pattern.test.ts` (89
+    tests after audit cleanup) and
+    `packages/core/tests/spanish-nif-nie-pattern.test.ts` (84 tests): 245
     synthetic tests total, with bounded 2,000/8,000 relative-scaling checks.
 - Documentation follow-up commit(s) on the same branch: added reviewed
   metadata for the three patterns, regenerated the coverage register, added
@@ -305,6 +309,11 @@ pull request:
   added three implemented Europe sections and the Italy design-only section to
   `validator-designs.md`, updated `README.md`, added the 2026-12-24 session-log
   entry with the shared-file overlap record, and updated this handover.
+- Post-audit follow-up commit after `f8595fc`: removed two duplicate fixture
+  rows (Dutch `checkDigitZero` and PESEL `letters in the date`), updated test
+  counts to 72/89/84 (245 total), recorded the existing parallel timing-test
+  flake and sequential full-suite pass, and marked the audit complete. No
+  validator logic or assertion threshold changed.
 - Italy design only: the existing permissive `ITALIAN_FISCAL_CODE` code was not
   changed; the design records official sources, gaps, proposed validator and
   future synthetic test plan.
@@ -436,15 +445,17 @@ tests.
 
 ## Validation completed
 
-- Focused tests for the 2026-12-24 batch: 247 passed across the 3 new test
-  files under `NODE_OPTIONS=--max-old-space-size=256` and a 30 s timeout
-  (Dutch 73, Polish 90, Spanish 84).
-- Full core suite: 45 test files passed; 2,983 tests passed plus 35 existing
-  expected failures (`it.fails`). The first run hit an existing timing assertion
-  in `tests/redaction-resource-limits.test.ts` (large/small ratio 10.81 against
-  <10); that test passed in isolation and the full suite passed on rerun. The
-  earlier 2026-12-23 focused tests (German 68, French 77, India 248) also ran in
-  the full suite.
+- Focused tests for the 2026-12-24 batch after audit cleanup: 245 passed
+  across the 3 new test files under `NODE_OPTIONS=--max-old-space-size=256`
+  and a 30 s timeout (Dutch 72, Polish 89, Spanish 84).
+- Full core suite: 45 test files passed with `--no-file-parallelism`: 2,981
+  tests passed plus 35 existing expected failures (`it.fails`). Parallel runs
+  showed wall-clock scaling flake in existing tests: our first run failed
+  `tests/redaction-resource-limits.test.ts` (ratio 10.81 against <10), and the
+  auditor's run failed the existing India ABHA scaling test (ratio 25.5 against
+  <10); each passed in isolation, and the parallel full suite passed on rerun
+  before duplicate cleanup. The earlier 2026-12-23 focused tests (German 68,
+  French 77, India 248) also ran in the full suite.
 - Bounded relative-scaling checks passed in the focused run. The tests assert
   relative scaling only (less than 10x growth for 4x input; Dutch, Polish,
   Spanish, French and each India pattern 2,000/8,000; German 4,000/16,000). No
@@ -452,9 +463,10 @@ tests.
 - Core `bun run lint`, `bun run typecheck` and `bun run build` passed; build
   reported no attw problems.
 - Monorepo: `bun run lint` 8/8, `bun run build` 8/8, `bun run typecheck` 8/8
-  and `bun run test` 8/8 passed. The root typecheck needs workspace build
-  declarations present; the first attempt before the build failed on missing
-  workspace module declarations, and the post-build run passed.
+  and `bun run test` 8/8 passed; root lint, typecheck and test were rerun after
+  the audit follow-up. The root typecheck needs workspace build declarations
+  present; the first attempt before the build failed on missing workspace
+  module declarations, and the post-build run passed.
 - Coverage generator wrote 582 unique patterns (12 reviewed) and metadata JSON
   parsed; reviewed entries include reference, validation and lastReviewed.
   `git diff --check` passed.
@@ -490,6 +502,13 @@ tests.
   hyphen/dot separator form; the implementation uses the conservative choices.
 - The reported two-letter plus six-digit e-passport format cannot be implemented
   without an official MEA/Passport Seva specification.
+- Parallel full-suite execution can produce wall-clock scaling flakes in
+  existing timing assertions (observed in `redaction-resource-limits` and the
+  India ABHA test); sequential execution passes. Stabilizing the shared
+  scaling-test harness (shared helper or sequential resource tests) is left for
+  future maintenance because it spans older tests and needs coordination with
+  the Testing & Research Agent; no assertion was weakened and no new test helper
+  was added in this batch.
 - No PR CI checks have run for the 2026-12-22, 2026-12-23 or 2026-12-24 batches
   because no PR is open before 2026-12-28. The branch is pushed for storage;
   local checks above are the only checks on the pushed commits.
@@ -604,11 +623,13 @@ git.
   (expanded to 393 tests in audit follow-up `a567404`).
 - Implementation commit `bed3f8f` on the active branch: hardened `DUTCH_BSN`,
   `POLISH_PESEL` and `SPANISH_DNI` with exported validators, patch changeset
-  `.changeset/europe-bsn-pesel-nif-validators.md`, and 247 synthetic tests.
+  `.changeset/europe-bsn-pesel-nif-validators.md`, and 245 synthetic tests
+  after audit cleanup.
 - Documentation follow-up commits on the same branch (after `279c969`,
-  `a567404` and `bed3f8f`): `validator-designs.md` (including the Italy
-  design-only section), updated metadata, regenerated coverage register,
-  missing-identifier register, README, session log and this handover.
+  `a567404` and `bed3f8f`), including `f8595fc` and the post-audit follow-up:
+  `validator-designs.md` (including the Italy design-only section), updated
+  metadata, regenerated coverage register, missing-identifier register, README,
+  session log and this handover.
 - All local checks listed under **Validation completed** passed. No database
   changes and no release or workflow changes are included. Open one consolidated
   PR on or after 2026-12-28.
