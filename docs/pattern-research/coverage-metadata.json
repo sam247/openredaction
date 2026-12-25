@@ -1,5 +1,29 @@
 {
   "patterns": {
+    "BULGARIAN_PERSONAL_NUMBER": {
+      "country": "BG",
+      "region": "Eastern Europe",
+      "family": "national-id",
+      "reference": "[GRAO — Ordinance No. RD-02-20-9 of 21 May 2012 for the functioning of the Unified Civil Registration System, article 104 (consolidated text, in force 21 February 2025)](https://www.grao.bg/normact/NaredbaFunkcESGR.pdf); [GRAO — election information page (EGN check weights and date coding)](https://www.grao.bg/elections/InfoTerms.cshtml?Print=True)",
+      "validation": "10 contiguous digits. Birth date YYMMDD with encoded month: 01-12 for 1900-1999, 21-32 for births up to 31 December 1899 (projected to 1800-1899), 41-52 for 2000-2099; the encoded date must be a real Gregorian calendar date including leap years. Positions 7-9 are a three-digit serial 000-999; the ninth digit parity encodes sex but is not checked for consistency because no separate sex value exists. Check digit: weights 2,4,8,5,10,9,7,3,6 on the first nine digits, weighted sum modulo 11, with remainder 10 mapped to 0 (remainder 0 also gives 0). Detection requires EGN, егн, Bulgarian/Bulgaria, България, Bulgarian registry-name or GRAO context; guards reject captures inside longer digit runs and separator-plus-digit continuations. The validator returns only true or false.",
+      "knownLimitations": "Syntactic check only; it does not prove that GRAO issued the EGN. The official text adds 20 to the month for persons born up to 31 December 1899; this validator projects those codes to 1800-1899 for calendar checks. Region/serial ranges and sex parity are not validated. Only contiguous 10-digit forms are accepted; separators and line breaks are rejected. The earlier generic 'personal number' phrase is no longer accepted as context on its own (behaviour change). International patterns are opt-in via patterns/categories and are not in the default pattern set.",
+      "researchStatus": "reviewed",
+      "lastReviewed": "2026-12-25",
+      "proposedImprovements": "Confirm the 1800-1899 century projection for months 21-32 and the tightened Bulgarian/EGN context. Add region or sex consistency checks only if a current official source publishes maintainable tables.",
+      "issuesPrs": "#75"
+    },
+    "ITALIAN_FISCAL_CODE": {
+      "country": "IT",
+      "region": "Europe",
+      "family": "national-id",
+      "reference": "[D.M. 23 December 1976 — Sistemi di codificazione dei soggetti da iscrivere all'anagrafe tributaria](https://www.gazzettaufficiale.it/eli/gu/1976/12/29/345/so/0/sg/pdf); [D.M. 23 December 1976, article 7 tables](https://www.gazzettaufficiale.it/atto/serie_generale/caricaArticolo?art.codiceRedazionale=099A3188&art.dataPubblicazioneGazzetta=1999-04-27&art.flagTipoArticolo=6&art.idArticolo=1&art.idGruppo=0&art.idSottoArticolo=1&art.idSottoArticolo1=10&art.progressivo=0&art.versione=1); [Agenzia delle Entrate — Che cos'è il codice fiscale (updated 20 October 2026)](https://www.agenziaentrate.gov.it/portale/codice-fiscale-e-tessera-sanitaria/che-cos-); [Agenzia delle Entrate — Risposte alle domande più frequenti](https://www.agenziaentrate.gov.it/portale/codice-fiscale-e-tessera-sanitaria/risposte-alle-domande-piu-frequenti); [Agenzia delle Entrate — Come risolvere i casi di omocodia (2026)](https://www.agenziaentrate.gov.it/portale/documents/20143/9611273/FolderOmocodia_2026.pdf/ef418b5e-7a8a-ed43-12ff-59558ed1c63b)",
+      "validation": "16 contiguous characters: six letters for surname and name, two positions for the two-digit birth year, one month letter (A,B,C,D,E,H,L,M,P,R,S,T), two positions for the day/sex code (01-31 male, 41-71 female; subtract 40 for female), one letter plus three digits for the place code, and one check letter. Real calendar dates are enforced using 2000 + YY as the reference year (29 February accepted when YY is divisible by 4, including 00; 1900/2100 ambiguity recorded). Omocodia substitutions are accepted in the seven numeric positions with the D.M. article 6 table 0=L,1=M,2=N,3=P,4=Q,5=R,6=S,7=T,8=U,9=V; the check letter is computed with the article 7 odd/even tables over the first fifteen characters as written and maps sum modulo 26 to A-Z. Detection is case-insensitive and requires codice fiscale, fiscal code, Agenzia delle Entrate, Italian, Italy, Italia or uppercase CF context; guards reject longer tokens and separator-plus-digit continuations. The validator returns only true or false.",
+      "knownLimitations": "Syntactic check only; it does not prove that the Agenzia delle Entrate issued the code. The two-digit year does not encode the century; validation accepts 29 February for YY divisible by 4 (00 treated as 2000) and cannot distinguish 1900 or 2100. The place code is checked syntactically only; no municipality or foreign-state list is embedded. The 11-digit provisional numeric fiscal code (D.M. articles 8-10) is not covered by this pattern type and remains an open scope question. Omocodia support is implemented from D.M. article 6, but its scope still needs maintainer confirmation. Lowercase is accepted. Context is now required and separators are not accepted, unlike the earlier permissive pattern. International patterns are opt-in via patterns/categories and are not in the default pattern set.",
+      "researchStatus": "reviewed",
+      "lastReviewed": "2026-12-25",
+      "proposedImprovements": "Confirm omocodia scope, 11-digit provisional numeric code scope (separate pattern or not), YY 00 leap-day handling, mandatory context and lowercase acceptance. Consider an official place-code list only if a maintainable source and update process are agreed.",
+      "issuesPrs": "#75"
+    },
     "DUTCH_BSN": {
       "country": "NL",
       "region": "Europe",

@@ -2,6 +2,166 @@
 
 Dated record of daily pattern research sessions. Newest entries go at the top.
 
+## 2026-12-25 — Italy codice fiscale, Bulgaria EGN; consolidated PR readiness
+
+**Assignment:** Verify branch readiness for the consolidated PR in the week of
+28 December, sync from current `origin/main`, and record exact shared files and
+"keep both sides" resolution steps. Implement Italy's codice fiscale only if
+official evidence is complete; otherwise keep the design with open questions.
+Pick the next highest-value Europe gap from the triage register and take it as
+far as the evidence allows. Carry open maintainer questions forward unchanged.
+No PR today: weekly allocation used; consolidated PR waits for 2026-12-28.
+
+**Repository state at start:** Branch `freebuff/f90b48172fe920147d697392` at
+`ef4fb9e`; `origin/main` at `85445e5`. No agent pull request is open; only #206
+(Dependabot) is open. The Testing & Research Agent finished Session 5 today at
+10:46 UK on branch `freebuff/574e07ce6dcae9ff480512fc` at `248e89a` (Thailand
+13-digit national ID MOD 11 and 1-4-5-2-1 grouping, Malaysia MyKad shape/date/
+JPN place codes, rebuilt South Korea RRN). Do not edit its files or duplicate
+its Asia-Pacific work.
+
+**Branch sync and overlap verification (2026-12-25):**
+
+- `origin/main` remains `85445e5` and is an ancestor of the branch through
+  earlier merge `ad01c47`; `git merge-tree --write-tree --messages HEAD
+  origin/main` is clean, so no new sync commit was needed.
+- Compared `85445e5..2b5ba28` with `85445e5..248e89a`. Both branches modify
+  exactly three shared files: `packages/core/src/index.ts`,
+  `packages/core/src/patterns/international.ts` and
+  `packages/core/src/validators/index.ts`.
+- Trial merge (`git merge-tree --write-tree --messages 2b5ba28 248e89a`)
+  conflicts only in `index.ts` (validator export list, two conflict blocks) and
+  `international.ts` (the `../validators` import block). `validators/index.ts`
+  auto-merges: the trial tree has 48 exported validators with both sides and no
+  duplicate export names, plus both sets of private helpers (for example
+  `isValidPeselCalendarDate` and `isValidGregorianMonthDay` from this branch and
+  `isValidCalendarDate` from the testing branch). The `internationalPatterns`
+  array and the Europe/Asia-Pacific pattern blocks auto-merge and contain both
+  sets (for example `ITALIAN_FISCAL_CODE` and `JAPANESE_CORPORATE_NUMBER`).
+- Resolution steps (recorded in `missing-identifiers.md` and the handover):
+  keep both sides in the two conflict files and sort the merged export and
+  import lists. All exports from both branches stay (`validateBulgarianEGN`,
+  `validateDutchBSN`, `validateFrenchSocialSecurity`, `validateGermanTaxId`,
+  `validateIndianABHA`, `validateIndianDrivingLicense`, `validateIndianEPIC`,
+  `validateIndianPassport`, `validateIndianUAN`, `validateItalianFiscalCode`,
+  `validatePAN`, `validatePolishPESEL`, `validateSpanishDNI`, plus testing
+  `validateEgyptNationalID`, `validateEmiratesID`, `validateIndonesiaNIK`,
+  `validateIsraelID`, `validateJapaneseCorporateNumber`,
+  `validateJapaneseMyNumber`, `validateMalaysiaMyKad`, `validateNewZealandIRD`,
+  `validateSaudiNationalID`, `validateSaudiVATNumber`,
+  `validateSouthAfricaID`, `validateSouthKoreanRRN`,
+  `validateThailandNationalID`, `validateTurkeyID`, `validateUAETRN`).
+  `validateBulgarianEGN` is imported directly by
+  `patterns/international/eastern-europe.ts` and is not in the
+  `international.ts` conflict. In the week of 2026-12-28, merge the first
+  consolidated PR, then the second agent merges the new `origin/main` with a
+  normal merge commit (no rebase or force-push), keeps both sides, verifies
+  the auto-merged blocks, and reruns both focused test sets plus the core suite
+  and root checks before merging its PR.
+
+**Research (2026-12-25):**
+
+- Italy: D.M. 23 December 1976 in Gazzetta Ufficiale 29 December 1976 n. 345
+  supplement (PDF) and articles 2-10 (including the article 6 omocodia table
+  and article 7 check-character tables); Agenzia delle Entrate FAQ, "Che cos'è
+  il codice fiscale" (updated 20 October 2026) and the 2026 omocodia guide.
+  Evidence is complete for the 16-character personal alphanumeric form:
+  shape, month letters, male 01-31 and female 41-71 day codes, real dates,
+  omocodia substitution and the check letter over the first fifteen characters
+  as written. The 11-digit provisional numeric form (D.M. articles 8-10) uses
+  the article 9 numeric check digit (same shape as article 8 codes for
+  subjects other than natural persons), not the article 7 alphanumeric check
+  character; the 2026-12-24 design statement to the contrary was corrected.
+- Bulgaria: GRAO Ordinance No. RD-02-20-9 of 21 May 2012, article 104
+  (consolidated text in force 21 February 2025) and the GRAO election
+  information page. EGN is 10 digits: YYMMDD with month +0 (1900-1999), +20
+  (born up to 31 December 1899; projected to 1800-1899) or +40 (2000-2099),
+  three-digit serial (ninth digit also sex parity), and check digit
+  `(sum % 11) % 10` with weights 2,4,8,5,10,9,7,3,6.
+- Remaining Europe triage queue reviewed: Romanian CNP (HG 295/2021 article 18
+  and MAI 2024 structure; ANAF D112/D300 validation uses weights 279146358279
+  and maps remainder 10 to 1, but the normative text does not publish the
+  formula; first-digit 7-9 handling needs confirmation), Czech National ID (Act
+  133/2000 section 13 and MV guidance: ten-digit divisibility by 11, pre-1954
+  nine-digit form, +20/+70 alternative months), Hungarian Tax ID (Act XX of
+  1996 Annex 1: constant first digit 8, digits 2-6 days since 1 January 1867,
+  digits 7-9 serial, positional 1..9 mod-11 check digit), and Russian SNILS
+  (PFR 2013 rules and ESKS page: weights 9..1 mod 101 with 100/101/remainder
+  100 mapped to 00; check only above 001-001-998; no three identical digits in
+  a row). Sources are in the handover and metadata register.
+
+**Implementation (commit `2b5ba28`):**
+
+- `ITALIAN_FISCAL_CODE` / `validateItalianFiscalCode`: 16-character personal
+  form accepting ordinary and omocodia shapes contiguously (case-insensitive),
+  guards against longer tokens and separator-plus-digit continuations, month
+  letter `ABCDEHLMPRST`, day 01-31 male / 41-71 female, omocodia letters
+  decoded for dates, real Gregorian date with 2000 + YY leap rule (29 February
+  accepted when YY divisible by 4 including 00), article 7 check letter over
+  the first fifteen characters as written; context (`codice fiscale`, `fiscal
+  code`, `Agenzia delle Entrate`, `Italian`, `Italy`, `Italia`, uppercase `CF`);
+  syntactic place code only. 116 synthetic tests in
+  `packages/core/tests/italian-fiscal-code-pattern.test.ts`. The 11-digit
+  provisional code is not implemented; open questions remain recorded.
+- `BULGARIAN_PERSONAL_NUMBER` / `validateBulgarianEGN`: 10 contiguous digits,
+  month ranges 21-32 projected to 1800-1899, 01-12 to 1900-1999, 41-52 to
+  2000-2099, real Gregorian dates including leap years, check digit
+  `(sum % 11) % 10`; serial parity and region ranges not validated; context
+  requires EGN, егн, Bulgarian/Bulgaria, България, the full Bulgarian registry
+  name or GRAO (generic `personal number` alone no longer accepted); guards
+  added. 123 synthetic tests in
+  `packages/core/tests/bulgarian-egn-pattern.test.ts`.
+- Exported both validators from `packages/core/src/index.ts`; added
+  `.changeset/europe-italy-bulgaria-validators.md` (patch for
+  `@openredaction/core`). Added reviewed metadata for both patterns and
+  regenerated the coverage register (582 unique patterns, 14 reviewed, 114
+  named in tests).
+
+**Tests and checks:**
+
+- Focused run: 239 tests passed across 2 files under
+  `NODE_OPTIONS=--max-old-space-size=256` (Italian 116, Bulgarian 123).
+- Full core suite with `--no-file-parallelism`: 47 files passed, 3,220 tests
+  passed plus 35 existing expected failures (`it.fails`).
+- Root checks: `bun run lint` 8/8, `bun run build` 8/8 (attw no problems),
+  `bun run typecheck` 8/8, `bun run test` 8/8 on rerun. First root test run was
+  7/8 because existing `tests/caching.test.ts` failed its wall-clock assertion
+  ("should improve performance on cache hits": time2 1.4445 ms against `< 1.0`
+  at line 98) under parallel worker contention; isolated `caching.test.ts`
+  passed 13/13 and the root rerun passed. Recorded as a shared-VM timing flake;
+  no assertion was weakened.
+- Core `tsc --noEmit` passed; Biome check on changed TypeScript files had no
+  errors; `git diff --check` passed. Merge-tree verification after `2b5ba28` is
+  recorded above.
+
+**Open maintainer questions carried forward (unchanged, not resolved):**
+
+- Dutch BSN leading zeros; Polish PESEL century offsets; Spanish DNI/NIE
+  context and scope; Italian omocodia and the other Italy open questions
+  (omocodia scope, 11-digit provisional codes, check letter over characters as
+  written, two-digit year 00 leap day, mandatory context, lowercase, place-code
+  list). Implementation choices on 2026-12-25 are provisional pending review.
+- Testing & Research Agent decisions 1-6: Venezuelan RIF check digit, generic
+  `TURKEY_ID` context, ambiguous bare labels, opt-in README explanation,
+  indexed overlap-lookup remediation timing, and Japanese Corporate Number
+  placement. Full unchanged wording is in `missing-identifiers.md` and the
+  handover.
+- New Europe evidence questions recorded: Bulgaria +20 month projection and
+  tightened context; Romania CNP control-digit authority and first-digit 7-9;
+  Czech nine-digit/+20/+70/historical exception/slashless rules; Hungary
+  digits 2-6 date range; Russia SNILS current SFR status and spacing.
+
+**PR state:** No agent PR opened. PR #208 used the weekly allocation; the
+consolidated PR waits for the week of 2026-12-28. Only #206 (Dependabot) is
+open. Branch `freebuff/f90b48172fe920147d697392` holds `2b5ba28` plus the
+documentation follow-up.
+
+**Next assignment:** Resolve any pre-push audit findings, push the feature
+branch, and on 2026-12-28 open the single consolidated PR after rechecking
+`origin/main` and the testing branch; consider the remaining Europe queue
+(Romanian CNP, Czech National ID, Hungarian Tax ID, Russian SNILS) only after
+maintainer decisions or as evidence allows.
+
 ## 2026-12-24 — Netherlands BSN, Poland PESEL, Spain NIF/NIE; Italy design
 
 **Assignment:** Extend Europe coverage with Netherlands BSN, Poland PESEL and

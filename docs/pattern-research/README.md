@@ -23,7 +23,7 @@ record is
 | [`coverage-register.md`](coverage-register.md) | Inventory of every runtime pattern in `allPatterns`: identifier, country/region, family, implementation, reference, validation/checksum, test coverage, limitations, status, last review, proposed improvements, issues/PRs. | Generated. Do not edit by hand. |
 | [`coverage-metadata.json`](coverage-metadata.json) | Researched metadata overlay keyed by pattern type. If maintainers adopt metadata on `PIIPattern` (issue #75 discussion), this overlay is the migration source. | Edit by hand, then regenerate the coverage register. |
 | [`missing-identifiers.md`](missing-identifiers.md) | Separate register of missing identifiers and the triage queue for existing-pattern improvements. | Edit by hand. |
-| [`validator-designs.md`](validator-designs.md) | Validator design notes and synthetic test plans with primary sources and open questions (implemented Europe and India identifiers, plus the Italy design, with open questions). | Edit by hand. |
+| [`validator-designs.md`](validator-designs.md) | Validator notes, confirmed rules, synthetic test plans, primary sources and open questions for implemented Europe and India identifiers. | Edit by hand. |
 | [`session-log.md`](session-log.md) | Dated record of daily assignments, sources, test results and the next assignment. | Append one section per session. |
 | [`agent-handover/openredaction-pattern-coverage.md`](../agent-handover/openredaction-pattern-coverage.md) | Shared weekly handover record for maintainers and the Testing & Research Agent: active branch, latest batch commit, records changed, evidence, validation gaps, approvals, factual questions, review-ready and held changes. | Update in normal work without unnecessary commits or CI runs. No private information, credentials or unpublished security details. |
 
@@ -118,8 +118,8 @@ performance.
 The Aadhaar resource test is a bounded scan of 1,000 near-matching candidates.
 The PAN and German tax ID tests measure relative scaling between 4,000 and
 16,000 near-matching candidates; the French NIR, Dutch BSN, Polish PESEL,
-Spanish DNI/NIE and new India identifier tests compare 2,000 and 8,000
-candidates. These tests were verified with
+Spanish DNI/NIE, Italian fiscal code, Bulgarian EGN and new India identifier
+tests compare 2,000 and 8,000 candidates. These tests were verified with
 `NODE_OPTIONS=--max-old-space-size=256` and a 30 s timeout. The Testing &
 Research Agent's resource baseline found superlinear
 scaling when many detectors run together, pointing at
@@ -127,6 +127,35 @@ scaling when many detectors run together, pointing at
 approval: do not duplicate that work or change overlap logic. A relative-scaling
 and memory profile across presets is still pending and is recorded in the
 handover.
+
+## Consolidated PR sequencing (verified 2026-12-25)
+
+No agent PRs are open; only #206 (Dependabot) is open. This workspace's branch
+is synced with `origin/main` at `85445e5`. The branch is at `2b5ba28`
+after the 2026-12-25 batch, and the Testing & Research Agent's branch
+`freebuff/574e07ce6dcae9ff480512fc` is at `248e89a`.
+
+Relative to `85445e5`, the two branches share exactly three files:
+`packages/core/src/index.ts`, `packages/core/src/patterns/international.ts`
+and `packages/core/src/validators/index.ts`. A trial merge
+(`git merge-tree --write-tree --messages`) of `2b5ba28` with `248e89a`
+conflicts only in `index.ts` (validator export list) and `international.ts`
+(validator import block). `validators/index.ts` auto-merges with both sides'
+validators and helpers (48 exported validators, no duplicate export names);
+the pattern array and Europe/Asia-Pacific pattern blocks auto-merge.
+
+Resolution: keep both sides in the two conflict files and sort the merged
+export and import lists. `validateBulgarianEGN` is imported directly by
+`packages/core/src/patterns/international/eastern-europe.ts`, so it is not in
+the `international.ts` import conflict. The consolidated PRs go out in the
+week of 2026-12-28, one per agent. After the first merges, the second agent
+merges `origin/main` into its branch with a normal merge commit (no rebase or
+force-push), resolves both conflicts by keeping both sides, and reruns both
+focused test sets plus the core suite and root checks before opening or
+merging its PR. Do not edit the other agent's files. Full conflict hunks and
+the exact export/import lists are in
+[`missing-identifiers.md`](missing-identifiers.md#consolidated-pr-sequencing-verified-2026-12-25)
+and the handover.
 
 ## Research standards
 

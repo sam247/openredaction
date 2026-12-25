@@ -6,18 +6,20 @@ rules, the implemented validator and regex behaviour, the synthetic test plan,
 and open questions. Implementation status is recorded in the session log and the
 handover.
 
-Sources were consulted on 2026-12-22, 2026-12-23 and 2026-12-24. No real
-personal identifiers are used in this document or in tests.
+Sources were consulted on 2026-12-22, 2026-12-23, 2026-12-24 and 2026-12-25.
+No real personal identifiers are used in this document or in tests.
 
-Status overview (2026-12-24): India PAN (`INDIAN_PAN`, `validatePAN`) is
+Status overview (2026-12-25): India PAN (`INDIAN_PAN`, `validatePAN`) is
 implemented on the active branch in commit `d1e39fc`. `GERMAN_TAX_ID`,
 `FRENCH_SOCIAL_SECURITY`, `INDIAN_EPIC`, `INDIAN_DRIVING_LICENSE`,
 `INDIAN_PASSPORT`, `INDIAN_ABHA` and `INDIAN_UAN` are implemented on the active
 branch in commit `2cbf423`, with audit follow-up `a567404`. `DUTCH_BSN`,
-`POLISH_PESEL` and `SPANISH_DNI` are implemented in commit `bed3f8f`. The
-`ITALIAN_FISCAL_CODE` section below is design only; its existing code was not
-changed. None of these changes is in `main` or a released package yet. All
-tests use synthetic values only.
+`POLISH_PESEL` and `SPANISH_DNI` are implemented in commit `bed3f8f`.
+`ITALIAN_FISCAL_CODE` (`validateItalianFiscalCode`) and
+`BULGARIAN_PERSONAL_NUMBER` (`validateBulgarianEGN`) are implemented in the
+2026-12-25 batch. The Italy 11-digit provisional numeric form remains an open
+scope question. None of these changes is in `main` or a released package yet.
+All tests use synthetic values only.
 
 ## India — PAN (Permanent Account Number)
 
@@ -614,12 +616,13 @@ not yet released. The pattern, validator and 84 synthetic tests are in
 - Only contiguous values are detected; the earlier permissive separated form
   is no longer accepted.
 
-## Europe — ITALIAN_FISCAL_CODE (codice fiscale) — design only
+## Europe — ITALIAN_FISCAL_CODE (codice fiscale)
 
-Status: design only; no code or test change on 2026-12-24. The existing
-`ITALIAN_FISCAL_CODE` pattern and inline validator in
-`packages/core/src/patterns/international.ts` remain unchanged and unreviewed.
-This section records the proposed future design and synthetic test plan.
+Status: implemented in the 2026-12-25 batch (`ITALIAN_FISCAL_CODE`,
+`validateItalianFiscalCode`); not yet released. The pattern, validator and 116
+synthetic tests are in `packages/core/src/patterns/international.ts`,
+`packages/core/src/validators/index.ts` and
+`packages/core/tests/italian-fiscal-code-pattern.test.ts`.
 
 ### Primary sources
 
@@ -634,100 +637,102 @@ This section records the proposed future design and synthetic test plan.
 - D.M. 23 December 1976, Gazzetta Ufficiale 29 December 1976 n. 345
   supplement (PDF):
   <https://www.gazzettaufficiale.it/eli/gu/1976/12/29/345/so/0/sg/pdf>
-- D.M. 23 December 1976, article 7 (control-character tables),
-  Gazzetta Ufficiale:
+- D.M. 23 December 1976, articles 2-10 (including the article 6 omocodia table
+  and the article 7 control-character tables), Gazzetta Ufficiale:
   <https://www.gazzettaufficiale.it/atto/serie_generale/caricaArticolo?art.codiceRedazionale=099A3188&art.dataPubblicazioneGazzetta=1999-04-27&art.flagTipoArticolo=6&art.idArticolo=1&art.idGruppo=0&art.idSottoArticolo=1&art.idSottoArticolo1=10&art.progressivo=0&art.versione=1>
 
 ### Confirmed rules from the sources
 
 - Ordinary codice fiscale: 16 characters: 3 surname letters, 3 name letters,
   2-digit birth year, month letter (`ABCDEHLMPRST` for January to December),
-  2-digit day, a 4-character place code (letter plus 3 digits; foreign state
-  codes start with Z) and a final check letter.
+  2-digit day, a 4-character place code (letter plus 3 digits) and a final
+  check letter.
 - Day code is 01-31 for male and 41-71 for female (add 40).
 - Check character: sum the values of positions 1, 3, ..., 15 with the
   odd-position table and positions 2, 4, ..., 14 with the even-position table
-  from D.M. 23 December 1976 article 7; map the sum modulo 26 to A-Z. The
-  existing inline validator implements these tables and the check-character
-  calculation; that part can be retained.
-- Omocodia: the 2026 Agenzia guide and the official technical schema allow
-  seven numeric positions (year positions 7-8, day positions 10-11, place
-  digits positions 13-15) to use substitution letters:
-  `0→L, 1→M, 2→N, 3→P, 4→Q, 5→R, 6→S, 7→T, 8→U, 9→V`. The shape is
+  from D.M. article 7; map the sum modulo 26 to A-Z. Article 7 defines the
+  sixteenth character as the control of the exact transcription of the first
+  fifteen characters, so the tables apply to the characters as written,
+  including omocodia letters.
+- Omocodia: D.M. article 6 (and the 2026 Agenzia guide) gives the substitution
+  table for the seven numeric characters (year positions 7-8, day positions
+  10-11, place digits positions 13-15): `0→L, 1→M, 2→N, 3→P, 4→Q, 5→R, 6→S,
+  7→T, 8→U, 9→V`. The shape is
   `[A-Z]{6}[0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]`.
-- Provisional codes: 11-digit numeric codes are also valid and use the DM
-  check-character rule; the official schema shape is `[0-9]{11}`.
+- 11-digit numeric codes: D.M. article 10 defines the provisional numeric code
+  for natural persons with the same structure as article 8: seven serial
+  digits, three office digits, and an eleventh numeric check digit calculated
+  with the article 9 numeric algorithm (add the odd-position digits, double
+  each even-position digit and sum its digits, total the two sums, subtract
+  the units digit from 10). This is not the alphanumeric article 7 check
+  character. The 2026-12-24 design statement that provisional codes use the DM
+  check-character rule was corrected on 2026-12-25. The same 11-digit shape
+  is also the article 8 code for subjects other than natural persons.
 - Agenzia guidance states that codes generated by third-party software do not
   by themselves have fiscal value; validation proves formal correctness only.
 
-### Current gaps observed in the existing code
+### Implemented validator behaviour
 
-- It checks month letter and day range only. It accepts impossible dates
-  such as 31 April or 30 February, and accepts 29 February for any two-digit
-  year.
-- It rejects all omocodia codes because the regex requires digits in the seven
-  substitutable positions.
-- It does not cover 11-digit provisional numeric codes.
-- It has no context requirement and no boundary guards beyond word
-  boundaries; the check letter alone rejects 25 of 26 arbitrary endings, so
-  unlabelled false positives remain possible.
-- It does not validate the place code against a current municipality/state
-  list.
+- `validateItalianFiscalCode` accepts only the 16-character personal
+  alphanumeric form (ordinary or omocodia), after uppercasing. It validates
+  the month letter, day/sex code ranges, a real calendar date and the article
+  7 check letter over the first fifteen characters as written. It returns
+  only `true` or `false`.
+- Date checks subtract 40 from day codes 41-71. Leap-day handling treats the
+  two-digit year as 2000 + YY: 29 February is accepted when YY is divisible by
+  4 (including 00, i.e. 2000) and rejected otherwise. The 1900/2100 ambiguity
+  is recorded below.
+- Omocodia letters in the seven numeric positions are decoded for the date
+  check (year and day); the place code is checked syntactically only and is
+  not matched against a municipality or foreign-state list.
+- The `ITALIAN_FISCAL_CODE` regex accepts ordinary and omocodia shapes
+  contiguously and case-insensitively, with guards against longer tokens and
+  separator-plus-digit continuations. Spaces, hyphens, dots, line breaks and
+  inserted whitespace inside the code are rejected.
+- Detection requires `codice fiscale`, `fiscal code`, `Agenzia delle Entrate`,
+  `Italian`, `Italy`, `Italia` or an uppercase `CF` label in the context.
+  Lowercase `cf` is not accepted as a label. The context requirement and
+  uppercase-CF rule are new behaviour from the earlier permissive pattern.
+- The 11-digit provisional numeric fiscal code is not covered by this pattern
+  or validator.
 
-### Proposed design (not implemented)
+### Synthetic test plan (implemented)
 
-1. Keep the 16-character pattern type `ITALIAN_FISCAL_CODE`; add a dedicated
-   validator and small internal helpers for omocodia decoding and the article
-   7 check character. Return only a boolean and never expose a computed code.
-2. Accept the ordinary shape and the omocodia shape contiguously, with word
-   boundaries plus guards against longer tokens and hyphen/space digit
-   continuations, consistent with the other Europe patterns. Lowercase input
-   can be accepted after uppercasing as the current pattern does, pending a
-   decision below.
-3. Decode omocodia letters to digits before date checks. Validate month letter
-   and month-specific day counts (including 30-day months and February);
-   subtract 40 for female day codes. Apply leap-year rules; because the year
-   is two digits, treat years divisible by 4 as leap and record the `00`
-   century ambiguity (1900 and 2100 are not leap, 2000 is).
-4. Recompute the check letter over the 15 characters as written (including
-   omocodia letters) with the official tables. Verify this against Agenzia
-   omocodia examples before implementation; if the check is computed over the
-   decoded digits instead, adjust the design.
-5. Validate the 4-character place code syntactically only (letter plus three
-   digits or omocodia letters). Do not embed a municipality/state list unless a
-   maintainable official list and update process are agreed.
-6. Handle 11-digit provisional codes separately, for example a distinct
-   pattern with strong Italian fiscal-code context and the same check-character
-   rule; do not widen the 16-character regex to 11 digits, which would collide
-   with many unrelated numbers.
-7. Require Italian fiscal-code context such as `codice fiscale`, `fiscal
-   code`, `Agenzia delle Entrate`, `Italian`, `Italy`, `Italia`, or a clear
-   `CF` label. This is a behaviour change from the existing permissive
-   pattern and needs maintainer confirmation.
-8. Add a patch changeset and reviewed coverage metadata when implemented.
+- 116 synthetic tests in `packages/core/tests/italian-fiscal-code-pattern.test.ts`:
+  all 12 month letters, male and female day boundaries 01, 31, 41 and 71,
+  leap days in 2000, 2004 and 2024, every omocodia substitution position and
+  every digit-to-letter mapping, lowercase acceptance and ordinary codes.
+- Reject wrong check letters, a check letter computed over decoded digits
+  instead of the omocodia letters as written, invalid month letters, 31 April,
+  30 February, 29 February in non-leap years, day codes 00, 32, 40, 72 and 99,
+  15/17 characters, invalid omocodia letters, letters in place-code letter
+  position, separators, dots, line breaks and empty values.
+- Context matrix (codice fiscale, fiscal code, Agenzia delle Entrate,
+  Italian, Italy, Italia, uppercase CF), negative context (no keyword,
+  lowercase cf, Italianize, fiscale alone), multiple values, punctuation,
+  line breaks, boundary guards, redaction, `government` category availability
+  and a bounded 2,000/8,000 relative-scaling check. All fixtures are
+  synthetic; no official examples are used.
 
-### Future synthetic test plan (not implemented yet)
+### Limitations and open questions
 
-- Generate synthetic 16-character codes from invented names and places for
-  all 12 month letters, male and female day codes, day boundaries 01, 31, 41
-  and 71, leap day, and every omocodia substitution position and digit-letter
-  map. Do not use real personal codes or official examples as fixtures.
-- Reject day 00, 32, 40 and 72; month letters outside `ABCDEHLMPRST`; 31 April,
-  30 February and other impossible month/day combinations; 29 February in
-  non-leap years; wrong check letter; 15/17 characters; letters in the wrong
-  positions; separators, dots and line breaks; and lowercase or whitespace
-  variants according to the final decision.
-- Synthetic 11-digit provisional codes with valid and invalid check digits,
-  plus non-provisional 11-digit controls in fiscal context to show the
-  separate pattern does not capture ordinary numbers.
-- Context matrix, negative context, multiple values, punctuation, line breaks;
-  boundary guards with adjacent digits/letters/underscores and grouped digits;
-  redaction and `government` category availability.
-- Bounded resource check with 2,000 and 8,000 near-matching candidates under
-  `NODE_OPTIONS=--max-old-space-size=256` and a 30 s timeout, reporting relative
-  scaling only.
+- The check proves only shape, calendar date, omocodia mapping and check
+  letter; it does not prove that the Agenzia delle Entrate issued the code.
+- The two-digit year does not encode the century. Using 2000 + YY accepts a
+  29 February in `00` (valid for 2000, invalid for 1900 or 2100) and cannot
+  distinguish those centuries.
+- The place code is checked syntactically only; no municipality or foreign
+  state list is embedded.
+- The 11-digit provisional numeric code (D.M. articles 8-10) is not
+  implemented; its shape is also used for codes of subjects other than
+  natural persons, so a separate, context-gated pattern needs a maintainer
+  scope decision.
+- The context requirement, uppercase-CF rule, rejection of separators and
+  lowercase acceptance are behaviour choices; confirm with maintainers.
+- Omocodia support follows D.M. article 6; its scope in this first hardening
+  change still needs maintainer confirmation.
 
-### Open questions for the Italy implementation
+### Open questions for the Italy implementation (carried forward unchanged)
 
 - Should omocodia codes be supported in the first hardening change, or should
   ordinary 16-character validation land first?
@@ -740,6 +745,94 @@ This section records the proposed future design and synthetic test plan.
   maintainable municipality/state list required?
 - Does `ITALIAN_FISCAL_CODE` need to distinguish ordinary, omocodia and
   provisional codes in metadata, placeholders or reporting?
+
+The 2026-12-25 implementation follows D.M. articles 2-7 for the ordinary and
+omocodia 16-character form. These choices remain open for maintainer
+confirmation.
+
+## Europe — BULGARIAN_PERSONAL_NUMBER (ЕГН / EGN)
+
+Status: implemented in the 2026-12-25 batch (`BULGARIAN_PERSONAL_NUMBER`,
+`validateBulgarianEGN`); not yet released. The pattern, validator and 123
+synthetic tests are in
+`packages/core/src/patterns/international/eastern-europe.ts`,
+`packages/core/src/validators/index.ts` and
+`packages/core/tests/bulgarian-egn-pattern.test.ts`. Eastern Europe is part of
+this workspace's Europe ownership area.
+
+### Primary sources
+
+- GRAO (General Directorate "Civil Registration and Administrative Services"),
+  Ordinance No. RD-02-20-9 of 21 May 2012 for the functioning of the Unified
+  Civil Registration System, article 104 (consolidated text, in force
+  21 February 2025): <https://www.grao.bg/normact/NaredbaFunkcESGR.pdf>
+- GRAO election information page (EGN check-digit weights and date coding):
+  <https://www.grao.bg/elections/InfoTerms.cshtml?Print=True>
+
+### Confirmed rules
+
+- An EGN has ten digits: positions 1-6 encode the birth date YYMMDD, positions
+  7-9 are a three-digit serial from 000 to 999, and position 10 is a check
+  digit. The ninth digit also encodes sex (even for men, odd for women).
+- The month has 20 added for persons born up to and including 31 December
+  1899, is unchanged for 1900-1999, and has 40 added for births from 2000 to
+  2099.
+- The encoded date must be a real Gregorian date, including leap years.
+- Check digit: weights 2, 4, 8, 5, 10, 9, 7, 3, 6 on the first nine digits;
+  divide the weighted sum by 11; the remainder is the check digit, and a
+  remainder of 10 gives check digit 0 (remainder 0 also gives 0).
+
+### Implemented validator behaviour
+
+- `validateBulgarianEGN` requires exactly ten contiguous digits, decodes the
+  three month-offset ranges (21-32 projected to 1800-1899, 01-12 to
+  1900-1999, 41-52 to 2000-2099), checks the real calendar date and verifies
+  the article 104 check digit `(sum % 11) % 10`. It returns only `true` or
+  `false`.
+- Invalid month codes (00, 13-20, 33-40, 53-99), invalid days (00, 32,
+  31 April, 30 February, 29 February in 1800 and 1900) are rejected even when
+  the check digit is valid.
+- Serial parity is not checked against a sex value because the EGN carries
+  the only sex indication; both parities are accepted when the checksum
+  passes.
+- The `BULGARIAN_PERSONAL_NUMBER` regex accepts ten contiguous digits with
+  guards against longer digit runs and separator-plus-digit continuations;
+  line breaks and separators are rejected.
+- Detection requires EGN, егн, Bulgarian/Bulgaria, България, a Bulgarian
+  registry-name phrase (`Единен граждански номер`) or GRAO context. The
+  earlier generic `personal number` phrase is no longer accepted on its own
+  (behaviour change).
+
+### Synthetic test plan (implemented)
+
+- 123 synthetic tests in `packages/core/tests/bulgarian-egn-pattern.test.ts`:
+  all 12 months in each of the 1800s, 1900s and 2000s encodings, century
+  boundaries 1800/1899/1900/1999/2000/2099, leap days in 1896, 1904, 2000 and
+  2004, check digit zero for remainder 0 and remainder 10, both ninth-digit
+  parities, and ordinary synthetic values.
+- Reject wrong check digits, changed digits, adjacent transposition, invalid
+  dates with valid check digits (31 April, 30 February, 29 February in 1800
+  and 1900, day 00/32, months 00, 13, 20, 33, 40, 53), 9/11 digits, letters,
+  separators, dots, line breaks and empty values.
+- Context matrix (EGN, егн, Bulgarian, Bulgaria, България, full registry name,
+  GRAO), negative context (no keyword, generic personal number, EGN substring
+  inside a word), multiple values, punctuation, line breaks, boundary guards,
+  redaction, `government` category availability and a bounded 2,000/8,000
+  relative-scaling check. All fixtures are synthetic; no official examples
+  are used.
+
+### Limitations and open questions
+
+- The check proves only shape, encoded date and check digit; it does not prove
+  that GRAO issued the EGN.
+- The official text applies month +20 to persons born up to 31 December 1899;
+  this validator projects those codes to 1800-1899 for calendar checks.
+  Confirm the projection.
+- Region/serial ranges and sex parity are not validated beyond the checksum.
+- Only contiguous ten-digit forms are covered; separators and line breaks are
+  rejected.
+- The tightened Bulgarian/EGN context (removing generic `personal number`)
+  needs maintainer confirmation.
 
 ## India — INDIAN_EPIC (Elector Photo Identity Card / Voter ID)
 

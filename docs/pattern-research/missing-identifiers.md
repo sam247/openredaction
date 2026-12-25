@@ -1,6 +1,6 @@
 # Missing Identifiers and Coverage Improvement Register
 
-Last updated: 2026-12-24
+Last updated: 2026-12-25
 Tracking issue: [#75](https://github.com/sam247/openredaction/issues/75)
 
 This is the companion register to
@@ -19,16 +19,87 @@ The Testing & Research Agent covered Latin America, then Africa (South Africa
 and Egypt on 2026-12-22), and has pushed its Africa and Middle East work on its
 own branch. Do not edit African or Middle Eastern validators or patterns.
 
+## Consolidated PR sequencing (verified 2026-12-25)
+
+- **Heads checked:** `origin/main` at `85445e5`; this branch at `2b5ba28`
+  (with the 2026-12-25 code batch); Testing & Research Agent branch
+  `origin/freebuff/574e07ce6dcae9ff480512fc` at `248e89a` (Session 5,
+  Asia-Pacific). This branch is synced from `origin/main`: `origin/main` is an
+  ancestor and `git merge-tree --write-tree --messages HEAD origin/main` is
+  clean, so no sync merge was needed today. No PR is open from either agent;
+  only #206 (Dependabot) is open.
+- **Files both branches modify relative to `85445e5` (exactly three):**
+  `packages/core/src/index.ts` (validator export list),
+  `packages/core/src/patterns/international.ts` (validator import block;
+  pattern and array additions are in separate hunks) and
+  `packages/core/src/validators/index.ts` (validators and helpers). No other
+  file is shared. The testing branch's other files are Asia-Pacific, Africa
+  and Middle East patterns and tests, changesets, `docs/RESEARCH_REGISTER.md`,
+  its handover and `scripts/resource-baseline.mjs`. This branch's other files
+  are Europe/India patterns and tests, changesets, metadata and
+  `docs/pattern-research/*`.
+- **Trial merge of `2b5ba28` with `248e89a`**
+  (`git merge-tree --write-tree --messages`; no branch was changed): content
+  conflicts in exactly two files:
+  1. `packages/core/src/index.ts` — validator export list. Keep both sides and
+     sort alphabetically. This branch adds `validateBulgarianEGN`,
+     `validateDutchBSN`, `validateFrenchSocialSecurity`,
+     `validateGermanTaxId`, `validateIndianABHA`,
+     `validateIndianDrivingLicense`, `validateIndianEPIC`,
+     `validateIndianPassport`, `validateIndianUAN`,
+     `validateItalianFiscalCode`, `validatePAN`, `validatePolishPESEL` and
+     `validateSpanishDNI`. The testing branch adds `validateEgyptNationalID`,
+     `validateEmiratesID`, `validateIndonesiaNIK`, `validateIsraelID`,
+     `validateJapaneseCorporateNumber`, `validateJapaneseMyNumber`,
+     `validateMalaysiaMyKad`, `validateNewZealandIRD`,
+     `validateSaudiNationalID`, `validateSaudiVATNumber`,
+     `validateSouthAfricaID`, `validateSouthKoreanRRN`,
+     `validateThailandNationalID`, `validateTurkeyID` and `validateUAETRN`.
+     Keep all of both sets plus the existing exports.
+  2. `packages/core/src/patterns/international.ts` — the `../validators`
+     import block. Keep both sides: this branch's imports (`validateAadhaar`,
+     `validateDutchBSN`, `validateFrenchSocialSecurity`,
+     `validateGermanTaxId`, `validateIndianABHA`,
+     `validateIndianDrivingLicense`, `validateIndianEPIC`,
+     `validateIndianPassport`, `validateIndianUAN`,
+     `validateItalianFiscalCode`, `validatePAN`, `validatePolishPESEL`,
+     `validateSpanishDNI`) and the testing branch's imports
+     (`validateJapaneseCorporateNumber`, `validateJapaneseMyNumber`,
+     `validateSouthKoreanRRN`). `validateBulgarianEGN` is imported directly by
+     `packages/core/src/patterns/international/eastern-europe.ts` and is not
+     part of this conflict.
+- **Auto-merged files and hunks:** `packages/core/src/validators/index.ts`
+  auto-merges. The trial tree contains 48 exported validators with both sets
+  and no duplicate export names, plus both sets of private helpers (for
+  example `isValidPeselCalendarDate` and `isValidGregorianMonthDay` from this
+  branch; `isValidCalendarDate` from the testing branch). The
+  `internationalPatterns` array and the Europe/Asia-Pacific pattern blocks in
+  `international.ts` auto-merge and contain both sets (for example
+  `ITALIAN_FISCAL_CODE` and `JAPANESE_CORPORATE_NUMBER`). The auto-merge is
+  textual; the second branch must still run lint, typecheck, the core suite
+  and both focused test sets after resolving the two conflicts.
+- **Landing order for the week of 2026-12-28:** open one consolidated PR per
+  agent when the weekly allocation opens. Merge the first PR to `main`; the
+  second agent then merges the new `origin/main` into its branch with a normal
+  merge commit (no rebase or force-push), resolves the two conflicts above by
+  keeping both sides, verifies the auto-merged validator and pattern blocks,
+  and reruns both branches' focused tests plus the core suite and root checks.
+  Do not merge the second PR until it contains the first merge. This workspace
+  must not resolve or edit the testing agent's files, merge now, or open a PR
+  before 2026-12-28.
+
 ## Missing identifiers
 
 | Identifier | Country / region | Family | Privacy relevance | Authoritative reference | Format / checksum notes | Existing related pattern | Priority | Status | Last reviewed | Proposed next step |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 
 No missing identifiers are queued for the India/Europe ownership area as of
-2026-12-24. The previous India candidates and the next three Europe candidates
-are implemented on the working branch (see below). Italy's codice fiscale is in
-the triage queue with a design only. Research new candidates from official
-primary sources before adding rows.
+2026-12-25. The previous India candidates and the reviewed Europe candidates
+are implemented on the working branch (see below). Italy's 16-character
+codice fiscale and the Bulgarian EGN were implemented on 2026-12-25; the
+Italian 11-digit provisional numeric code remains an open scope question.
+Remaining Europe improvement candidates are in the triage queue. Research new
+candidates from official primary sources before adding rows.
 
 ### Implemented on the working branch, awaiting release
 
@@ -38,6 +109,26 @@ All entries below are on branch `freebuff/f90b48172fe920147d697392`, not in
 All fixtures are synthetic. See [`validator-designs.md`](validator-designs.md)
 for the designs, sources, test plans and open questions.
 
+- **Italian fiscal code (codice fiscale)** — implemented in the 2026-12-25
+  batch (`ITALIAN_FISCAL_CODE`, `validateItalianFiscalCode`, 116 synthetic
+  tests in `packages/core/tests/italian-fiscal-code-pattern.test.ts`). Covers
+  the 16-character personal alphanumeric form, including the seven omocodia
+  substitution positions with the D.M. article 6 table and the article 7 check
+  letter over the first fifteen characters as written. Validates the month
+  letter, day/sex codes, a real calendar date (using 2000 + YY for leap days)
+  and the check letter; requires Italian fiscal-code context and rejects
+  separators. The 11-digit provisional numeric form (D.M. articles 8-10) is
+  not covered; its check digit is numeric (article 9), not the alphanumeric
+  article 7 check character. Open questions remain in the design document.
+- **Bulgarian personal number (ЕГН / EGN)** — implemented in the 2026-12-25
+  batch (`BULGARIAN_PERSONAL_NUMBER`, `validateBulgarianEGN`, 123 synthetic
+  tests in `packages/core/tests/bulgarian-egn-pattern.test.ts`). Enforces ten
+  contiguous digits, the three century-coded month ranges (21-32 projected to
+  1800-1899, 01-12 to 1900-1999, 41-52 to 2000-2099), real Gregorian dates
+  and the article 104 check digit `(sum mod 11) mod 10` with weights
+  2,4,8,5,10,9,7,3,6. The ninth-digit sex parity and region/serial ranges are
+  not validated; context now requires Bulgarian/EGN wording rather than the
+  generic `personal number` phrase.
 - **Dutch BSN (Burgerservicenummer)** — implemented in commit `bed3f8f`
   (`DUTCH_BSN`, `validateDutchBSN`, 72 synthetic tests in
   `packages/core/tests/dutch-bsn-pattern.test.ts`). Enforces 9 contiguous
@@ -159,7 +250,10 @@ Paths in the Evidence column are relative to `packages/core/src/patterns/`.
 
 | Pattern | Observed gap | Evidence | Proposed next step | Priority | Status | Last checked |
 | --- | --- | --- | --- | --- | --- | --- |
-| `ITALIAN_FISCAL_CODE` | Existing validator checks 16-character shape, month letter and day 1-31/41-71 only; it does not reject impossible calendar dates (for example 31 April) or non-leap 29 February, rejects valid omocodia substitutions and 11-digit provisional numeric codes, and has no context requirement. | `international.ts`: `ITALIAN_FISCAL_CODE` regex and inline validator. | Design recorded in [`validator-designs.md`](validator-designs.md) on 2026-12-24 (no code change); implement in a future session from D.M. 23 December 1976 and Agenzia guidance, deciding omocodia, provisional codes, context and place-code scope. | High | researched | 2026-12-24 |
+| `ROMANIAN_CNP` | Regex requires a `CNP` label prefix; validator checks 13 digits, first digit 1-9 and month 1-12/day 1-31 only. It does not check real calendar dates, the control digit or county code; context accepts generic `personal`. | `international/eastern-europe.ts`: `ROMANIAN_CNP` regex and inline validator; HG 295/2021 article 18 and MAI 2024 guidance. | HG 295/2021 article 18 and MAI's 2024 page give the 13-digit structure and say the control digit is computer-assigned but do not publish its formula; ANAF D112/D300 validation uses weights 279146358279 mod 11 with remainder 10 mapped to 1, and the auto-generated county code is 70. Decide whether that ANAF software rule is sufficient authority, confirm first-digit 7-9 handling (article 18 lists 1-6 only), then add real dates, checksum tests and tighter context. | High | queued | 2026-12-25 |
+| `CZECH_NATIONAL_ID` | Regex requires the `YYMMDD/XXXX` slash form; validator checks month 01-12/51-62 minus 50 and day 1-31 only. It does not check real calendar dates, century or whole-number divisibility by 11; it rejects the pre-1954 nine-digit form and the +20/+70 alternative month offsets. | `international/eastern-europe.ts`: `CZECH_NATIONAL_ID` regex and inline validator; Act 133/2000 section 13 and Ministry of Interior guidance. | Implement real calendar dates and divisibility by 11 for ten-digit numbers; decide whether to accept nine-digit pre-1954 numbers (no divisibility test) and the rare historical remainder-10-to-0 exception, and whether to accept the +20/+70 alternative month offsets and slashless display. Also decide the century rule for YY (YY > 53 mapping) if dates are enforced. | High | queued | 2026-12-25 |
+| `HUNGARIAN_TAX_ID` | Validator checks ten digits and context only; it does not enforce the constant first digit 8 or the statutory check digit, and does not check the birth-day count in digits 2-6. | `international/eastern-europe.ts`: `HUNGARIAN_TAX_ID` regex and inline validator; Act XX of 1996 Annex 1. | Act XX of 1996 Annex 1 (verified 2026-12-25) defines: digit 1 is constant 8; digits 2-6 are days since 1 January 1867; digits 7-9 are a serial; digit 10 is the remainder of the sum of digits 1-9 each multiplied by its position (1..9) divided by 11, and a remainder of 10 is never issued. Implement first digit 8, check digit and a real date/range check for digits 2-6; keep the current context unless tightened in a separate review. | High | queued | 2026-12-25 |
+| `RUSSIAN_SNILS` | Regex requires `XXX-XXX-XXX` plus an optional single space and two check digits; validator strips hyphens/spaces, checks length 11 and context only. It does not verify the check digit, reject three identical consecutive digits, or handle numbers at or below 001-001-998. | `international/eastern-europe.ts`: `RUSSIAN_SNILS` regex and inline validator. | PFR electronic document-check rules (Board decision 28 January 2013, Annex 2 section 8) and the ESKS validation page give weights 9..1 on the first nine digits, sum < 100 gives the check number, 100 or 101 gives 00, and sums > 101 use remainder mod 101 with remainder 100 mapped to 00; check applies only above 001-001-998. Confirm with current SFR guidance, then implement check digit, consecutive-digit rule and layout tests. | Medium | queued | 2026-12-25 |
 | `ISRAEL_ID` | Checksum claimed in comment and description; validator checks only length and context. | `international/middle-east.ts`: comment says "9 digits with Luhn checksum". | Verify the Israeli Ministry of Interior check-digit algorithm; implement and add fixtures. | High | queued | 2026-12-21 |
 | `TURKEY_ID` | Checksum claimed in comment and description; validator checks only length, first digit and context. | `international/middle-east.ts`: comment and description say "with checksum". | Verify the NVİ TC Kimlik No algorithm; implement both check digits and add fixtures. | High | queued | 2026-12-21 |
 | `SOUTH_AFRICA_ID` | Comment claims Luhn checksum; validator does not implement it. Date check accepts any month 1–12 and day 1–31; citizenship digit is not checked. | `international/africa.ts`: comment says "Checksum (Luhn algorithm)". | Verify Home Affairs/SARS specification; add Luhn, real calendar-date validation and citizenship check. | High | queued | 2026-12-21 |
@@ -173,11 +267,58 @@ Paths in the Evidence column are relative to `packages/core/src/patterns/`.
 `GERMAN_TAX_ID` and `FRENCH_SOCIAL_SECURITY` left this queue on 2026-12-23
 after implementation on the working branch. `DUTCH_BSN`, `POLISH_PESEL` and
 `SPANISH_DNI` were reviewed and implemented on 2026-12-24 in commit `bed3f8f`.
-`ITALIAN_FISCAL_CODE` entered this queue on 2026-12-24 with a design only; no
-code was changed. `AUSTRALIAN_MEDICARE` was removed
+`ITALIAN_FISCAL_CODE` was researched on 2026-12-24 with a design only and
+implemented on 2026-12-25 in commit `2b5ba28`. `BULGARIAN_PERSONAL_NUMBER` was
+identified from the Europe pattern review, added to this triage queue on
+2026-12-25, and implemented in commit `2b5ba28`; the remaining Europe rows
+above stay queued for future sessions. `AUSTRALIAN_MEDICARE` was removed
 from this queue on 2026-12-21 after review: the validator multiplies the first
 8 digits by weights `1, 3, 7, 9, 1, 3, 7, 9`, takes the sum modulo 10 and
 compares with the 9th digit; the 10th digit is the issue number and does not
 take part. This matches the Australian Digital Health Agency conformance
 profile (the pattern's header comment is imprecise, but the checksum logic is
 correct).
+
+## Open maintainer decisions carried forward (unchanged, not resolved here)
+
+These questions are Claude's to decide. They were recorded before 2026-12-25
+and are carried forward without change; the 2026-12-25 implementation does not
+resolve them.
+
+- **Dutch BSN leading zeros:** official RvIG, NederlandWereldwijd,
+  Rijksoverheid and Belastingdienst sources allow leading zeros and padding,
+  so the implementation accepts them and rejects only the `000`
+  first-three-digit prefix; the 2026-12-24 assignment brief said leading zero
+  rejected. Confirm the official-source choice.
+- **Polish PESEL century offsets:** keep the five gov.pl offsets (current
+  behaviour) or restrict to the Act's three ranges.
+- **Spanish DNI/NIE:** confirm the mandatory context and contiguous-only
+  requirement, and whether K/L/M special NIFs or legacy 10-character NIEs
+  should be separate patterns.
+- **Italy codice fiscale (including omocodia):** Maintainer feedback helpful
+  on the Italy codice fiscale design before implementation: omocodia scope,
+  provisional 11-digit codes, check letter over omocodia letters as written,
+  two-digit year `00` leap-day handling, mandatory context, lowercase
+  acceptance and place-code validation.
+
+**Testing & Research Agent decisions 1-6 (carried forward unchanged):**
+
+1. Enforce the unofficial Venezuelan RIF mod-11 check digit, or keep format
+   validation only? (Risk: rejecting exceptional issued RIFs. RIF prefixes P
+   and C are also not recognized yet.)
+2. `TURKEY_ID` context: recommendation is to keep generic "national ID"
+   because official English naming is mixed and the checksum now filters most
+   collisions. Confirm keep, or ask for removal in a follow-up (with a review
+   of generic "national ID" in the Saudi, UAE and Israel contexts). The Session
+   3 assignment already authorized replacing the old Middle East fixtures and
+   enforcing checksums.
+3. Should ambiguous bare labels (Cédula, DNI) require a country name, or stay
+   order-dependent?
+4. Should README and docs explain that international patterns are opt-in and
+   list validated identifier families?
+5. Approve the indexed overlap-lookup remediation for the resource-scaling
+   defect, and confirm whether it belongs in the consolidated PR for the week
+   of 2026-12-28 or a later batch.
+6. Keep `JAPANESE_CORPORATE_NUMBER` (a public business identifier published
+   freely by the National Tax Agency) in the opt-in international/government
+   patterns, or exclude public business identifiers from PII detection?
