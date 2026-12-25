@@ -14,6 +14,7 @@ import {
   validateIndianEPIC,
   validateIndianPassport,
   validateIndianUAN,
+  validateItalianFiscalCode,
   validatePAN,
   validatePolishPESEL,
   validateSpanishDNI,
@@ -124,115 +125,35 @@ export const SPANISH_DNI: PIIPattern = {
 };
 
 /**
- * Italian Fiscal Code (Codice Fiscale)
- * Format: 16 characters (surname + name + birthdate + birthplace + checksum)
+ * Italian Fiscal Code (Codice Fiscale), 16-character personal alphanumeric
+ * form. The regex accepts the ordinary shape and the omocodia shape (letters
+ * L-V replacing digits in the seven numeric positions), contiguously and
+ * case-insensitively. The validator enforces the month/day codes, real
+ * calendar dates, the article 7 check letter (over the characters as written)
+ * and the article 6 omocodia table. Detection requires Italian fiscal-code
+ * context; the 11-digit provisional numeric code is not handled by this
+ * pattern type.
  */
 export const ITALIAN_FISCAL_CODE: PIIPattern = {
   type: "ITALIAN_FISCAL_CODE",
-  regex: /\b([A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]\d{3}[A-Z])\b/gi,
+  regex:
+    /(?<!\d(?:[^\S\r\n\u2028\u2029]|-)*)\b([A-Z]{6}[0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z])\b(?!(?:[^\S\r\n\u2028\u2029]|-)*\d)/gi,
   placeholder: "[IT_CF_{n}]",
   priority: 90,
   severity: "high",
   description: "Italian Fiscal Code (Codice Fiscale)",
-  validator: (value: string, _context: string) => {
-    const code = value.toUpperCase();
-
-    // Month code must be valid (A-H = Jan-Aug, L-T = Sep-Dec, skipping I)
-    const monthCode = code[8];
-    const validMonths = "ABCDEHLMPRST";
-    if (!validMonths.includes(monthCode)) return false;
-
-    // Day must be valid (01-31 for males, 41-71 for females)
-    const day = parseInt(code.substring(9, 11));
-    if ((day < 1 || day > 31) && (day < 41 || day > 71)) return false;
-
-    // Checksum validation
-    const oddMap: Record<string, number> = {
-      "0": 1,
-      "1": 0,
-      "2": 5,
-      "3": 7,
-      "4": 9,
-      "5": 13,
-      "6": 15,
-      "7": 17,
-      "8": 19,
-      "9": 21,
-      A: 1,
-      B: 0,
-      C: 5,
-      D: 7,
-      E: 9,
-      F: 13,
-      G: 15,
-      H: 17,
-      I: 19,
-      J: 21,
-      K: 2,
-      L: 4,
-      M: 18,
-      N: 20,
-      O: 11,
-      P: 3,
-      Q: 6,
-      R: 8,
-      S: 12,
-      T: 14,
-      U: 16,
-      V: 10,
-      W: 22,
-      X: 25,
-      Y: 24,
-      Z: 23,
-    };
-
-    const evenMap: Record<string, number> = {
-      "0": 0,
-      "1": 1,
-      "2": 2,
-      "3": 3,
-      "4": 4,
-      "5": 5,
-      "6": 6,
-      "7": 7,
-      "8": 8,
-      "9": 9,
-      A: 0,
-      B: 1,
-      C: 2,
-      D: 3,
-      E: 4,
-      F: 5,
-      G: 6,
-      H: 7,
-      I: 8,
-      J: 9,
-      K: 10,
-      L: 11,
-      M: 12,
-      N: 13,
-      O: 14,
-      P: 15,
-      Q: 16,
-      R: 17,
-      S: 18,
-      T: 19,
-      U: 20,
-      V: 21,
-      W: 22,
-      X: 23,
-      Y: 24,
-      Z: 25,
-    };
-
-    let sum = 0;
-    for (let i = 0; i < 15; i++) {
-      const char = code[i];
-      sum += i % 2 === 0 ? oddMap[char] : evenMap[char];
+  validator: (value: string, context: string) => {
+    if (!validateItalianFiscalCode(value)) {
+      return false;
     }
 
-    const checkChar = String.fromCharCode(65 + (sum % 26));
-    return checkChar === code[15];
+    // Require Italian fiscal-code context. "CF" is accepted only in uppercase
+    // because lowercase "cf" is a common abbreviation in other contexts.
+    return (
+      /\bcodice\s+fiscale\b|\bfiscal\s+code\b|\bagenzia\s+delle\s+entrate\b|\bitalian\b|\bitaly\b|\bitalia\b/i.test(
+        context,
+      ) || /\bCF\b/.test(context)
+    );
   },
 };
 

@@ -4,6 +4,7 @@
  */
 
 import type { PIIPattern } from "../../types";
+import { validateBulgarianEGN } from "../../validators";
 
 /**
  * Russian Passport Number
@@ -179,29 +180,29 @@ export const HUNGARIAN_TAX_ID: PIIPattern = {
 
 /**
  * Bulgarian Personal Number (ЕГН - Единен граждански номер)
- * Format: 10 digits (YYMMDDXXXX)
+ * Format: 10 digits: YYMMDD with a century-coded month, a three-digit serial
+ * (the ninth digit also encodes sex), and a weighted mod-11 check digit.
+ * Month offsets: 01-12 for 1900-1999, 21-32 for births up to 1899
+ * (projected to 1800-1899), and 41-52 for 2000-2099. The validator enforces
+ * real calendar dates and the article 104 check digit. Detection requires
+ * Bulgarian/EGN context; generic "personal number" alone is not accepted.
  */
 export const BULGARIAN_PERSONAL_NUMBER: PIIPattern = {
   type: "BULGARIAN_PERSONAL_NUMBER",
-  regex: /\b(\d{10})\b/g,
+  regex:
+    /(?<!\d(?:[^\S\r\n\u2028\u2029]|-)*)\b(\d{10})\b(?!(?:[^\S\r\n\u2028\u2029]|-)*\d)/g,
   placeholder: "[BG_EGN_{n}]",
   priority: 90,
   severity: "high",
   description: "Bulgarian Personal Number (EGN)",
   validator: (value: string, context: string) => {
-    if (value.length !== 10) return false;
+    if (!validateBulgarianEGN(value)) {
+      return false;
+    }
 
-    // Date validation (YYMMDD)
-    const month = parseInt(value.substring(2, 4));
-    const day = parseInt(value.substring(4, 6));
-
-    // Month can be 01-12 or 21-32 (born before 1900) or 41-52 (born after 2000)
-    const adjustedMonth =
-      month > 40 ? month - 40 : month > 20 ? month - 20 : month;
-    if (adjustedMonth < 1 || adjustedMonth > 12) return false;
-    if (day < 1 || day > 31) return false;
-
-    return /bulgaria|bulgarian|егн|personal\s?number|единен/i.test(context);
+    return /\begn\b|егн|\bbulgaria(?:n)?\b|българия|българск(?:а|и|о)|единен\s+граждански\s+номер|единния\s+граждански\s+номер|граждански\s+номер|\bgrao\b|грао/i.test(
+      context,
+    );
   },
 };
 

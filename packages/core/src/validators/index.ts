@@ -793,6 +793,312 @@ export function validateSpanishDNI(value: string, _context?: string): boolean {
 }
 
 /**
+ * Calendar month/day helper shared by the Italian fiscal code and Bulgarian
+ * EGN validators. Kept separate from other date helpers to avoid changing
+ * unrelated validators and to avoid name collisions with shared test helpers.
+ */
+function isValidGregorianMonthDay(
+  year: number,
+  month: number,
+  day: number,
+): boolean {
+  if (month < 1 || month > 12 || day < 1) {
+    return false;
+  }
+
+  const isLeapYear = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const daysInMonth = [
+    31,
+    isLeapYear ? 29 : 28,
+    31,
+    30,
+    31,
+    30,
+    31,
+    31,
+    30,
+    31,
+    30,
+    31,
+  ];
+
+  return day <= daysInMonth[month - 1];
+}
+
+const ITALIAN_FISCAL_CODE_MONTH_LETTERS = "ABCDEHLMPRST";
+
+// D.M. 23 December 1976, article 7, tables for odd and even positions.
+const ITALIAN_FISCAL_CODE_ODD_VALUES: Readonly<
+  Record<string, number | undefined>
+> = {
+  "0": 1,
+  "1": 0,
+  "2": 5,
+  "3": 7,
+  "4": 9,
+  "5": 13,
+  "6": 15,
+  "7": 17,
+  "8": 19,
+  "9": 21,
+  A: 1,
+  B: 0,
+  C: 5,
+  D: 7,
+  E: 9,
+  F: 13,
+  G: 15,
+  H: 17,
+  I: 19,
+  J: 21,
+  K: 2,
+  L: 4,
+  M: 18,
+  N: 20,
+  O: 11,
+  P: 3,
+  Q: 6,
+  R: 8,
+  S: 12,
+  T: 14,
+  U: 16,
+  V: 10,
+  W: 22,
+  X: 25,
+  Y: 24,
+  Z: 23,
+};
+
+const ITALIAN_FISCAL_CODE_EVEN_VALUES: Readonly<
+  Record<string, number | undefined>
+> = {
+  "0": 0,
+  "1": 1,
+  "2": 2,
+  "3": 3,
+  "4": 4,
+  "5": 5,
+  "6": 6,
+  "7": 7,
+  "8": 8,
+  "9": 9,
+  A: 0,
+  B: 1,
+  C: 2,
+  D: 3,
+  E: 4,
+  F: 5,
+  G: 6,
+  H: 7,
+  I: 8,
+  J: 9,
+  K: 10,
+  L: 11,
+  M: 12,
+  N: 13,
+  O: 14,
+  P: 15,
+  Q: 16,
+  R: 17,
+  S: 18,
+  T: 19,
+  U: 20,
+  V: 21,
+  W: 22,
+  X: 23,
+  Y: 24,
+  Z: 25,
+};
+
+// D.M. 23 December 1976, article 6: omocodia digit-to-letter substitutions.
+const ITALIAN_FISCAL_CODE_OMOCODIA_DIGITS: Readonly<
+  Record<string, number | undefined>
+> = {
+  L: 0,
+  M: 1,
+  N: 2,
+  P: 3,
+  Q: 4,
+  R: 5,
+  S: 6,
+  T: 7,
+  U: 8,
+  V: 9,
+};
+
+function decodeItalianFiscalCodeDigit(char: string): number {
+  return ITALIAN_FISCAL_CODE_OMOCODIA_DIGITS[char] ?? Number(char);
+}
+
+function italianFiscalCodeCheckLetter(firstFifteen: string): string {
+  let sum = 0;
+
+  for (let i = 0; i < firstFifteen.length; i++) {
+    const char = firstFifteen.charAt(i);
+    const value =
+      i % 2 === 0
+        ? ITALIAN_FISCAL_CODE_ODD_VALUES[char]
+        : ITALIAN_FISCAL_CODE_EVEN_VALUES[char];
+    if (value === undefined) {
+      return "";
+    }
+    sum += value;
+  }
+
+  return String.fromCharCode(65 + (sum % 26));
+}
+
+/**
+ * Italian fiscal code (codice fiscale) validator for the 16-character
+ * personal alphanumeric form.
+ *
+ * Rules (D.M. 23 December 1976, articles 2-7; Agenzia delle Entrate guidance):
+ * - 16 contiguous characters: six letters (surname and name), two positions
+ *   for the two-digit birth year, one month letter, two positions for the day
+ *   and sex code, one letter plus three digits for the place code, and one
+ *   final check letter;
+ * - month letters are A, B, C, D, E, H, L, M, P, R, S, T for January to
+ *   December;
+ * - the day code is 01-31 for male codes and 41-71 for female codes (40 is
+ *   added to the day);
+ * - the encoded date must be a real calendar date; because the year has two
+ *   digits, the validator uses 2000 + YY as the reference year, so 29 February
+ *   is accepted when YY is divisible by 4 (including 00, i.e. 2000) and
+ *   rejected otherwise; the 1900/2100 ambiguity for YY 00 is recorded as an
+ *   open question;
+ * - omocodia substitutions are accepted in the seven numeric positions (year,
+ *   day and the three place digits) using the official table
+ *   0=L, 1=M, 2=N, 3=P, 4=Q, 5=R, 6=S, 7=T, 8=U, 9=V;
+ * - the check letter is calculated over the first fifteen characters as
+ *   written (including omocodia letters) with the article 7 tables and the
+ *   sum modulo 26;
+ * - the place code is checked syntactically only; no municipality or foreign
+ *   state list is embedded.
+ *
+ * The 11-digit provisional numeric fiscal code (D.M. articles 8-10) is not
+ * handled by this validator or pattern type. Lowercase input is accepted and
+ * validated after uppercasing. This is a syntactic check and does not prove
+ * that the Agenzia delle Entrate issued the code.
+ *
+ * References:
+ * - D.M. 23 December 1976, Gazzetta Ufficiale 29 December 1976 n. 345,
+ *   articles 2-7 (article 7 tables published in the Gazzetta Ufficiale)
+ * - Agenzia delle Entrate, "Che cos'e il codice fiscale" (updated
+ *   20 October 2026)
+ * - Agenzia delle Entrate, "Codice fiscale e tessera sanitaria - risposte
+ *   alle domande piu frequenti"
+ * - Agenzia delle Entrate, "Come risolvere i casi di omocodia" (2026)
+ */
+export function validateItalianFiscalCode(
+  value: string,
+  _context?: string,
+): boolean {
+  const code = value.toUpperCase();
+
+  if (
+    !/^[A-Z]{6}[0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]$/.test(
+      code,
+    )
+  ) {
+    return false;
+  }
+
+  const month = ITALIAN_FISCAL_CODE_MONTH_LETTERS.indexOf(code.charAt(8)) + 1;
+  if (month === 0) {
+    return false;
+  }
+
+  const yearSuffix =
+    decodeItalianFiscalCodeDigit(code.charAt(6)) * 10 +
+    decodeItalianFiscalCodeDigit(code.charAt(7));
+  const dayCode =
+    decodeItalianFiscalCodeDigit(code.charAt(9)) * 10 +
+    decodeItalianFiscalCodeDigit(code.charAt(10));
+
+  let day: number;
+  if (dayCode >= 1 && dayCode <= 31) {
+    day = dayCode;
+  } else if (dayCode >= 41 && dayCode <= 71) {
+    day = dayCode - 40;
+  } else {
+    return false;
+  }
+
+  if (!isValidGregorianMonthDay(2000 + yearSuffix, month, day)) {
+    return false;
+  }
+
+  return italianFiscalCodeCheckLetter(code.slice(0, 15)) === code.charAt(15);
+}
+
+/**
+ * Bulgarian personal number (ЕГН / EGN) validator.
+ *
+ * Rules (Ordinance No. RD-02-20-9 of 21 May 2012, article 104):
+ * - exactly ten digits;
+ * - positions 1-6 encode the birth date YYMMDD; the month has 20 added for
+ *   persons born up to 31 December 1899 (projected to 1800-1899 here), is
+ *   unchanged for 1900-1999, and has 40 added for births from 2000 to 2099;
+ *   the encoded date must be a real Gregorian
+ *   date, including leap-year rules;
+ * - positions 7-9 are a three-digit serial from 000 to 999; the ninth digit
+ *   also encodes sex (even for men, odd for women), but this validator cannot
+ *   check parity against a separate sex value;
+ * - the tenth digit is the check digit: weights 2, 4, 8, 5, 10, 9, 7, 3, 6 on
+ *   the first nine digits, the weighted sum is divided by 11, and a remainder
+ *   of 10 becomes check digit 0 (so remainder 0 and remainder 10 both give 0).
+ *
+ * This is a syntactic check and does not prove that GRAO issued the number.
+ *
+ * References:
+ * - Ordinance No. RD-02-20-9 of 21 May 2012 for the functioning of the
+ *   Unified Civil Registration System, article 104 (consolidated text
+ *   published by the General Directorate "Civil Registration and
+ *   Administrative Services", GRAO)
+ */
+export function validateBulgarianEGN(
+  value: string,
+  _context?: string,
+): boolean {
+  if (!/^\d{10}$/.test(value)) {
+    return false;
+  }
+
+  const yearSuffix = Number(value.slice(0, 2));
+  const encodedMonth = Number(value.slice(2, 4));
+  const day = Number(value.slice(4, 6));
+
+  let century: number;
+  let month: number;
+
+  if (encodedMonth >= 41 && encodedMonth <= 52) {
+    century = 2000;
+    month = encodedMonth - 40;
+  } else if (encodedMonth >= 1 && encodedMonth <= 12) {
+    century = 1900;
+    month = encodedMonth;
+  } else if (encodedMonth >= 21 && encodedMonth <= 32) {
+    century = 1800;
+    month = encodedMonth - 20;
+  } else {
+    return false;
+  }
+
+  if (!isValidGregorianMonthDay(century + yearSuffix, month, day)) {
+    return false;
+  }
+
+  const weights = [2, 4, 8, 5, 10, 9, 7, 3, 6];
+  let sum = 0;
+  for (let i = 0; i < 9; i++) {
+    sum += Number(value.charAt(i)) * weights[i];
+  }
+
+  const expectedCheckDigit = (sum % 11) % 10;
+  return Number(value.charAt(9)) === expectedCheckDigit;
+}
+
+/**
  * Indian Elector Photo Identity Card (EPIC / Voter ID) validator.
  *
  * Official structure: ten characters, three letters (Functional Unique Serial
