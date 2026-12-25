@@ -280,6 +280,9 @@ describe("Asia-Pacific ID detection", () => {
       ["Thai national ID: 1234567890121", "1234567890121"],
       // Remainder 1 gives check digit 0 (synthetic).
       ["Thai national ID: 1100000000130", "1100000000130"],
+      // 00-prefixed number assigned to registered foreign workers (BORA 2018).
+      ["Thai national ID: 0010060260246", "0010060260246"],
+      ["Thai ID: 0 0100 60260 24 6", "0 0100 60260 24 6"],
     ])("detects valid %s", async (text, value) => {
       expect(await detectAll(detector, text)).toEqual([
         ["THAILAND_NATIONAL_ID", value],
@@ -309,6 +312,11 @@ describe("Asia-Pacific ID detection", () => {
         "Thai national ID: 93-1006-02602-43-6",
       ],
       ["newline inside space grouping", "Thai national ID: 3 1006 02602\n43 6"],
+      ["tab inside space grouping", "Thai national ID: 3\t1006\t02602\t43\t6"],
+      [
+        "non-breaking space grouping",
+        "Thai national ID: 3\u00a01006\u00a002602\u00a043\u00a06",
+      ],
       [
         "newline inside hyphen grouping",
         "Thai national ID: 3-1006-\n02602-43-6",
@@ -353,6 +361,16 @@ describe("Asia-Pacific ID detection", () => {
       ["MyKad: 900101-82-4321", "900101-82-4321"],
       ["MyKad: 900101-59-4321", "900101-59-4321"],
       ["MyKad: 900101-99-4321", "900101-99-4321"],
+      // Boundary codes of each JPN state and country range.
+      ["MyKad: 900101-01-4321", "900101-01-4321"],
+      ["MyKad: 900101-16-4321", "900101-16-4321"],
+      ["MyKad: 900101-21-4321", "900101-21-4321"],
+      ["MyKad: 900101-68-4321", "900101-68-4321"],
+      ["MyKad: 900101-74-4321", "900101-74-4321"],
+      ["MyKad: 900101-79-4321", "900101-79-4321"],
+      ["MyKad: 900101-83-4321", "900101-83-4321"],
+      ["MyKad: 900101-93-4321", "900101-93-4321"],
+      ["MyKad: 900101-98-4321", "900101-98-4321"],
     ])("detects valid %s", async (text, value) => {
       expect(await detectAll(detector, text)).toEqual([
         ["MALAYSIA_MYKAD", value],
@@ -415,6 +433,8 @@ describe("Asia-Pacific ID detection", () => {
       ["RRN: 900101-1234568", "900101-1234568"],
       // 29 February 2000 with the 2000s sex/century digit.
       ["Korea resident registration number: 000229-3123456", "000229-3123456"],
+      // 1900s female sex digit 2.
+      ["Korean RRN: 850101-2123456", "850101-2123456"],
       ["주민등록번호: 050615-4123456", "050615-4123456"],
       ["Korean RRN: 9001011234567", "9001011234567"],
     ])("detects valid %s", async (text, value) => {

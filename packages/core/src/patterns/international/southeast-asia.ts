@@ -70,13 +70,13 @@ export const INDONESIA_NPWP: PIIPattern = {
  * (11 - (sum mod 11)) mod 10. The first digit is 1-8 for citizen categories,
  * but a 2018 BORA regulation also assigns 00-prefixed 13-digit numbers to
  * certain registered foreign workers, so the first digit is not restricted.
- * Accepts compact, 1-4-5-2-1 hyphen and single-space grouping; shape and
- * checksum only, not proof of issuance.
+ * Accepts compact, 1-4-5-2-1 hyphen and single ASCII-space grouping; shape
+ * and checksum only, not proof of issuance.
  */
 export const THAILAND_NATIONAL_ID: PIIPattern = {
   type: "THAILAND_NATIONAL_ID",
   regex:
-    /(?=\d)(?<![\w-])(?<!\d[^\S\r\n]*)(\d{13}|\d-\d{4}-\d{5}-\d{2}-\d|\d[^\S\r\n]\d{4}[^\S\r\n]\d{5}[^\S\r\n]\d{2}[^\S\r\n]\d)(?![\w-])(?![^\S\r\n]*(?:-[^\S\r\n]*)?\d)/g,
+    /(?=\d)(?<![\w-])(?<!\d[^\S\r\n]*)(\d{13}|\d-\d{4}-\d{5}-\d{2}-\d|\d \d{4} \d{5} \d{2} \d)(?![\w-])(?![^\S\r\n]*(?:-[^\S\r\n]*)?\d)/g,
   placeholder: "[TH_ID_{n}]",
   priority: 90,
   severity: "high",

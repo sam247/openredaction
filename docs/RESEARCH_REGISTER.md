@@ -38,7 +38,7 @@ proposed fixes, and next priorities. Update it at the end of each session.
 - **Detection safety controls:** `safeExec` timeout (default 100 ms), pattern
   match cap (10,000 per pattern), `maxInputSize` (10 MiB), custom-pattern regex
   validation, false-positive filter, confidence threshold 0.5, whitelist.
-- **Test suites:** 40 core Vitest files after Session 5 (2,712 passed, 36
+- **Test suites:** 40 core Vitest files after Session 5 (2,726 passed, 36
   expected fail). False-positive baselines:
   `technical-false-positives.test.ts` has 0 known lines;
   `everyday-messages-false-positives.test.ts` has 35 `it.fails` rows
@@ -50,7 +50,7 @@ proposed fixes, and next priorities. Update it at the end of each session.
   (Oman, Jordan and Lebanon had no cases), leaving 69 of the 76
   `internationalPatterns` without dedicated cases. After Session 1 (12 Latin
   American patterns), Session 2 (8 African patterns), Session 3 (all 12 Middle
-  East patterns, including 2 new VAT/TRN patterns), Aadhaar (merged PR #208)
+  East patterns, including 2 new VAT/TRN patterns), Aadhaar (merged PR #208),
   Session 4 (3 existing Asia-Pacific patterns — `JAPANESE_MY_NUMBER`,
   `NEW_ZEALAND_IRD`, `INDONESIA_NIK` — plus the new `JAPANESE_CORPORATE_NUMBER`)
   and Session 5 (Thailand national ID, Malaysia MyKad and South Korea RRN, in
@@ -108,8 +108,9 @@ proposed fixes, and next priorities. Update it at the end of each session.
 - **Session 5 (2026-12-25):** main unchanged at `85445e5` (`@openredaction/core`
   2.0.10); `git merge-tree --write-tree HEAD origin/main` is clean (exit 0).
   The branch keeps Sessions 2-4 and adds the Session 5 Asia-Pacific remainder
-  (Thailand, Malaysia MyKad and South Korea RRN, tests, baseline, register and
-  handover) with the existing patch changeset. The pattern agent branch at
+  (initial commit `6b8e144` plus audit-fix follow-up: Thailand, Malaysia MyKad
+  and South Korea RRN, tests, baseline, register and handover) with the
+  existing patch changeset. The pattern agent branch at
   `a567404` still has no PR; `validators/index.ts` and the pattern list
   auto-merge, while content conflicts remain only in
   `packages/core/src/index.ts` (export list) and
@@ -199,10 +200,10 @@ improve performance.
 | Session 2 Africa batch | Committed on branch 2026-12-22 (`696c4d0` plus audit-fix follow-up `f45a579`); no PR before 28 Dec | South Africa/Egypt validation, African test suite, baseline script, register and handover |
 | Session 3 Middle East batch | Committed on branch 2026-12-23 (`f3cf3e2` plus audit-fix follow-up); no PR before 28 Dec | Saudi/UAE/Israel/Turkey checksums, Saudi VAT and UAE TRN patterns, 144-test Middle East suite, baseline extension, register and handover |
 | Session 4 Asia-Pacific batch | Committed on branch 2026-12-24 (initial commit `514ce5a` plus audit-fix follow-up); no PR before 28 Dec | Japan My Number official check digit, new Japan Corporate Number (13 digits), NZ IRD modulus-11 with 2026 range and leading zero, Indonesia NIK province/date/offset validation, 100-test Asia-Pacific suite, 12 validator tests, boundary hardening, baseline extension, register and handover |
-| Session 5 Asia-Pacific remainder | Committed on branch 2026-12-25; no PR before 28 Dec | Thailand MOD 11 validation and grouping, Malaysia MyKad date and official JPN place-of-birth validation (no published check digit), South Korea RRN date/sex-century validation with the retired check digit removed, 192-test Asia-Pacific suite, 7 validator tests, baseline extension, register and handover |
+| Session 5 Asia-Pacific remainder | Committed on branch 2026-12-25 (initial commit `6b8e144` plus audit-fix follow-up); no PR before 28 Dec | Thailand MOD 11 validation and grouping, Malaysia MyKad date and official JPN place-of-birth validation (no published check digit), South Korea RRN date/sex-century validation with the retired check digit removed, 206-test Asia-Pacific suite, 7 validator tests, baseline extension, register and handover |
 | Handover record | Updated in Session 2, Session 3, Session 4 and Session 5 batch commits (2026-12-22/23/24/25) | `docs/agent-handover/openredaction-testing-research.md` |
 | New routine pull request this week | On hold | Weekly allocation used by merged PR #207; one consolidated PR (Africa + Middle East + Asia-Pacific) ready for week of 2026-12-28 |
-| Resource consumption and complexity baseline | Completed Sessions 2, 3, 4 and 5 | `scripts/resource-baseline.mjs`; Session 5 adds three Asia-Pacific detectors (27 regional detectors total); `all` 1 MiB timeout and government exponent over the 1.30 budget remain; default exponent 1.24 passed this run |
+| Resource consumption and complexity baseline | Completed Sessions 2, 3, 4 and 5 | `scripts/resource-baseline.mjs`; Session 5 adds three Asia-Pacific detectors (27 regional detectors total); `all` 1 MiB timeout and default/government exponents over the 1.30 budget remain (see Session 5 baseline table for the final run) |
 
 ## Session 1 — Latin American check digits and classification (2026-12-21)
 
@@ -1280,8 +1281,9 @@ removed, date and sex/century digits validated).
   all three from `packages/core/src/index.ts`.
 - `packages/core/src/patterns/international/southeast-asia.ts`:
   `THAILAND_NATIONAL_ID` enforces the validator, accepts compact, 1-4-5-2-1
-  hyphen and single horizontal-space grouping, rejects attached/spaced/newline
-  runs and requires Thai/ID context; `MALAYSIA_MYKAD` enforces the validator,
+  hyphen and single ASCII-space grouping, rejects attached/spaced/newline/tab/
+  non-breaking-space runs and requires Thai/ID context; `MALAYSIA_MYKAD`
+  enforces the validator,
   accepts compact or 6-2-4 hyphenated values, requires
   Malaysia/MyKad/Kad Pengenalan context, and rejects generic IC/national ID and
   Singapore NRIC context.
@@ -1291,8 +1293,10 @@ removed, date and sex/century digits validated).
   compact or 6-7 hyphenated values; boundary guards reject attached/spaced
   digits and newline grouping.
 - `packages/core/tests/asia-pacific-patterns.test.ts`: extended from 100 to
-  192 tests with Thailand, Malaysia and South Korea blocks (official examples,
-  place codes, leap-day dates, retired checksum, boundaries, context,
+  206 tests (192 initial + 14 audit-fix cases) with Thailand, Malaysia and
+  South Korea blocks (official examples, 00-prefixed Thai foreign-worker
+  number, place-code range boundaries, leap-day dates, retired checksum, sex
+  digit 2, tab/non-breaking-space grouping rejection, value boundaries, context,
   redaction, classification and resources; near-miss test now 7 patterns).
 - `packages/core/tests/validators.test.ts`: added 7 tests for the three
   validators (89 -> 96).
@@ -1308,26 +1312,43 @@ removed, date and sex/century digits validated).
 
 ### Test results
 
-- Targeted: `cd packages/core && bunx vitest run
-  tests/asia-pacific-patterns.test.ts tests/validators.test.ts` -> 288 passed
-  (192 + 96).
-- Full core suite: 40 files, 2,712 passed, 36 expected fail (2,748 total; +99
-  passed vs Session 4). An earlier full run had one timing-sensitive failure in
-  `tests/redaction-resource-limits.test.ts` ("scales roughly linearly with input
-  size", ratio 10.21 vs threshold < 10); the file passed 31/31 on isolated
-  rerun and the final full run passed.
+- Targeted after audit fixes: `cd packages/core && bunx vitest run
+  tests/asia-pacific-patterns.test.ts tests/validators.test.ts` -> 302 passed
+  (206 + 96; initial run 288 passed).
+- Full core suite after audit fixes: 40 files, 2,726 passed, 36 expected fail
+  (2,762 total; +113 passed vs Session 4; initial full run 2,712 passed).
+  Timing-sensitive checks in `tests/redaction-resource-limits.test.ts` failed
+  intermittently under shared-VM load: an earlier ratio 10.21 vs threshold
+  < 10, and after the audit fixes an EMAIL dot-scan 170 ms and ratio 10.82 vs
+  < 10; the file passed 31/31 on isolated reruns and the full core run and
+  root test retry passed.
 - Core `tsc --noEmit` and Biome lint passed (Biome auto-formatted two changed
   files first); `cd packages/core && bun run build` and attw passed (both
-  checks OK).
+  checks OK) after the audit fixes.
 - Root checks with `TURBO_CACHE_DIR=/tmp/turbo-cache`: lint 8/8, build 8/8,
-  typecheck 8/8, test 8/8 (build before typecheck), all uncached.
+  typecheck 8/8 after the audit fixes; root test 8/8 on retry after the
+  timing-sensitive `redaction-resource-limits.test.ts` flake noted above.
 - No African or Middle East tests changed; their existing suites remain
   unchanged and pass in the full runs.
 
 ### Audit follow-up
 
-Pending independent audit on the initial Session 5 commit; findings and fixes
-will be recorded in a follow-up commit.
+Independent audit of initial commit `6b8e144` completed on 2026-12-25: no
+blocking defect; targeted suites, full core suite, extra probes (Thai official
+and 00-prefixed numbers, both Malaysian final-digit parities, rejected place
+codes, Korean sex digit 2 and both retired-checksum outcomes), merge-tree
+claims and baseline fixture/byte values verified. Findings fixed in the
+follow-up commit: corrected the contribution-table baseline status (Run 2
+default 1.44; Run 3 default 1 MiB timeout and government 1.46; government
+1.52 in Run 2; all above the 1.30 budget where measured, not 1.24 passing),
+added the
+missing "and" in the coverage paragraph, tightened Thai space grouping to
+single ASCII spaces with tab/non-breaking-space rejection tests, added the
+Thai 00-prefixed foreign-worker valid cases, Korean sex digit 2 valid case and
+nine Malaysian place-code boundary valid cases, updated counts and re-ran
+the bounded baseline. Deferred design suggestions: explicit Malaysia
+place-of-birth code table/set instead of numeric ranges, shared boundary-guard
+helper, and validator/pattern file split.
 
 ### Branch readiness for the consolidated PR (week of 2026-12-28)
 
@@ -1381,40 +1402,49 @@ will be recorded in a follow-up commit.
 
 ### Bounded baseline (scripts/resource-baseline.mjs)
 
-Run after the Session 5 build and three-detector fixture update; medians of
+Runs after the Session 5 build and three-detector fixture update; medians of
 2-3 isolated processes (Node v24.22.1, heap 256 MiB, timeout 30 s per case).
-A first run (before the near-miss label change below) reported default exponent
-1.24 from an outlying 16 KiB median of 82.58 ms; the final repeated run gives
-the numbers below (same 1.44 / 1.52 exponents as Session 4; timings vary across
-runs, so no speedup is claimed).
+The shared VM showed large run-to-run variance: Run 1 (initial, before the
+near-miss label change below) reported default exponent 1.24 from an outlying
+16 KiB median of 82.58 ms and 1,000 `OMAN_CIVIL_ID` detections in the
+Asia-Pacific near-miss case; after changing the label, Run 2 (initial commit
+`6b8e144`) and Run 3 (after the audit-fix regex change) gave 0 detections and
+the numbers below. Run 3 was slower at every size and timed out on default
+1 MiB; no speedup is claimed.
 
-| preset | 16 KiB | 64 KiB | 256 KiB | 1 MiB | exponent |
+| preset / run | 16 KiB | 64 KiB | 256 KiB | 1 MiB | exponent |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| default (111 patterns) | 35.41 ms | 247.87 ms | 2,115.44 ms | 13,872.19 ms | 1.44 |
-| government (99 patterns) | 20.00 ms | 57.60 ms | 846.96 ms | 11,314.19 ms | 1.52 |
-| all | 39.99 ms | 261.44 ms | 4,944.46 ms | timeout at 30 s | incomplete (3/4) |
+| default, Run 2 | 35.41 ms | 247.87 ms | 2,115.44 ms | 13,872.19 ms | 1.44 |
+| default, Run 3 | 66.48 ms | 359.36 ms | 1,999.07 ms | timeout at 30 s | incomplete (3/4) |
+| government, Run 2 | 20.00 ms | 57.60 ms | 846.96 ms | 11,314.19 ms | 1.52 |
+| government, Run 3 | 32.23 ms | 62.35 ms | 1,186.53 ms | 13,805.44 ms | 1.46 |
+| all, Run 2 | 39.99 ms | 261.44 ms | 4,944.46 ms | timeout at 30 s | incomplete (3/4) |
+| all, Run 3 | 74.68 ms | 260.29 ms | 6,180.26 ms | timeout at 30 s | incomplete (3/4) |
 
-Peak RSS: default 76.9 -> 187.8 MiB at 1 MiB; government 78.6 -> 215.8 MiB
-at 1 MiB; all 82.5 -> 125.0 MiB at 256 KiB. Detection counts unchanged
-(315/1,257/5,027/19,250 default; 364/1,463/5,860/23,450 government;
-627/2,511/10,049 all). Failures: `all` 1 MiB ETIMEDOUT; default exponent 1.44
-and government exponent 1.52 exceed the 1.30 near-linear budget. No scaling
-change or remediation was implemented (decision 5).
+Peak RSS Run 3: default 80.1 -> 111.4 MiB at 256 KiB; government 78.0 -> 265.5
+MiB at 1 MiB; all 80.7 -> 125.9 MiB at 256 KiB (Run 2: 76.9 -> 187.8 default
+at 1 MiB, 78.6 -> 215.8 government at 1 MiB, 82.5 -> 125.0 all at 256 KiB).
+Detection counts unchanged (315/1,257/5,027/19,250 default;
+364/1,463/5,860/23,450 government; 627/2,511/10,049 all). Failures Run 3:
+default and all 1 MiB ETIMEDOUT; government exponent 1.46 exceeds the 1.30
+near-linear budget. Run 2 failed on all 1 MiB and default 1.44 / government
+1.52 exponents. No scaling change or remediation was implemented (decision 5).
 
-Asia-Pacific detectors (500 labelled candidates each, isolated process; all
-500 detected): `JAPANESE_MY_NUMBER` 15.55 ms (31.09 ms/1k, 72.4 MiB RSS),
-`JAPANESE_CORPORATE_NUMBER` 23.96 ms (47.92, 72.4), `NEW_ZEALAND_IRD` 18.07 ms
-(36.15, 75.2), `INDONESIA_NIK` 13.78 ms (27.55, 75.2),
-`THAILAND_NATIONAL_ID` 15.60 ms (31.20, 72.7), `MALAYSIA_MYKAD` 12.15 ms
-(24.30, 72.7), `SOUTH_KOREAN_RRN` 12.74 ms (25.47, 73.8). This brings the
-fixture set to 27 regional detectors (8 African, 12 Middle East, 7
-Asia-Pacific).
+Asia-Pacific detectors (Run 3, 500 labelled candidates each, isolated process;
+all 500 detected): `JAPANESE_MY_NUMBER` 17.43 ms (34.86 ms/1k, 72.2 MiB RSS),
+`JAPANESE_CORPORATE_NUMBER` 15.33 ms (30.66, 72.6), `NEW_ZEALAND_IRD` 13.81 ms
+(27.62, 73.0), `INDONESIA_NIK` 12.99 ms (25.97, 72.2),
+`THAILAND_NATIONAL_ID` 19.75 ms (39.50, 72.9), `MALAYSIA_MYKAD` 13.65 ms
+(27.29, 72.4), `SOUTH_KOREAN_RRN` 13.23 ms (26.47, 72.2); Run 2 range
+12.15-23.96 ms (24.30-47.92 ms/1k). This brings the fixture set to 27 regional
+detectors (8 African, 12 Middle East, 7 Asia-Pacific).
 
-Adversarial cases (government preset, isolated process): long-digit-run-1MiB
-106.99 ms, 0 detections; near-miss-ids-2500 35.78 ms, 0; long-letter-run-1MiB
-44.58 ms, 0; middle-east-near-miss-ids-1250 58.91 ms, 0;
+Adversarial cases (Run 3, government preset, isolated process):
+long-digit-run-1MiB 135.41 ms, 0 detections; near-miss-ids-2500 39.72 ms, 0;
+long-letter-run-1MiB 50.39 ms, 0; middle-east-near-miss-ids-1250 57.21 ms, 0;
 asia-pacific-near-miss-ids-1000 (194,000 bytes, 7 near-miss lines x 1,000)
-63.60 ms, 0 detections, 73.0 MiB. Failure behaviour unchanged: oversized input
+61.68 ms, 0 detections, 73.1 MiB (Run 2: 106.99, 35.78, 44.58, 58.91,
+63.60 ms, all 0 detections). Failure behaviour unchanged: oversized input
 blocked, error sanitized, redaction removes email.
 
 Near-miss context finding: the first run of the added Asia-Pacific near-miss
@@ -1644,9 +1674,12 @@ validators are outside the assignment; recorded under Confirmed issues.
   grouping and Thai context; `MALAYSIA_MYKAD` calendar date and official JPN
   state/country place-of-birth code validation with no check digit (JPN
   publishes none); `SOUTH_KOREAN_RRN` date and sex/century digit validation
-  with the retired pre-2020 check digit removed; 192-test Asia-Pacific suite,
+  with the retired pre-2020 check digit removed; 206-test Asia-Pacific suite,
   7 validator tests, extended bounded baseline (27 regional detectors, five
-  adversarial cases) and branch-readiness record.
+  adversarial cases) and branch-readiness record; audit of initial commit
+  `6b8e144` found no blocking defect and the follow-up fixed the baseline
+  status row, coverage grammar, Thai ASCII-space grouping and added
+  official-edge regression tests (2026-12-25).
 - Branch readiness check for 2026-12-28: `origin/main` unchanged at `85445e5`
   and `git merge-tree --write-tree HEAD origin/main` exit 0; pattern agent
   branch at `a567404` conflicts limited to `packages/core/src/index.ts` export
