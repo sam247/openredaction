@@ -130,9 +130,11 @@ export const SPANISH_DNI: PIIPattern = {
  * L-V replacing digits in the seven numeric positions), contiguously and
  * case-insensitively. The validator enforces the month/day codes, real
  * calendar dates, the article 7 check letter (over the characters as written)
- * and the article 6 omocodia table. Detection requires Italian fiscal-code
- * context; the 11-digit provisional numeric code is not handled by this
- * pattern type.
+ * and the article 6 omocodia table. Any subset of the seven numeric positions
+ * is accepted with valid table letters, decoded date and check letter; the
+ * article 6 right-to-left progression is recorded as an open question.
+ * Detection requires Italian fiscal-code context; the 11-digit provisional
+ * numeric code is not handled by this pattern type.
  */
 export const ITALIAN_FISCAL_CODE: PIIPattern = {
   type: "ITALIAN_FISCAL_CODE",

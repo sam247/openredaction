@@ -18,14 +18,20 @@ Tracking issue: [#75](https://github.com/sam247/openredaction/issues/75)
   (`feat(core): add Europe and India identifier validators`), with audit
   follow-up `a567404` (`fix(core): harden Europe and India patterns after audit`),
   and `d1e39fc` (`feat(core): add Indian PAN detection and structural validator`)
-- **Handover update commits:** documentation follow-up commit on the active
-  branch after `2b5ba28` (this update) and earlier follow-ups `f8595fc` and
-  `bed3f8f`; run
-  `git log --oneline -- docs/agent-handover/openredaction-pattern-coverage.md`
+- **Handover update commits:** documentation follow-up commit `6caeaad` after
+  the code batch `2b5ba28`, the post-audit follow-up commit on the active
+  branch after `6caeaad`, and earlier handover updates `f8595fc` and `ef4fb9e`;
+  run `git log --oneline -- docs/agent-handover/openredaction-pattern-coverage.md`
   to list commits touching this handover.
-- **Pre-push audit follow-up:** the single 2026-12-25 audit result is recorded
-  in the post-audit follow-up commit if changes were needed; no audit had run
-  when this handover text was prepared.
+- **Pre-push audit follow-up:** completed 2026-12-25 in the post-audit
+  follow-up commit on the active branch after `6caeaad`. The single audit found
+  no validator formula defect. Fixes: added 11 Italian tests (progressive
+  omocodia levels 1-7, valid 2024 leap-day omocodia, non-progressive acceptance
+  pending the open question, and omocodia-encoded 31 April/non-leap 29 February
+  rejection), removed the duplicate calendar helper by reusing the existing
+  private `isValidPeselCalendarDate`, recorded the D.M. article 6 right-to-left
+  omocodia progression as an open question, and corrected handover/head
+  references. No assertion threshold was weakened.
 - **Date of completed batch:** 2026-12-25
 - **Previous batches:** PR #208 merged by the maintainer on 2026-12-21 at
   13:52 UTC (merge commit `370bb8a`) and released in
@@ -206,7 +212,11 @@ request:
   `docs/pattern-research/missing-identifiers.md`. Do not merge now, do not edit
   the other agent's files, and do not open a PR before 2026-12-28.
 - **Next implementation:** Italy's 16-character codice fiscale (ordinary and
-  omocodia) and the Bulgarian EGN are implemented on this branch. Remaining
+  omocodia) and the Bulgarian EGN are implemented on this branch. The
+  pre-existing Europe triage queue held only Italy at the start of the session;
+  Bulgaria was selected from a same-session review of existing Europe patterns
+  because GRAO article 104 provided complete rules, and the rationale and
+  deferred candidates are recorded in `missing-identifiers.md`. Remaining
   Europe triage candidates in `missing-identifiers.md` are Romanian CNP (the
   control-digit formula is in ANAF software validation documents but not in HG
   295/2021; first-digit 7-9 handling needs confirmation), Czech National ID
@@ -242,7 +252,8 @@ Implementation batch commit `2b5ba28` (2026-12-25):
   and Bulgarian/EGN context; imported `validateBulgarianEGN`.
 - `packages/core/src/index.ts` — exported both new validators.
 - `packages/core/tests/italian-fiscal-code-pattern.test.ts` (new) — 116
-  synthetic tests with bounded 2,000/8,000 scaling check.
+  synthetic tests at commit `2b5ba28`, expanded to 127 in the post-audit
+  follow-up, with bounded 2,000/8,000 scaling check.
 - `packages/core/tests/bulgarian-egn-pattern.test.ts` (new) — 123 synthetic
   tests with bounded 2,000/8,000 scaling check.
 - `.changeset/europe-italy-bulgaria-validators.md` (new) — patch changeset for
@@ -266,6 +277,28 @@ Documentation follow-up commit after `2b5ba28`:
 - `docs/pattern-research/session-log.md` — added the 2026-12-25 entry.
 - `docs/agent-handover/openredaction-pattern-coverage.md` — updated this
   handover.
+
+Post-audit follow-up commit after `6caeaad`:
+
+- `packages/core/src/validators/index.ts` — removed duplicate
+  `isValidGregorianMonthDay`, reused private `isValidPeselCalendarDate` for
+  Italian fiscal code and Bulgarian EGN, and updated the Italian JSDoc for the
+  accepted any-subset omocodia choice and open progression question.
+- `packages/core/src/patterns/international.ts` — updated the Italian pattern
+  comment to record the accepted any-subset omocodia choice and open
+  progression question.
+- `packages/core/tests/italian-fiscal-code-pattern.test.ts` — added 11 tests
+  (progressive omocodia levels 1-7, valid 2024 leap-day omocodia,
+  non-progressive acceptance pending the open question, and omocodia-encoded
+  31 April/non-leap 29 February rejection); Italian total 127.
+- `docs/pattern-research/coverage-metadata.json` and
+  `docs/pattern-research/coverage-register.md` — recorded the accepted
+  any-subset omocodia choice, progression open question and updated test count.
+- `docs/pattern-research/validator-designs.md`,
+  `docs/pattern-research/missing-identifiers.md`,
+  `docs/pattern-research/README.md`, session log and this handover — recorded
+  the audit fixes, the new omocodia progression open question, corrected
+  references and final counts.
 
 Implementation batch commit `2cbf423`:
 
@@ -375,11 +408,12 @@ Fifth session and batch (2026-12-25), on the active branch and not yet in a
 pull request:
 
 - **Branch readiness for the consolidated PR week of 2026-12-28:**
-  - Current heads verified: `origin/main` `85445e5`; this branch `2b5ba28`
-    after the code batch; Testing & Research Agent branch
-    `origin/freebuff/574e07ce6dcae9ff480512fc` `248e89a` (Session 5, finished
-    10:46 UK; Thailand 13-digit national ID, Malaysia MyKad and rebuilt South
-    Korean RRN).
+  - Code batch and trial merge verified: `origin/main` `85445e5`; this
+    branch's implementation batch `2b5ba28` (documentation commits follow on
+    top; run `git rev-parse HEAD` for the current head); Testing & Research
+    Agent branch `origin/freebuff/574e07ce6dcae9ff480512fc` `248e89a` (Session
+    5, finished 10:46 UK; Thailand 13-digit national ID, Malaysia MyKad and
+    rebuilt South Korean RRN).
   - The branch is synced from `origin/main`: the ancestor check is true and a
     trial merge with `origin/main` is clean, so no new sync commit was made.
   - Files both branches modify relative to `85445e5`: exactly
@@ -410,6 +444,14 @@ pull request:
   documentation), Czech Act 133/2000 section 13 and Ministry of Interior
   guidance, Hungarian Act XX of 1996 Annex 1, and Russian SNILS PFR 2013
   rules/ESKS page for the remaining Europe triage queue.
+- Triage selection: at the start of the session the Europe triage queue held
+  only the Italy row. After implementing Italy, the session reviewed existing
+  Europe patterns against official sources and selected
+  `BULGARIAN_PERSONAL_NUMBER` because GRAO article 104 gives complete date
+  and checksum rules; Romania was examined and deferred because HG 295/2021
+  does not publish its control-digit formula; Czech, Hungarian and Russian
+  candidates were added to the queue with their evidence gaps. The rationale
+  is recorded in `missing-identifiers.md`.
 - Implementation commit `2b5ba28`:
   - `ITALIAN_FISCAL_CODE` / `validateItalianFiscalCode`: 16-character ordinary
     and omocodia personal code; case-insensitive regex
@@ -418,11 +460,14 @@ pull request:
     date (2000 + YY leap rule), and D.M. article 7 check letter over the first
     fifteen characters as written; context (`codice fiscale`, `fiscal code`,
     `Agenzia delle Entrate`, `Italian`, `Italy`, `Italia`, uppercase `CF`);
-    boundary guards; 116 synthetic tests. The 11-digit provisional numeric form
-    is not implemented. The 2026-12-24 design statement was corrected: D.M.
-    article 10 provisional codes use the article 9 numeric check digit (same
-    shape as article 8 non-natural-person codes), not the article 7
-    alphanumeric check character.
+    boundary guards; 127 synthetic tests. Any subset of the seven numeric
+    positions is accepted with valid table letters, decoded date and check
+    letter; D.M. article 6's right-to-left progression is recorded as an open
+    question. The 11-digit provisional numeric form is not implemented. The
+    2026-12-24 design statement was corrected: D.M. article 10 provisional
+    codes use the article 9 numeric check digit (same shape as article 8
+    non-natural-person codes), not the article 7 alphanumeric check
+    character.
   - `BULGARIAN_PERSONAL_NUMBER` / `validateBulgarianEGN`: 10 contiguous digits;
     decoded month ranges 21-32 projected to 1800-1899, 01-12 to 1900-1999 and
     41-52 to 2000-2099; real Gregorian date; check digit `(sum % 11) % 10` with
@@ -434,13 +479,20 @@ pull request:
     `packages/core/src/index.ts`; added
     `.changeset/europe-italy-bulgaria-validators.md` (patch for
     `@openredaction/core`).
-- Documentation follow-up commit on the same branch: reviewed metadata for both
-  patterns, regenerated coverage register (582 unique patterns, 14 reviewed),
-  updated `missing-identifiers.md` (implemented entries, remaining Europe
-  triage rows, consolidated PR sequencing and carried-forward maintainer
-  decisions), `validator-designs.md` (implemented Italy section and new
-  Bulgaria section with sources, tests, limitations and open questions),
-  README, session log and this handover.
+- Documentation follow-up commit `6caeaad` on the same branch: reviewed
+  metadata for both patterns, regenerated coverage register (582 unique
+  patterns, 14 reviewed), updated `missing-identifiers.md` (implemented
+  entries, remaining Europe triage rows, consolidated PR sequencing and
+  carried-forward maintainer decisions), `validator-designs.md` (implemented
+  Italy section and new Bulgaria section with sources, tests, limitations and
+  open questions), README, session log and this handover.
+- Post-audit follow-up commit on the same branch: added 11 Italian tests
+  (progressive omocodia levels 1-7, valid 2024 leap-day omocodia,
+  non-progressive acceptance pending the open question, and omocodia-encoded
+  31 April/non-leap 29 February rejection), reused the existing private
+  calendar helper instead of duplicating it, recorded the omocodia progression
+  open question in validator designs, metadata, missing-identifier register
+  and this handover, and corrected commit/head references.
 
 Earlier branch commits preserved through the main merge: `d1e39fc` (PAN code and
 tests), `ff6ff06` (PAN docs and registers) and `9b65150` (audit fixes). Earlier
@@ -573,6 +625,10 @@ Italy, Bulgaria and remaining Europe triage sources (consulted 2026-12-25):
   2026): <https://www.agenziaentrate.gov.it/portale/codice-fiscale-e-tessera-sanitaria/che-cos->
 - Agenzia delle Entrate, omocodia guide (2026):
   <https://www.agenziaentrate.gov.it/portale/documents/20143/9611273/FolderOmocodia_2026.pdf/ef418b5e-7a8a-ed43-12ff-59558ed1c63b>
+- Agenzia delle Entrate, audizione del Direttore dell'Agenzia delle Entrate
+  (10 February 2016), "Codice Fiscale e Omocodie", section 2 (repeats article
+  6 wording on substitutions starting from the right):
+  <https://www.agenziaentrate.gov.it/portale/documents/20143/318757/Audizione%2Bdel%2BDirettore%2Bdell%27Agenzia%2Bdelle%2BEntrate%2B10%2B02%2B2016_Audizione%2B-%2BCodice%2BFiscale%2Be%2BOmocodie%2B-%2B10%2Bfeb%2B2016%2Bdf.pdf/202e5395-f622-62e5-219a-7ce894d538a4>
 - GRAO, Ordinance No. RD-02-20-9 of 21 May 2012, article 104 (consolidated
   text in force 21 February 2025):
   <https://www.grao.bg/normact/NaredbaFunkcESGR.pdf>
@@ -604,25 +660,27 @@ tests.
 
 ## Validation completed
 
-- Focused tests for the 2026-12-25 batch: 239 passed across the 2 new test
-  files under `NODE_OPTIONS=--max-old-space-size=256` and a bounded timeout
-  (Italian 116, Bulgarian 123). Bounded relative-scaling checks passed: the
-  tests assert relative scaling only (less than 10x growth for 4x input at
-  2,000 and 8,000 near-matching candidates); no absolute times are reported as
-  a result.
-- Full core suite with `--no-file-parallelism`: 47 test files passed; 3,220
-  tests passed plus 35 existing expected failures (`it.fails`). The earlier
-  2026-12-24 focused tests (Dutch 72, Polish 89, Spanish 84) and 2026-12-23
-  focused tests (German 68, French 77, India 248) also ran in the full suite.
-- Root checks: `TURBO_CACHE_DIR=/tmp/turbo-cache bun run lint` 8/8,
-  `bun run build` 8/8 (attw reported no problems), `bun run typecheck` 8/8 and
-  `bun run test` 8/8 on rerun (core 47/47, 3,220 passed + 35 expected fail).
-  The first root `bun run test` run was 7/8 because of a timing flake in the
-  existing `packages/core/tests/caching.test.ts` ("should improve performance
-  on cache hits": time2 1.4445 ms against `< 1.0` at line 98) under parallel
-  worker contention. The isolated `caching.test.ts` run passed 13/13 and the
-  root test rerun passed; no assertion was weakened. The root typecheck needs
-  workspace build declarations present.
+- Focused tests for the 2026-12-25 batch (including audit follow-up): 250
+  passed across the 2 new test files under
+  `NODE_OPTIONS=--max-old-space-size=256` and a 30 s timeout (Italian 127,
+  Bulgarian 123). Bounded relative-scaling checks passed: the tests assert
+  relative scaling only (less than 10x growth for 4x input at 2,000 and 8,000
+  near-matching candidates); no absolute times are reported as a result.
+- Full core suite with `--no-file-parallelism` after audit fixes: 47 test files
+  passed; 3,231 tests passed plus 35 existing expected failures (`it.fails`).
+  The earlier 2026-12-24 focused tests (Dutch 72, Polish 89, Spanish 84) and
+  2026-12-23 focused tests (German 68, French 77, India 248) also ran in the
+  full suite.
+- Root checks after audit fixes: `TURBO_CACHE_DIR=/tmp/turbo-cache bun run
+  lint` 8/8, `bun run build` 8/8 (attw reported no problems), `bun run
+  typecheck` 8/8 and `bun run test` 8/8 (core 47/47, 3,231 passed + 35 expected
+  fail). An earlier pre-audit root `bun run test` run was 7/8 because of a
+  timing flake in the existing `packages/core/tests/caching.test.ts` ("should
+  improve performance on cache hits": time2 1.4445 ms against `< 1.0` at line
+  98) under parallel worker contention; the isolated `caching.test.ts` run
+  passed 13/13 and its root test rerun passed. Recorded as a shared-VM timing
+  flake; no assertion was weakened. The root typecheck needs workspace build
+  declarations present.
 - Core `tsc --noEmit` passed; Biome check on the changed TypeScript files
   reported no errors (only pre-existing informational diagnostics in existing
   eastern-europe code).
@@ -630,12 +688,14 @@ tests.
   least one test file) and metadata JSON parsed with 14 entries; reviewed
   entries include reference, validation and lastReviewed.
   `git diff --check` passed.
-- Merge-tree readiness checks: `origin/main` is an ancestor of `2b5ba28` and
-  the trial merge with `origin/main` is clean; the trial merge with
-  `origin/freebuff/574e07ce6dcae9ff480512fc` at `248e89a` conflicts only in
-  `index.ts` and `international.ts`, while `validators/index.ts` auto-merges 48
-  exported validators with no duplicate export names; the pattern array and
-  Europe/Asia-Pacific pattern blocks auto-merge.
+- Merge-tree readiness checks after audit fixes: `origin/main` is an ancestor
+  of the post-audit tree and the trial merge with `origin/main` is clean; the
+  trial merge with `origin/freebuff/574e07ce6dcae9ff480512fc` at `248e89a`
+  conflicts only in `index.ts` and `international.ts`, while
+  `validators/index.ts` auto-merges 48 exported validators with no duplicate
+  export names and distinct private helpers (`isValidPeselCalendarDate` and
+  `isValidCalendarDate`); the pattern array and Europe/Asia-Pacific pattern
+  blocks auto-merge.
 - Earlier batch checks (2026-12-24): core 45 files, 2,981 tests passed plus 35
   expected failures; sequential pass and parallel timing flakes observed in
   `tests/redaction-resource-limits.test.ts` (ratio 10.81 against <10) and the
@@ -656,7 +716,11 @@ tests.
   characters as written, mandatory context, the uppercase-CF rule, lowercase
   acceptance and rejection of separators are implemented from D.M. articles
   2-7 but remain subject to the open maintainer decisions below. The place code
-  is syntactic only and the 00 century ambiguity remains open.
+  is syntactic only and the 00 century ambiguity remains open. Omocodia
+  right-to-left progression from article 6 ("a partire da quella di destra")
+  is not enforced; the validator accepts any subset of the seven positions
+  with valid letters, decoded date and check letter pending maintainer
+  decision.
 - Bulgarian EGN: the 1800-1899 projection for +20 month codes and the tightened
   Bulgarian/EGN context (removing generic `personal number`) need maintainer
   confirmation; ninth-digit sex parity and region/serial ranges are not checked.
@@ -741,6 +805,11 @@ are not resolved by this session.
   context, lowercase acceptance and place-code validation. (Carried forward
   unchanged; the 2026-12-25 implementation is provisional pending these
   decisions.)
+- New question recorded 2026-12-25: should `validateItalianFiscalCode` reject
+  non-progressive omocodia combinations (positions 15, 14, 13, 11, 10, 8, 7) as
+  D.M. article 6's "a partire da quella di destra" suggests, or continue
+  accepting any subset with valid letters, decoded date and check letter? The
+  current implementation accepts any subset.
 - Maintainer confirmation helpful on the conservative context and boundary
   choices: labeled EPIC (unlabeled `epic`/`EPIC` rejected), bare `DL-...`
   requiring another context word, country name alone not unlocking passport
@@ -810,6 +879,10 @@ Testing & Research Agent decisions 1-6 (carried forward unchanged):
   (Carried forward unchanged; the implementation applies D.M. article 7 to the
   characters as written and treats 00 as 2000 + YY, pending maintainer
   confirmation.)
+- For Italian omocodia, does D.M. article 6's "a partire da quella di destra"
+  require rejecting combinations that do not progress from the rightmost digit
+  (15, 14, 13, 11, 10, 8, 7), or are all 127 subsets formally valid? The
+  current validator accepts any subset pending this decision.
 - For Bulgaria's EGN, should +20 month codes (born up to 31 December 1899) be
   projected to 1800-1899 as implemented, and should generic `personal number`
   stay excluded from context?
@@ -856,14 +929,21 @@ git.
   `ITALIAN_FISCAL_CODE` and `BULGARIAN_PERSONAL_NUMBER` with exported
   `validateItalianFiscalCode` and `validateBulgarianEGN`, patch changeset
   `.changeset/europe-italy-bulgaria-validators.md`, and 239 synthetic tests
-  (Italian 116, Bulgarian 123).
+  at `2b5ba28` (Italian 116, Bulgarian 123; expanded to 250 total with Italian
+  127 in the post-audit follow-up).
 - Documentation follow-up commit on the same branch after `2b5ba28`: reviewed
   metadata, regenerated coverage register, updated missing-identifier register
   (including consolidated PR sequencing and carried-forward decisions),
   implemented Italy and new Bulgaria sections in `validator-designs.md`, README,
   session log and this handover.
+- Post-audit follow-up commit on the active branch after `6caeaad`: added 11
+  Italian tests (127 total) for progressive omocodia levels, a valid 2024
+  leap-day omocodia code, non-progressive acceptance pending the open question,
+  and omocodia-encoded impossible dates; removed the duplicate calendar helper
+  in `validators/index.ts`; recorded the omocodia progression open question in
+  metadata, designs, register, handover and README.
 - Earlier documentation follow-up commits on the same branch (after `279c969`,
-  `a567404` and `bed3f8f`), including `f8595fc` and the post-audit follow-up:
+  `a567404` and `bed3f8f`), including `f8595fc` and `ef4fb9e`:
   `validator-designs.md`, updated metadata, regenerated coverage register,
   missing-identifier register, README, session log and this handover.
 - All local checks listed under **Validation completed** passed, with the
@@ -882,9 +962,9 @@ git.
   approval.
 - Unrelated or unvalidated pattern changes; unverified checksum claims.
 - The Italian 11-digit provisional numeric fiscal code and any unresolved Italy
-  scope choices (omocodia scope, place-code list, context/lowercase) until
-  maintainer review; the 16-character implementation is provisional on the open
-  questions.
+  scope choices (omocodia progression/scope, place-code list,
+  context/lowercase) until maintainer review; the 16-character implementation
+  is provisional on the open questions.
 - Release actions: never push to `main`, merge, publish npm packages, bump
   versions, create tags, trigger publishing workflows, modify release
   automation, access publishing credentials or change repository settings.

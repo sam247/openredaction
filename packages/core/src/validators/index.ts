@@ -645,8 +645,9 @@ export function validateDutchBSN(value: string, _context?: string): boolean {
 }
 
 /**
- * Calendar-date helper for the Polish PESEL validator. Kept separate from
- * other shared date helpers to avoid changing unrelated validators.
+ * Calendar month/day helper shared by the Polish PESEL, Italian fiscal code
+ * and Bulgarian EGN validators. Kept private to avoid changing unrelated
+ * validators.
  */
 function isValidPeselCalendarDate(
   year: number,
@@ -792,39 +793,6 @@ export function validateSpanishDNI(value: string, _context?: string): boolean {
   return letter === expectedLetter;
 }
 
-/**
- * Calendar month/day helper shared by the Italian fiscal code and Bulgarian
- * EGN validators. Kept separate from other date helpers to avoid changing
- * unrelated validators and to avoid name collisions with shared test helpers.
- */
-function isValidGregorianMonthDay(
-  year: number,
-  month: number,
-  day: number,
-): boolean {
-  if (month < 1 || month > 12 || day < 1) {
-    return false;
-  }
-
-  const isLeapYear = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
-  const daysInMonth = [
-    31,
-    isLeapYear ? 29 : 28,
-    31,
-    30,
-    31,
-    30,
-    31,
-    31,
-    30,
-    31,
-    30,
-    31,
-  ];
-
-  return day <= daysInMonth[month - 1];
-}
-
 const ITALIAN_FISCAL_CODE_MONTH_LETTERS = "ABCDEHLMPRST";
 
 // D.M. 23 December 1976, article 7, tables for odd and even positions.
@@ -968,7 +936,10 @@ function italianFiscalCodeCheckLetter(firstFifteen: string): string {
  *   open question;
  * - omocodia substitutions are accepted in the seven numeric positions (year,
  *   day and the three place digits) using the official table
- *   0=L, 1=M, 2=N, 3=P, 4=Q, 5=R, 6=S, 7=T, 8=U, 9=V;
+ *   0=L, 1=M, 2=N, 3=P, 4=Q, 5=R, 6=S, 7=T, 8=U, 9=V; any subset of the
+ *   seven positions is accepted pending the open question about the article 6
+ *   "a partire da quella di destra" progression (all seven numeric positions
+ *   can be letters, or only those to the right, or any other subset);
  * - the check letter is calculated over the first fifteen characters as
  *   written (including omocodia letters) with the article 7 tables and the
  *   sum modulo 26;
@@ -983,10 +954,10 @@ function italianFiscalCodeCheckLetter(firstFifteen: string): string {
  * References:
  * - D.M. 23 December 1976, Gazzetta Ufficiale 29 December 1976 n. 345,
  *   articles 2-7 (article 7 tables published in the Gazzetta Ufficiale)
- * - Agenzia delle Entrate, "Che cos'e il codice fiscale" (updated
+ * - Agenzia delle Entrate, "Che cos'è il codice fiscale" (updated
  *   20 October 2026)
  * - Agenzia delle Entrate, "Codice fiscale e tessera sanitaria - risposte
- *   alle domande piu frequenti"
+ *   alle domande più frequenti"
  * - Agenzia delle Entrate, "Come risolvere i casi di omocodia" (2026)
  */
 export function validateItalianFiscalCode(
@@ -1024,7 +995,7 @@ export function validateItalianFiscalCode(
     return false;
   }
 
-  if (!isValidGregorianMonthDay(2000 + yearSuffix, month, day)) {
+  if (!isValidPeselCalendarDate(2000 + yearSuffix, month, day)) {
     return false;
   }
 
@@ -1084,7 +1055,7 @@ export function validateBulgarianEGN(
     return false;
   }
 
-  if (!isValidGregorianMonthDay(century + yearSuffix, month, day)) {
+  if (!isValidPeselCalendarDate(century + yearSuffix, month, day)) {
     return false;
   }
 

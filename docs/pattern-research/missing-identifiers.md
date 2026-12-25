@@ -21,13 +21,15 @@ own branch. Do not edit African or Middle Eastern validators or patterns.
 
 ## Consolidated PR sequencing (verified 2026-12-25)
 
-- **Heads checked:** `origin/main` at `85445e5`; this branch at `2b5ba28`
-  (with the 2026-12-25 code batch); Testing & Research Agent branch
-  `origin/freebuff/574e07ce6dcae9ff480512fc` at `248e89a` (Session 5,
-  Asia-Pacific). This branch is synced from `origin/main`: `origin/main` is an
-  ancestor and `git merge-tree --write-tree --messages HEAD origin/main` is
-  clean, so no sync merge was needed today. No PR is open from either agent;
-  only #206 (Dependabot) is open.
+- **Heads checked:** `origin/main` at `85445e5`; this branch's implementation
+  batch `2b5ba28` on 2026-12-25 (documentation commits follow on top; run
+  `git rev-parse HEAD` for the current documentation head); Testing & Research
+  Agent branch `origin/freebuff/574e07ce6dcae9ff480512fc` at `248e89a`
+  (Session 5, Asia-Pacific). This branch is synced from `origin/main`:
+  `origin/main` is an ancestor and
+  `git merge-tree --write-tree --messages HEAD origin/main` is clean, so no
+  sync merge was needed today. No PR is open from either agent; only #206
+  (Dependabot) is open.
 - **Files both branches modify relative to `85445e5` (exactly three):**
   `packages/core/src/index.ts` (validator export list),
   `packages/core/src/patterns/international.ts` (validator import block;
@@ -39,8 +41,9 @@ own branch. Do not edit African or Middle Eastern validators or patterns.
   are Europe/India patterns and tests, changesets, metadata and
   `docs/pattern-research/*`.
 - **Trial merge of `2b5ba28` with `248e89a`**
-  (`git merge-tree --write-tree --messages`; no branch was changed): content
-  conflicts in exactly two files:
+  (`git merge-tree --write-tree --messages`; no branch was changed; the trial
+  merge uses the code tree at `2b5ba28`, and documentation commits after it do
+  not change source files): content conflicts in exactly two files:
   1. `packages/core/src/index.ts` — validator export list. Keep both sides and
      sort alphabetically. This branch adds `validateBulgarianEGN`,
      `validateDutchBSN`, `validateFrenchSocialSecurity`,
@@ -70,9 +73,12 @@ own branch. Do not edit African or Middle Eastern validators or patterns.
      part of this conflict.
 - **Auto-merged files and hunks:** `packages/core/src/validators/index.ts`
   auto-merges. The trial tree contains 48 exported validators with both sets
-  and no duplicate export names, plus both sets of private helpers (for
-  example `isValidPeselCalendarDate` and `isValidGregorianMonthDay` from this
-  branch; `isValidCalendarDate` from the testing branch). The
+  and no duplicate export names, plus distinct private helpers
+  (`isValidPeselCalendarDate`, shared by PESEL, Italian fiscal code and
+  Bulgarian EGN, from this branch; `isValidCalendarDate` from the testing
+  branch). The duplicate `isValidGregorianMonthDay` was removed in the
+  2026-12-25 post-audit follow-up, so the trial tree from the final code tree
+  has no duplicate helper. The
   `internationalPatterns` array and the Europe/Asia-Pacific pattern blocks in
   `international.ts` auto-merge and contain both sets (for example
   `ITALIAN_FISCAL_CODE` and `JAPANESE_CORPORATE_NUMBER`). The auto-merge is
@@ -110,16 +116,19 @@ All fixtures are synthetic. See [`validator-designs.md`](validator-designs.md)
 for the designs, sources, test plans and open questions.
 
 - **Italian fiscal code (codice fiscale)** — implemented in the 2026-12-25
-  batch (`ITALIAN_FISCAL_CODE`, `validateItalianFiscalCode`, 116 synthetic
+  batch (`ITALIAN_FISCAL_CODE`, `validateItalianFiscalCode`, 127 synthetic
   tests in `packages/core/tests/italian-fiscal-code-pattern.test.ts`). Covers
   the 16-character personal alphanumeric form, including the seven omocodia
   substitution positions with the D.M. article 6 table and the article 7 check
-  letter over the first fifteen characters as written. Validates the month
-  letter, day/sex codes, a real calendar date (using 2000 + YY for leap days)
-  and the check letter; requires Italian fiscal-code context and rejects
-  separators. The 11-digit provisional numeric form (D.M. articles 8-10) is
-  not covered; its check digit is numeric (article 9), not the alphanumeric
-  article 7 check character. Open questions remain in the design document.
+  letter over the first fifteen characters as written. Any subset of the seven
+  positions is accepted when the table letters, decoded date and check letter
+  pass; the article 6 right-to-left progression is an open question. Validates
+  the month letter, day/sex codes, a real calendar date (using 2000 + YY for
+  leap days) and the check letter; requires Italian fiscal-code context and
+  rejects separators. The 11-digit provisional numeric form (D.M. articles
+  8-10) is not covered; its check digit is numeric (article 9), not the
+  alphanumeric article 7 check character. Open questions remain in the design
+  document.
 - **Bulgarian personal number (ЕГН / EGN)** — implemented in the 2026-12-25
   batch (`BULGARIAN_PERSONAL_NUMBER`, `validateBulgarianEGN`, 123 synthetic
   tests in `packages/core/tests/bulgarian-egn-pattern.test.ts`). Enforces ten
@@ -268,10 +277,16 @@ Paths in the Evidence column are relative to `packages/core/src/patterns/`.
 after implementation on the working branch. `DUTCH_BSN`, `POLISH_PESEL` and
 `SPANISH_DNI` were reviewed and implemented on 2026-12-24 in commit `bed3f8f`.
 `ITALIAN_FISCAL_CODE` was researched on 2026-12-24 with a design only and
-implemented on 2026-12-25 in commit `2b5ba28`. `BULGARIAN_PERSONAL_NUMBER` was
-identified from the Europe pattern review, added to this triage queue on
-2026-12-25, and implemented in commit `2b5ba28`; the remaining Europe rows
-above stay queued for future sessions. `AUSTRALIAN_MEDICARE` was removed
+implemented on 2026-12-25 in commit `2b5ba28`. At the start of 2026-12-25 this
+register's Europe triage queue held only the Italy row. After implementing
+Italy, the session reviewed the existing Europe patterns against official
+sources and selected `BULGARIAN_PERSONAL_NUMBER` because GRAO Ordinance article
+104 gives complete date and checksum rules; Romania was examined and deferred
+because HG 295/2021 does not publish its control-digit formula; Czech,
+Hungarian and Russian candidates were added to the queue above with their
+evidence gaps. `BULGARIAN_PERSONAL_NUMBER` was therefore added to this triage
+queue on 2026-12-25 and implemented in commit `2b5ba28`; the remaining Europe
+rows above stay queued for future sessions. `AUSTRALIAN_MEDICARE` was removed
 from this queue on 2026-12-21 after review: the validator multiplies the first
 8 digits by weights `1, 3, 7, 9, 1, 3, 7, 9`, takes the sum modulo 10 and
 compares with the 9th digit; the 10th digit is the issue number and does not
@@ -300,6 +315,13 @@ resolve them.
   provisional 11-digit codes, check letter over omocodia letters as written,
   two-digit year `00` leap-day handling, mandatory context, lowercase
   acceptance and place-code validation.
+- **Italian omocodia progression (new question recorded 2026-12-25, additional
+  to the carried-forward Italy question above):** D.M. article 6 says
+  substitutions start from the rightmost digit ("a partire da quella di
+  destra"). Should `validateItalianFiscalCode` reject omocodia combinations
+  that do not progress right-to-left (positions 15, 14, 13, 11, 10, 8, 7), or
+  continue accepting any subset of the seven positions with valid letters,
+  decoded date and check letter? The current implementation accepts any subset.
 
 **Testing & Research Agent decisions 1-6 (carried forward unchanged):**
 

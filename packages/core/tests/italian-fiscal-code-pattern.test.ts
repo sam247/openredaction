@@ -9,6 +9,10 @@ import { OpenRedaction } from "../src/detector";
 import { validateItalianFiscalCode } from "../src/validators";
 
 // Synthetic values that satisfy the D.M. 23 December 1976 articles 2-7 rules.
+// D.M. article 6 says substitutions start from the rightmost digit. Whether
+// non-progressive subsets are invalid is recorded as an open question; the
+// single-position omocodia fixtures below assert that any subset is currently
+// accepted when the table letters, decoded date and check letter pass.
 const VALID = {
   ordinaryMale: "QXZWVU85T10Q123N",
   femaleBoundary: "QXZWVU80A41Q123X",
@@ -27,6 +31,7 @@ const VALID = {
   omocodiaPlaceFirst: "QXZWVU85T10QM23F",
   omocodiaPlaceSecond: "QXZWVU85T10Q1N3Y",
   omocodiaPlaceThird: "QXZWVU85T10Q12PJ",
+  omocodiaProgressiveLeapDay2024: "QXZWVUNQBNVQMNPF",
 };
 
 const ALL_MONTHS = [
@@ -84,6 +89,24 @@ describe("validateItalianFiscalCode", () => {
     },
   );
 
+  it.each([
+    ["level 1 (position 15)", "QXZWVU85T10Q12PJ"],
+    ["level 2 (positions 15-14)", "QXZWVU85T10Q1NPU"],
+    ["level 3 (positions 15-13)", "QXZWVU85T10QMNPM"],
+    ["level 4 (positions 15-11)", "QXZWVU85T1LQMNPP"],
+    ["level 5 (positions 15-10)", "QXZWVU85TMLQMNPA"],
+    ["level 6 (positions 15-8)", "QXZWVU8RTMLQMNPM"],
+    ["level 7 (all seven positions)", "QXZWVUURTMLQMNPJ"],
+  ])("accepts progressive omocodia %s", (_label, value) => {
+    expect(validateItalianFiscalCode(value)).toBe(true);
+  });
+
+  it("currently accepts non-progressive omocodia pending the recorded open question", () => {
+    // Recorded as an open question on 2026-12-25: should combinations that do
+    // not progress from the rightmost digit be rejected under D.M. article 6?
+    expect(validateItalianFiscalCode(VALID.omocodiaYearTens)).toBe(true);
+  });
+
   it("accepts lowercase valid input", () => {
     expect(validateItalianFiscalCode(VALID.ordinaryMale.toLowerCase())).toBe(
       true,
@@ -113,6 +136,14 @@ describe("validateItalianFiscalCode", () => {
     ["31 April with valid check", "QXZWVU85D31Q123H"],
     ["30 February with valid check", "QXZWVU85B30Q123B"],
     ["29 February in 2023 with valid check", "QXZWVU23B29Q123E"],
+    [
+      "omocodia-encoded 31 April with valid check over omocodia letters",
+      "QXZWVU85DPMQMNPK",
+    ],
+    [
+      "omocodia-encoded 29 February in non-leap 2023 with valid check",
+      "QXZWVU23BNVQMNPD",
+    ],
     ["day 00 with valid check", "QXZWVU85T00Q123M"],
     ["day 32 with valid check", "QXZWVU85T32Q123T"],
     ["day 40 with valid check", "QXZWVU85T40Q123Q"],

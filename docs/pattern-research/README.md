@@ -131,16 +131,17 @@ handover.
 ## Consolidated PR sequencing (verified 2026-12-25)
 
 No agent PRs are open; only #206 (Dependabot) is open. This workspace's branch
-is synced with `origin/main` at `85445e5`. The branch is at `2b5ba28`
-after the 2026-12-25 batch, and the Testing & Research Agent's branch
+is synced with `origin/main` at `85445e5`. The 2026-12-25 implementation batch
+is `2b5ba28` (documentation commits follow on top; run `git rev-parse HEAD` for
+the current head), and the Testing & Research Agent's branch
 `freebuff/574e07ce6dcae9ff480512fc` is at `248e89a`.
 
 Relative to `85445e5`, the two branches share exactly three files:
 `packages/core/src/index.ts`, `packages/core/src/patterns/international.ts`
 and `packages/core/src/validators/index.ts`. A trial merge
-(`git merge-tree --write-tree --messages`) of `2b5ba28` with `248e89a`
-conflicts only in `index.ts` (validator export list) and `international.ts`
-(validator import block). `validators/index.ts` auto-merges with both sides'
+(`git merge-tree --write-tree --messages`) of the code tree at `2b5ba28` with
+`248e89a` conflicts only in `index.ts` (validator export list) and
+`international.ts` (validator import block). `validators/index.ts` auto-merges with both sides'
 validators and helpers (48 exported validators, no duplicate export names);
 the pattern array and Europe/Asia-Pacific pattern blocks auto-merge.
 

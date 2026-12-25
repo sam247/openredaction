@@ -619,7 +619,7 @@ not yet released. The pattern, validator and 84 synthetic tests are in
 ## Europe — ITALIAN_FISCAL_CODE (codice fiscale)
 
 Status: implemented in the 2026-12-25 batch (`ITALIAN_FISCAL_CODE`,
-`validateItalianFiscalCode`); not yet released. The pattern, validator and 116
+`validateItalianFiscalCode`); not yet released. The pattern, validator and 127
 synthetic tests are in `packages/core/src/patterns/international.ts`,
 `packages/core/src/validators/index.ts` and
 `packages/core/tests/italian-fiscal-code-pattern.test.ts`.
@@ -634,6 +634,10 @@ synthetic tests are in `packages/core/src/patterns/international.ts`,
   <https://www.agenziaentrate.gov.it/portale/codice-fiscale-e-tessera-sanitaria/che-cos->
 - Agenzia delle Entrate, omocodia guide (2026):
   <https://www.agenziaentrate.gov.it/portale/documents/20143/9611273/FolderOmocodia_2026.pdf/ef418b5e-7a8a-ed43-12ff-59558ed1c63b>
+- Agenzia delle Entrate, audizione del Direttore dell'Agenzia delle Entrate
+  (10 February 2016), "Codice Fiscale e Omocodie", section 2 (repeats article
+  6 wording on substitutions starting from the right):
+  <https://www.agenziaentrate.gov.it/portale/documents/20143/318757/Audizione%2Bdel%2BDirettore%2Bdell%27Agenzia%2Bdelle%2BEntrate%2B10%2B02%2B2016_Audizione%2B-%2BCodice%2BFiscale%2Be%2BOmocodie%2B-%2B10%2Bfeb%2B2016%2Bdf.pdf/202e5395-f622-62e5-219a-7ce894d538a4>
 - D.M. 23 December 1976, Gazzetta Ufficiale 29 December 1976 n. 345
   supplement (PDF):
   <https://www.gazzettaufficiale.it/eli/gu/1976/12/29/345/so/0/sg/pdf>
@@ -659,6 +663,10 @@ synthetic tests are in `packages/core/src/patterns/international.ts`,
   10-11, place digits positions 13-15): `0→L, 1→M, 2→N, 3→P, 4→Q, 5→R, 6→S,
   7→T, 8→U, 9→V`. The shape is
   `[A-Z]{6}[0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]`.
+  D.M. article 6 says the substitutions are made "a partire da quella di
+  destra" (starting from the rightmost digit); the decree does not explicitly
+  state whether non-progressive subsets are invalid. This is recorded as an
+  open question below.
 - 11-digit numeric codes: D.M. article 10 defines the provisional numeric code
   for natural persons with the same structure as article 8: seven serial
   digits, three office digits, and an eleventh numeric check digit calculated
@@ -684,7 +692,11 @@ synthetic tests are in `packages/core/src/patterns/international.ts`,
   is recorded below.
 - Omocodia letters in the seven numeric positions are decoded for the date
   check (year and day); the place code is checked syntactically only and is
-  not matched against a municipality or foreign-state list.
+  not matched against a municipality or foreign-state list. Any subset of the
+  seven positions is accepted when the table letters, decoded date and check
+  letter pass; the validator does not enforce right-to-left progression from
+  article 6 ("a partire da quella di destra"). This is recorded as an open
+  question below.
 - The `ITALIAN_FISCAL_CODE` regex accepts ordinary and omocodia shapes
   contiguously and case-insensitively, with guards against longer tokens and
   separator-plus-digit continuations. Spaces, hyphens, dots, line breaks and
@@ -698,15 +710,19 @@ synthetic tests are in `packages/core/src/patterns/international.ts`,
 
 ### Synthetic test plan (implemented)
 
-- 116 synthetic tests in `packages/core/tests/italian-fiscal-code-pattern.test.ts`:
+- 127 synthetic tests in `packages/core/tests/italian-fiscal-code-pattern.test.ts`:
   all 12 month letters, male and female day boundaries 01, 31, 41 and 71,
   leap days in 2000, 2004 and 2024, every omocodia substitution position and
-  every digit-to-letter mapping, lowercase acceptance and ordinary codes.
+  every digit-to-letter mapping, progressive omocodia levels 1-7 including a
+  2024 leap-day code, non-progressive acceptance pending the open question,
+  lowercase acceptance and ordinary codes.
 - Reject wrong check letters, a check letter computed over decoded digits
   instead of the omocodia letters as written, invalid month letters, 31 April,
-  30 February, 29 February in non-leap years, day codes 00, 32, 40, 72 and 99,
-  15/17 characters, invalid omocodia letters, letters in place-code letter
-  position, separators, dots, line breaks and empty values.
+  30 February, 29 February in non-leap years, omocodia-encoded 31 April and
+  29 February in non-leap 2023 with valid checks over the omocodia letters, day
+  codes 00, 32, 40, 72 and 99, 15/17 characters, invalid omocodia letters,
+  letters in place-code letter position, separators, dots, line breaks and
+  empty values.
 - Context matrix (codice fiscale, fiscal code, Agenzia delle Entrate,
   Italian, Italy, Italia, uppercase CF), negative context (no keyword,
   lowercase cf, Italianize, fiscale alone), multiple values, punctuation,
@@ -730,7 +746,10 @@ synthetic tests are in `packages/core/src/patterns/international.ts`,
 - The context requirement, uppercase-CF rule, rejection of separators and
   lowercase acceptance are behaviour choices; confirm with maintainers.
 - Omocodia support follows D.M. article 6; its scope in this first hardening
-  change still needs maintainer confirmation.
+  change still needs maintainer confirmation. D.M. article 6 says substitutions
+  start from the rightmost digit; the validator accepts any subset of the seven
+  positions and does not enforce right-to-left progression. This is recorded as
+  an open question.
 
 ### Open questions for the Italy implementation (carried forward unchanged)
 
@@ -749,6 +768,13 @@ synthetic tests are in `packages/core/src/patterns/international.ts`,
 The 2026-12-25 implementation follows D.M. articles 2-7 for the ordinary and
 omocodia 16-character form. These choices remain open for maintainer
 confirmation.
+
+New question recorded 2026-12-25 (additional to the six above): should
+`validateItalianFiscalCode` reject omocodia combinations that do not progress
+from the rightmost digit in the order 15, 14, 13, 11, 10, 8, 7, as D.M.
+article 6's "a partire da quella di destra" suggests, or continue accepting
+any subset of the seven numeric positions whose letters, decoded date and
+check letter are valid? The current implementation accepts any subset.
 
 ## Europe — BULGARIAN_PERSONAL_NUMBER (ЕГН / EGN)
 

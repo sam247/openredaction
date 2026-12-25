@@ -33,9 +33,10 @@ its Asia-Pacific work.
   conflicts only in `index.ts` (validator export list, two conflict blocks) and
   `international.ts` (the `../validators` import block). `validators/index.ts`
   auto-merges: the trial tree has 48 exported validators with both sides and no
-  duplicate export names, plus both sets of private helpers (for example
-  `isValidPeselCalendarDate` and `isValidGregorianMonthDay` from this branch and
-  `isValidCalendarDate` from the testing branch). The `internationalPatterns`
+  duplicate export names, plus distinct private helpers (`isValidPeselCalendarDate`
+  shared by PESEL, Italian fiscal code and Bulgarian EGN from this branch, and
+  `isValidCalendarDate` from the testing branch; the duplicate
+  `isValidGregorianMonthDay` was removed in the audit follow-up). The `internationalPatterns`
   array and the Europe/Asia-Pacific pattern blocks auto-merge and contain both
   sets (for example `ITALIAN_FISCAL_CODE` and `JAPANESE_CORPORATE_NUMBER`).
 - Resolution steps (recorded in `missing-identifiers.md` and the handover):
@@ -64,14 +65,18 @@ its Asia-Pacific work.
 - Italy: D.M. 23 December 1976 in Gazzetta Ufficiale 29 December 1976 n. 345
   supplement (PDF) and articles 2-10 (including the article 6 omocodia table
   and article 7 check-character tables); Agenzia delle Entrate FAQ, "Che cos'è
-  il codice fiscale" (updated 20 October 2026) and the 2026 omocodia guide.
-  Evidence is complete for the 16-character personal alphanumeric form:
-  shape, month letters, male 01-31 and female 41-71 day codes, real dates,
-  omocodia substitution and the check letter over the first fifteen characters
-  as written. The 11-digit provisional numeric form (D.M. articles 8-10) uses
-  the article 9 numeric check digit (same shape as article 8 codes for
-  subjects other than natural persons), not the article 7 alphanumeric check
-  character; the 2026-12-24 design statement to the contrary was corrected.
+  il codice fiscale" (updated 20 October 2026), the 2026 omocodia guide and
+  the 10 February 2016 audizione on codice fiscale e omocodie (repeats article
+  6's "a partire da quella di destra" wording). Evidence is complete for the
+  16-character personal alphanumeric form: shape, month letters, male 01-31
+  and female 41-71 day codes, real dates, omocodia substitution and the check
+  letter over the first fifteen characters as written. D.M. article 6 says
+  substitutions start from the rightmost digit; whether non-progressive
+  subsets are invalid is not explicit and is recorded as an open question.
+  The 11-digit provisional numeric form (D.M. articles 8-10) uses the article
+  9 numeric check digit (same shape as article 8 codes for subjects other than
+  natural persons), not the article 7 alphanumeric check character; the
+  2026-12-24 design statement to the contrary was corrected.
 - Bulgaria: GRAO Ordinance No. RD-02-20-9 of 21 May 2012, article 104
   (consolidated text in force 21 February 2025) and the GRAO election
   information page. EGN is 10 digits: YYMMDD with month +0 (1900-1999), +20
@@ -88,7 +93,11 @@ its Asia-Pacific work.
   digits 7-9 serial, positional 1..9 mod-11 check digit), and Russian SNILS
   (PFR 2013 rules and ESKS page: weights 9..1 mod 101 with 100/101/remainder
   100 mapped to 00; check only above 001-001-998; no three identical digits in
-  a row). Sources are in the handover and metadata register.
+  a row). Sources are in the handover and metadata register. At the start of
+  the session the Europe triage queue held only Italy; Bulgaria was selected
+  from this same-session review of existing Europe patterns because GRAO
+  article 104 provided complete date and checksum rules, while Romania was
+  deferred because HG 295/2021 does not publish its control-digit formula.
 
 **Implementation (commit `2b5ba28`):**
 
@@ -99,10 +108,13 @@ its Asia-Pacific work.
   decoded for dates, real Gregorian date with 2000 + YY leap rule (29 February
   accepted when YY divisible by 4 including 00), article 7 check letter over
   the first fifteen characters as written; context (`codice fiscale`, `fiscal
-  code`, `Agenzia delle Entrate`, `Italian`, `Italy`, `Italia`, uppercase `CF`);
-  syntactic place code only. 116 synthetic tests in
-  `packages/core/tests/italian-fiscal-code-pattern.test.ts`. The 11-digit
-  provisional code is not implemented; open questions remain recorded.
+  code`,   `Agenzia delle Entrate`, `Italian`, `Italy`, `Italia`, uppercase `CF`);
+  syntactic place code only. Any subset of the seven omocodia positions is
+  accepted when the table letters, decoded date and check letter pass; D.M.
+  article 6's right-to-left progression is an open question. 127 synthetic
+  tests in `packages/core/tests/italian-fiscal-code-pattern.test.ts` after the
+  audit follow-up. The 11-digit provisional code is not implemented; open
+  questions remain recorded.
 - `BULGARIAN_PERSONAL_NUMBER` / `validateBulgarianEGN`: 10 contiguous digits,
   month ranges 21-32 projected to 1800-1899, 01-12 to 1900-1999, 41-52 to
   2000-2099, real Gregorian dates including leap years, check digit
@@ -117,22 +129,34 @@ its Asia-Pacific work.
   regenerated the coverage register (582 unique patterns, 14 reviewed, 114
   named in tests).
 
-**Tests and checks:**
+**Pre-push audit follow-up (2026-12-25):** The single audit found no validator
+formula defect. A follow-up commit on the same branch added 11 Italian tests
+(progressive omocodia levels 1-7, valid 2024 leap-day omocodia, non-progressive
+acceptance pending the open question, and omocodia-encoded 31 April/non-leap
+29 February rejection), removed the duplicate `isValidGregorianMonthDay` by
+reusing private `isValidPeselCalendarDate`, recorded the omocodia right-to-left
+progression open question in validator designs, metadata, missing-identifier
+register and handover, and corrected commit/head references. No assertion
+threshold was weakened.
 
-- Focused run: 239 tests passed across 2 files under
-  `NODE_OPTIONS=--max-old-space-size=256` (Italian 116, Bulgarian 123).
-- Full core suite with `--no-file-parallelism`: 47 files passed, 3,220 tests
+**Tests and checks (after audit fixes unless stated):**
+
+- Focused run: 250 tests passed across 2 files under
+  `NODE_OPTIONS=--max-old-space-size=256` and a 30 s timeout (Italian 127,
+  Bulgarian 123).
+- Full core suite with `--no-file-parallelism`: 47 files passed, 3,231 tests
   passed plus 35 existing expected failures (`it.fails`).
 - Root checks: `bun run lint` 8/8, `bun run build` 8/8 (attw no problems),
-  `bun run typecheck` 8/8, `bun run test` 8/8 on rerun. First root test run was
-  7/8 because existing `tests/caching.test.ts` failed its wall-clock assertion
-  ("should improve performance on cache hits": time2 1.4445 ms against `< 1.0`
-  at line 98) under parallel worker contention; isolated `caching.test.ts`
-  passed 13/13 and the root rerun passed. Recorded as a shared-VM timing flake;
-  no assertion was weakened.
+  `bun run typecheck` 8/8, `bun run test` 8/8. An earlier pre-audit root test
+  run was 7/8 because existing `tests/caching.test.ts` failed its wall-clock
+  assertion ("should improve performance on cache hits": time2 1.4445 ms
+  against `< 1.0` at line 98) under parallel worker contention; isolated
+  `caching.test.ts` passed 13/13 and the root rerun passed. Recorded as a
+  shared-VM timing flake; no assertion was weakened.
 - Core `tsc --noEmit` passed; Biome check on changed TypeScript files had no
-  errors; `git diff --check` passed. Merge-tree verification after `2b5ba28` is
-  recorded above.
+  errors; `git diff --check` passed. Merge-tree verification after audit fixes
+  is recorded above (same two conflict files; 48 auto-merged validators;
+  `isValidPeselCalendarDate` and `isValidCalendarDate` distinct helpers).
 
 **Open maintainer questions carried forward (unchanged, not resolved):**
 
@@ -146,6 +170,12 @@ its Asia-Pacific work.
   indexed overlap-lookup remediation timing, and Japanese Corporate Number
   placement. Full unchanged wording is in `missing-identifiers.md` and the
   handover.
+- New question recorded 2026-12-25 (additional to the Italy questions above):
+  should `validateItalianFiscalCode` reject non-progressive omocodia combinations
+  (positions 15, 14, 13, 11, 10, 8, 7), or continue accepting any subset with
+  valid letters, decoded date and check letter? The current implementation
+  accepts any subset; D.M. article 6 says substitutions start from the
+  rightmost digit.
 - New Europe evidence questions recorded: Bulgaria +20 month projection and
   tightened context; Romania CNP control-digit authority and first-digit 7-9;
   Czech nine-digit/+20/+70/historical exception/slashless rules; Hungary
@@ -154,13 +184,12 @@ its Asia-Pacific work.
 **PR state:** No agent PR opened. PR #208 used the weekly allocation; the
 consolidated PR waits for the week of 2026-12-28. Only #206 (Dependabot) is
 open. Branch `freebuff/f90b48172fe920147d697392` holds `2b5ba28` plus the
-documentation follow-up.
+documentation follow-up `6caeaad` and the post-audit follow-up commit.
 
-**Next assignment:** Resolve any pre-push audit findings, push the feature
-branch, and on 2026-12-28 open the single consolidated PR after rechecking
-`origin/main` and the testing branch; consider the remaining Europe queue
-(Romanian CNP, Czech National ID, Hungarian Tax ID, Russian SNILS) only after
-maintainer decisions or as evidence allows.
+**Next assignment:** Push the feature branch, and on 2026-12-28 open the single
+consolidated PR after rechecking `origin/main` and the testing branch; consider
+the remaining Europe queue (Romanian CNP, Czech National ID, Hungarian Tax ID,
+Russian SNILS) only after maintainer decisions or as evidence allows.
 
 ## 2026-12-24 — Netherlands BSN, Poland PESEL, Spain NIF/NIE; Italy design
 
