@@ -4,7 +4,11 @@
  */
 
 import type { PIIPattern } from "../../types";
-import { validateIndonesiaNIK } from "../../validators";
+import {
+  validateIndonesiaNIK,
+  validateMalaysiaMyKad,
+  validateThailandNationalID,
+} from "../../validators";
 
 /**
  * Indonesia NIK (Nomor Induk Kependudukan)
@@ -58,69 +62,62 @@ export const INDONESIA_NPWP: PIIPattern = {
 };
 
 /**
- * Thailand National ID
- * Format: 13 digits with checksum
- * Example: 1234567890123
+ * Thailand National ID (เลขประจำตัวประชาชน)
+ * 13 digits: person category, registration office, sequence, and a MOD 11
+ * check digit. Department of Provincial Administration data standard and the
+ * OECD TIN guide for Thailand confirm the layout and check digit; the
+ * published formula weights the first 12 digits by 13..2 and uses
+ * (11 - (sum mod 11)) mod 10. The first digit is 1-8 for citizen categories,
+ * but a 2018 BORA regulation also assigns 00-prefixed 13-digit numbers to
+ * certain registered foreign workers, so the first digit is not restricted.
+ * Accepts compact, 1-4-5-2-1 hyphen and single-space grouping; shape and
+ * checksum only, not proof of issuance.
  */
 export const THAILAND_NATIONAL_ID: PIIPattern = {
   type: "THAILAND_NATIONAL_ID",
-  regex: /\b(\d{13})\b/g,
+  regex:
+    /(?=\d)(?<![\w-])(?<!\d[^\S\r\n]*)(\d{13}|\d-\d{4}-\d{5}-\d{2}-\d|\d[^\S\r\n]\d{4}[^\S\r\n]\d{5}[^\S\r\n]\d{2}[^\S\r\n]\d)(?![\w-])(?![^\S\r\n]*(?:-[^\S\r\n]*)?\d)/g,
   placeholder: "[TH_ID_{n}]",
   priority: 90,
   severity: "high",
-  description: "Thailand National ID (13 digits with checksum)",
+  description: "Thailand National ID (13 digits with MOD 11 check digit)",
   validator: (value: string, context: string) => {
-    if (value.length !== 13) return false;
-
-    // Context validation required
-    if (!/thailand|thai|national[- ]?id|บัตร|ประชาชน/i.test(context)) {
+    if (!validateThailandNationalID(value)) {
       return false;
     }
 
-    // Basic checksum validation (MOD 11)
-    const digits = value.split("").map(Number);
-    let sum = 0;
-    for (let i = 0; i < 12; i++) {
-      sum += digits[i] * (13 - i);
-    }
-    const checkDigit = (11 - (sum % 11)) % 10;
-    return checkDigit === digits[12];
+    // Require a Thai label or number name; generic "national ID" is ambiguous.
+    return /\bthai(?:land)?\b|บัตร(?:ประจำตัว)?ประชาชน|เลขประจำตัวประชาชน/i.test(
+      context,
+    );
   },
 };
 
 /**
- * Malaysia MyKad (IC Number)
- * Format: 12 digits (YYMMDD-PB-####)
- * YY: Year, MM: Month, DD: Day, PB: Place of birth, ####: Serial
+ * Malaysia MyKad / National Registration Identity Card number
+ * 12 digits: YYMMDD birth date, two-digit place-of-birth code, three-digit
+ * serial and one-digit gender code. National Registration Regulations 1990
+ * define the 12-digit number; JPN publishes state codes (01-16, 21-59, 82)
+ * and country codes (60-68, 71, 72, 74-79, 83-93, 98, 99). No check digit is
+ * published, so validation covers shape, calendar date, place-of-birth code
+ * and context only; the serial and final digit are not checked.
  */
 export const MALAYSIA_MYKAD: PIIPattern = {
   type: "MALAYSIA_MYKAD",
-  regex: /\b(\d{6}[-\s]?\d{2}[-\s]?\d{4})\b/g,
+  regex:
+    /(?=\d)(?<![\w-])(?<!\d[^\S\r\n]*)(\d{6}-\d{2}-\d{4}|\d{12})(?![\w-])(?![^\S\r\n]*(?:-[^\S\r\n]*)?\d)/g,
   placeholder: "[MY_IC_{n}]",
   priority: 90,
   severity: "high",
   description: "Malaysia MyKad/IC number (12 digits)",
   validator: (value: string, context: string) => {
-    const cleaned = value.replace(/[-\s]/g, "");
-    if (cleaned.length !== 12) return false;
-
-    // Context validation required
-    if (
-      !/malaysia|malaysian|mykad|ic[- ]?number|kad[- ]?pengenalan/i.test(
-        context,
-      )
-    ) {
+    if (!validateMalaysiaMyKad(value)) {
       return false;
     }
 
-    // Basic date validation (YYMMDD)
-    const month = parseInt(cleaned.substring(2, 4));
-    const day = parseInt(cleaned.substring(4, 6));
-
-    if (month < 1 || month > 12) return false;
-    if (day < 1 || day > 31) return false;
-
-    return true;
+    // Require a Malaysian label; generic "IC number" or "national ID" is
+    // ambiguous and NRIC alone is also used in Singapore.
+    return /malaysia|malaysian|mykad|kad[-\s]?pengenalan/i.test(context);
   },
 };
 

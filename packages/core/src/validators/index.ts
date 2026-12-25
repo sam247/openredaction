@@ -1000,6 +1000,114 @@ export function validateIndonesiaNIK(
 }
 
 /**
+ * Thailand national ID (เลขประจำตัวประชาชน) — 13 digits.
+ * Department of Provincial Administration data standard and the OECD TIN
+ * guide for Thailand define the 13-digit layout: digit 1 person category,
+ * digits 2-5 registration office, digits 6-12 sequence, and digit 13 a check
+ * digit calculated with the same method as DOPA numbers. The published MOD 11
+ * formula multiplies the first 12 digits by 13, 12, ..., 2, then takes
+ * (11 - (sum mod 11)) mod 10. The first digit is 1-8 for citizen categories,
+ * but a 2018 BORA regulation also assigns 00-prefixed 13-digit numbers to
+ * certain registered foreign workers, so the first digit is not restricted.
+ * Shape and check digit only; it does not prove issuance.
+ */
+export function validateThailandNationalID(
+  value: string,
+  _context?: string,
+): boolean {
+  const cleaned = value.replace(/[\s-]/g, "");
+  if (!/^\d{13}$/.test(cleaned)) {
+    return false;
+  }
+
+  let sum = 0;
+  for (let i = 0; i < 12; i++) {
+    sum += parseInt(cleaned[i], 10) * (13 - i);
+  }
+
+  const checkDigit = (11 - (sum % 11)) % 10;
+  return checkDigit === parseInt(cleaned[12], 10);
+}
+
+/**
+ * Malaysia MyKad / National Registration Identity Card number — 12 digits.
+ * National Registration Regulations 1990 define the 12-digit number: YYMMDD
+ * birth date, two-digit place-of-birth code, three-digit serial and one-digit
+ * gender code. Jabatan Pendaftaran Negara (JPN) publishes the state codes
+ * (01-16, 21-59 and 82 state unknown) and country codes (60-68, 71, 72,
+ * 74-79, 83-93, 98 and 99). JPN publishes no check digit, so validation
+ * covers shape, calendar date, place-of-birth code and context only; the
+ * serial and final digit are not checked. The two-digit year is treated as
+ * 2000 + YY for leap-year purposes (29 February 1900 would be accepted, but
+ * 2000 was a leap year). A valid shape does not prove issuance.
+ */
+function isMalaysiaPlaceOfBirthCode(code: string): boolean {
+  const numeric = parseInt(code, 10);
+  return (
+    (numeric >= 1 && numeric <= 16) ||
+    (numeric >= 21 && numeric <= 59) ||
+    (numeric >= 60 && numeric <= 68) ||
+    numeric === 71 ||
+    numeric === 72 ||
+    (numeric >= 74 && numeric <= 79) ||
+    numeric === 82 ||
+    (numeric >= 83 && numeric <= 93) ||
+    numeric === 98 ||
+    numeric === 99
+  );
+}
+
+export function validateMalaysiaMyKad(
+  value: string,
+  _context?: string,
+): boolean {
+  const cleaned = value.replace(/[\s-]/g, "");
+  if (!/^\d{12}$/.test(cleaned)) {
+    return false;
+  }
+
+  const year = 2000 + parseInt(cleaned.substring(0, 2), 10);
+  const month = parseInt(cleaned.substring(2, 4), 10);
+  const day = parseInt(cleaned.substring(4, 6), 10);
+  if (!isValidCalendarDate(year, month, day)) {
+    return false;
+  }
+
+  return isMalaysiaPlaceOfBirthCode(cleaned.substring(6, 8));
+}
+
+/**
+ * South Korean Resident Registration Number (RRN) — 13 digits.
+ * Resident Registration Act Enforcement Rule, Article 2 (amended 5 October
+ * 2020) defines a 13-digit number showing birth date, sex and other data.
+ * Since October 2020 the six digits after the sex digit are random, so the
+ * former mod-11 check digit is not enforced. Digit 7 is the sex/century
+ * digit: 1/2 for men/women born 1900-1999 and 3/4 for those born 2000-2099;
+ * the birth date is checked with the indicated century. Numbers with 5-8
+ * (foreigner or overseas-resident numbers) are outside this RRN pattern.
+ */
+export function validateSouthKoreanRRN(
+  value: string,
+  _context?: string,
+): boolean {
+  const cleaned = value.replace(/[\s-]/g, "");
+  if (!/^\d{13}$/.test(cleaned)) {
+    return false;
+  }
+
+  const sexCentury = cleaned[6];
+  if (sexCentury < "1" || sexCentury > "4") {
+    return false;
+  }
+
+  const year =
+    (sexCentury <= "2" ? 1900 : 2000) + parseInt(cleaned.substring(0, 2), 10);
+  const month = parseInt(cleaned.substring(2, 4), 10);
+  const day = parseInt(cleaned.substring(4, 6), 10);
+  return isValidCalendarDate(year, month, day);
+}
+
+/**
  * Context-aware name validator to reduce false positives
  */
 export function validateName(name: string, context: string): boolean {

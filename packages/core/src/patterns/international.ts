@@ -8,6 +8,7 @@ import {
   validateAadhaar,
   validateJapaneseCorporateNumber,
   validateJapaneseMyNumber,
+  validateSouthKoreanRRN,
 } from "../validators";
 import { africaPatterns } from "./international/africa";
 import { centralAsiaPatterns } from "./international/central-asia";
@@ -506,37 +507,30 @@ export const JAPANESE_CORPORATE_NUMBER: PIIPattern = {
 
 /**
  * South Korean RRN (Resident Registration Number)
- * Format: 6 digits (YYMMDD) + 7 digits (region + gender + serial + checksum)
+ * 13 digits: YYMMDD birth date, one sex/century digit and six random digits.
+ * The Resident Registration Act Enforcement Rule (Article 2, amended
+ * 2020-10-05) defines the 13-digit number. Since October 2020 the six digits
+ * after the sex digit are random, so the former mod-11 check digit is not
+ * enforced. Sex/century digits 1/2 (1900s) and 3/4 (2000s) are checked with
+ * the calendar date; 5-8 (foreigner or overseas-resident numbers) are not
+ * matched by this RRN pattern. Accepts compact or 6-7 hyphenated display.
  */
 export const SOUTH_KOREAN_RRN: PIIPattern = {
   type: "SOUTH_KOREAN_RRN",
-  regex: /\b(\d{6}[-\s]?[1-4]\d{6})\b/g,
+  regex:
+    /(?=\d)(?<![\w-])(?<!\d[^\S\r\n]*)(\d{6}-?[1-4]\d{6})(?![\w-])(?![^\S\r\n]*(?:-[^\S\r\n]*)?\d)/g,
   placeholder: "[KR_RRN_{n}]",
   priority: 95,
   severity: "high",
-  description: "South Korean Resident Registration Number",
+  description: "South Korean Resident Registration Number (13 digits)",
   validator: (value: string, context: string) => {
-    const cleaned = value.replace(/[-\s]/g, "");
-
-    // Must be in Korean context
-    const relevantContext = /rrn|korean|korea|주민등록번호/i.test(context);
-    if (!relevantContext) return false;
-
-    // Gender digit must be 1-4
-    const genderDigit = parseInt(cleaned[6]);
-    if (genderDigit < 1 || genderDigit > 4) return false;
-
-    // Checksum validation
-    const weights = [2, 3, 4, 5, 6, 7, 8, 9, 2, 3, 4, 5];
-    const digits = cleaned.split("").map(Number);
-
-    let sum = 0;
-    for (let i = 0; i < 12; i++) {
-      sum += digits[i] * weights[i];
+    if (!validateSouthKoreanRRN(value)) {
+      return false;
     }
 
-    const checkDigit = (11 - (sum % 11)) % 10;
-    return checkDigit === digits[12];
+    return /korea|korean|주민등록번호|\brrn\b|resident[-\s]?registration[-\s]?number/i.test(
+      context,
+    );
   },
 };
 

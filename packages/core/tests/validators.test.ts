@@ -17,6 +17,7 @@ import {
   validateJapaneseCorporateNumber,
   validateJapaneseMyNumber,
   validateLuhn,
+  validateMalaysiaMyKad,
   validateName,
   validateNewZealandIRD,
   validateNHS,
@@ -26,8 +27,10 @@ import {
   validateSaudiVATNumber,
   validateSortCode,
   validateSouthAfricaID,
+  validateSouthKoreanRRN,
   validateSSN,
   validateSWIFTBIC,
+  validateThailandNationalID,
   validateTurkeyID,
   validateUAETRN,
   validateUruguayCedula,
@@ -614,6 +617,78 @@ describe("Validators", () => {
       expect(validateIndonesiaNIK("310101150598000")).toBe(false);
       expect(validateIndonesiaNIK("31010115059800010")).toBe(false);
       expect(validateIndonesiaNIK("310101150598000A")).toBe(false);
+    });
+  });
+
+  describe("validateThailandNationalID", () => {
+    it("should validate official and grouped 13-digit values with the MOD 11 check digit", () => {
+      expect(validateThailandNationalID("3100602602436")).toBe(true);
+      expect(validateThailandNationalID("3-1006-02602-43-6")).toBe(true);
+      expect(validateThailandNationalID("3 1006 02602 43 6")).toBe(true);
+      expect(validateThailandNationalID("1234567890121")).toBe(true);
+      expect(validateThailandNationalID("1100000000130")).toBe(true);
+    });
+
+    it("should reject wrong check digits, lengths and letters", () => {
+      expect(validateThailandNationalID("3100602602437")).toBe(false);
+      expect(validateThailandNationalID("1234567890123")).toBe(false);
+      expect(validateThailandNationalID("310060260243")).toBe(false);
+      expect(validateThailandNationalID("31006026024360")).toBe(false);
+      expect(validateThailandNationalID("310060260243A")).toBe(false);
+    });
+  });
+
+  describe("validateMalaysiaMyKad", () => {
+    it("should validate 12-digit MyKad dates and official JPN place-of-birth codes", () => {
+      expect(validateMalaysiaMyKad("770625-01-5324")).toBe(true);
+      expect(validateMalaysiaMyKad("830913-13-5679")).toBe(true);
+      expect(validateMalaysiaMyKad("900101145678")).toBe(true);
+      expect(validateMalaysiaMyKad("000229-14-1234")).toBe(true);
+      expect(validateMalaysiaMyKad("900101-60-1234")).toBe(true);
+      expect(validateMalaysiaMyKad("900101-71-1234")).toBe(true);
+      expect(validateMalaysiaMyKad("900101-82-1234")).toBe(true);
+      expect(validateMalaysiaMyKad("900101-93-1234")).toBe(true);
+      expect(validateMalaysiaMyKad("900101-99-1234")).toBe(true);
+    });
+
+    it("should reject unlisted place-of-birth codes", () => {
+      expect(validateMalaysiaMyKad("900101-00-1234")).toBe(false);
+      expect(validateMalaysiaMyKad("900101-17-1234")).toBe(false);
+      expect(validateMalaysiaMyKad("900101-69-1234")).toBe(false);
+      expect(validateMalaysiaMyKad("900101-73-1234")).toBe(false);
+      expect(validateMalaysiaMyKad("900101-81-1234")).toBe(false);
+      expect(validateMalaysiaMyKad("900101-94-1234")).toBe(false);
+    });
+
+    it("should reject invalid dates and lengths", () => {
+      expect(validateMalaysiaMyKad("901301-14-1234")).toBe(false);
+      expect(validateMalaysiaMyKad("900431-14-1234")).toBe(false);
+      expect(validateMalaysiaMyKad("990229-14-1234")).toBe(false);
+      expect(validateMalaysiaMyKad("900101-14-123")).toBe(false);
+      expect(validateMalaysiaMyKad("900101-14-12345")).toBe(false);
+      expect(validateMalaysiaMyKad("900101-14-123A")).toBe(false);
+    });
+  });
+
+  describe("validateSouthKoreanRRN", () => {
+    it("should validate dates and sex/century digits without a check digit", () => {
+      expect(validateSouthKoreanRRN("900101-1234567")).toBe(true);
+      expect(validateSouthKoreanRRN("900101-1234568")).toBe(true);
+      expect(validateSouthKoreanRRN("000229-3123456")).toBe(true);
+      expect(validateSouthKoreanRRN("050615-4123456")).toBe(true);
+      expect(validateSouthKoreanRRN("9001011234567")).toBe(true);
+    });
+
+    it("should reject invalid dates and sex/century digits", () => {
+      expect(validateSouthKoreanRRN("901301-1234567")).toBe(false);
+      expect(validateSouthKoreanRRN("990231-1234567")).toBe(false);
+      expect(validateSouthKoreanRRN("000229-1234567")).toBe(false);
+      expect(validateSouthKoreanRRN("900101-0234567")).toBe(false);
+      expect(validateSouthKoreanRRN("900101-5234567")).toBe(false);
+      expect(validateSouthKoreanRRN("900101-8234567")).toBe(false);
+      expect(validateSouthKoreanRRN("900101-123456")).toBe(false);
+      expect(validateSouthKoreanRRN("900101-12345678")).toBe(false);
+      expect(validateSouthKoreanRRN("900101-123456A")).toBe(false);
     });
   });
 });

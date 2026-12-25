@@ -3,7 +3,7 @@
  *
  * Every value is synthetic or an official documentation example. Check digits,
  * shapes, dates and contexts follow the rules recorded in
- * docs/RESEARCH_REGISTER.md (Session 4).
+ * docs/RESEARCH_REGISTER.md (Sessions 4 and 5).
  */
 
 import { describe, expect, it } from "vitest";
@@ -266,6 +266,200 @@ describe("Asia-Pacific ID detection", () => {
     });
   });
 
+  describe("Thailand national ID", () => {
+    const detector = new OpenRedaction({ patterns: ["THAILAND_NATIONAL_ID"] });
+
+    it.each([
+      // Department of Provincial Administration data standard example.
+      ["Thai national ID: 3-1006-02602-43-6", "3-1006-02602-43-6"],
+      ["Thailand national ID: 3100602602436", "3100602602436"],
+      ["เลขประจำตัวประชาชน: 3-1006-02602-43-6", "3-1006-02602-43-6"],
+      ["บัตรประชาชน: 3 1006 02602 43 6", "3 1006 02602 43 6"],
+      // Published worked example 1-2345-67890-12-1.
+      ["Thai ID: 1-2345-67890-12-1", "1-2345-67890-12-1"],
+      ["Thai national ID: 1234567890121", "1234567890121"],
+      // Remainder 1 gives check digit 0 (synthetic).
+      ["Thai national ID: 1100000000130", "1100000000130"],
+    ])("detects valid %s", async (text, value) => {
+      expect(await detectAll(detector, text)).toEqual([
+        ["THAILAND_NATIONAL_ID", value],
+      ]);
+    });
+
+    it.each([
+      ["wrong check digit", "Thai national ID: 3-1006-02602-43-7"],
+      ["wrong compact check digit", "Thai national ID: 3100602602437"],
+      ["12 digits", "Thai national ID: 310060260243"],
+      ["14 digits", "Thai national ID: 31006026024360"],
+      ["missing context", "3100602602436"],
+      ["unrelated context", "Phone: 3100602602436"],
+      ["generic national ID label", "National ID: 3100602602436"],
+      ["'thai' inside a word", "Thaix national ID: 3100602602436"],
+      ["attached letter after value", "Thai national ID: 3100602602436A"],
+      [
+        "hyphen and digit after grouped value",
+        "Thai national ID: 3-1006-02602-43-6-1",
+      ],
+      [
+        "space and digit after grouped value",
+        "Thai national ID: 3-1006-02602-43-6 1",
+      ],
+      [
+        "prefixed digit before grouped value",
+        "Thai national ID: 93-1006-02602-43-6",
+      ],
+      ["newline inside space grouping", "Thai national ID: 3 1006 02602\n43 6"],
+      [
+        "newline inside hyphen grouping",
+        "Thai national ID: 3-1006-\n02602-43-6",
+      ],
+      ["double-space grouping", "Thai national ID: 3  1006 02602 43 6"],
+      ["mixed separators", "Thai national ID: 3-1006 02602-43-6"],
+    ])("rejects %s", async (_reason, text) => {
+      expect(await detectTypes(detector, text)).not.toContain(
+        "THAILAND_NATIONAL_ID",
+      );
+    });
+
+    it("does not match inside a longer number", async () => {
+      expect(
+        await detectTypes(detector, "Thai national ID: 93100602602436"),
+      ).not.toContain("THAILAND_NATIONAL_ID");
+    });
+
+    it("redacts the detected value", async () => {
+      const result = await detector.detect(
+        "Thai national ID: 3-1006-02602-43-6",
+      );
+      expect(result.redacted).not.toContain("3-1006-02602-43-6");
+    });
+  });
+
+  describe("Malaysia MyKad", () => {
+    const detector = new OpenRedaction({ patterns: ["MALAYSIA_MYKAD"] });
+
+    it.each([
+      // Inland Revenue Board TIN document examples.
+      ["Malaysia MyKad: 770625-01-5324", "770625-01-5324"],
+      ["MyKad: 830913-13-5679", "830913-13-5679"],
+      ["Malaysian IC: 900101-14-5678", "900101-14-5678"],
+      ["Kad Pengenalan: 900101145678", "900101145678"],
+      // 29 February 2000.
+      ["MyKad: 000229-14-1234", "000229-14-1234"],
+      // Place-of-birth codes from the JPN state and country tables.
+      ["MyKad: 880101-60-4321", "880101-60-4321"],
+      ["MyKad: 950901-89-4321", "950901-89-4321"],
+      ["MyKad: 710101-71-4321", "710101-71-4321"],
+      ["MyKad: 900101-82-4321", "900101-82-4321"],
+      ["MyKad: 900101-59-4321", "900101-59-4321"],
+      ["MyKad: 900101-99-4321", "900101-99-4321"],
+    ])("detects valid %s", async (text, value) => {
+      expect(await detectAll(detector, text)).toEqual([
+        ["MALAYSIA_MYKAD", value],
+      ]);
+    });
+
+    it.each([
+      ["unlisted place code 00", "MyKad: 900101-00-1234"],
+      ["unlisted place code 17", "MyKad: 900101-17-1234"],
+      ["unlisted place code 20", "MyKad: 900101-20-1234"],
+      ["unlisted place code 69", "MyKad: 900101-69-1234"],
+      ["unlisted place code 70", "MyKad: 900101-70-1234"],
+      ["unlisted place code 73", "MyKad: 900101-73-1234"],
+      ["unlisted place code 80", "MyKad: 900101-80-1234"],
+      ["unlisted place code 81", "MyKad: 900101-81-1234"],
+      ["unlisted place code 94", "MyKad: 900101-94-1234"],
+      ["unlisted place code 97", "MyKad: 900101-97-1234"],
+      ["month 13", "MyKad: 901301-14-5678"],
+      ["month 00", "MyKad: 900001-14-5678"],
+      ["day 00", "MyKad: 900100-14-5678"],
+      ["31 April", "MyKad: 900431-14-5678"],
+      ["29 February 1999", "MyKad: 990229-14-5678"],
+      ["29 February 2001", "MyKad: 010229-14-5678"],
+      ["11 digits", "MyKad: 900101-14-567"],
+      ["13 digits", "MyKad: 900101-14-56789"],
+      ["missing context", "900101-14-5678"],
+      ["generic IC number label", "IC number: 900101-14-5678"],
+      ["generic national ID label", "National ID: 900101-14-5678"],
+      ["Singapore NRIC context", "Singapore NRIC: 900101-14-5678"],
+      ["space grouping", "MyKad: 900101 14 5678"],
+      ["newline grouping", "MyKad: 900101-14-\n5678"],
+      ["attached letter after value", "MyKad: 900101-14-5678A"],
+      ["hyphen and digit after value", "MyKad: 900101-14-5678-9"],
+      ["space and digit after value", "MyKad: 900101-14-5678 9"],
+      ["compact inside longer digits", "MyKad: 9001011456789"],
+      ["prefixed digit before value", "MyKad: 9900101-14-5678"],
+    ])("rejects %s", async (_reason, text) => {
+      expect(await detectTypes(detector, text)).not.toContain("MALAYSIA_MYKAD");
+    });
+
+    it("does not match inside a longer number", async () => {
+      expect(await detectTypes(detector, "MyKad: 1900101145678")).not.toContain(
+        "MALAYSIA_MYKAD",
+      );
+    });
+
+    it("redacts the detected value", async () => {
+      const result = await detector.detect("Malaysia MyKad: 900101-14-5678");
+      expect(result.redacted).not.toContain("900101-14-5678");
+    });
+  });
+
+  describe("South Korean RRN", () => {
+    const detector = new OpenRedaction({ patterns: ["SOUTH_KOREAN_RRN"] });
+
+    it.each([
+      // Last digit 7 does not match the retired mod-11 check digit (8).
+      ["Korean RRN: 900101-1234567", "900101-1234567"],
+      // Pre-2020 form whose retired check digit is valid.
+      ["RRN: 900101-1234568", "900101-1234568"],
+      // 29 February 2000 with the 2000s sex/century digit.
+      ["Korea resident registration number: 000229-3123456", "000229-3123456"],
+      ["주민등록번호: 050615-4123456", "050615-4123456"],
+      ["Korean RRN: 9001011234567", "9001011234567"],
+    ])("detects valid %s", async (text, value) => {
+      expect(await detectAll(detector, text)).toEqual([
+        ["SOUTH_KOREAN_RRN", value],
+      ]);
+    });
+
+    it.each([
+      ["month 13", "Korean RRN: 901301-1234567"],
+      ["day 00", "Korean RRN: 900100-1234567"],
+      ["31 April", "Korean RRN: 900431-1234567"],
+      ["29 February 1999", "Korean RRN: 990231-1234567"],
+      ["29 February 1900 with 1900s sex digit", "Korean RRN: 000229-1234567"],
+      ["sex digit 0", "Korean RRN: 900101-0234567"],
+      ["sex digit 5", "Korean RRN: 900101-5234567"],
+      ["sex digit 8", "Korean RRN: 900101-8234567"],
+      ["12 digits", "Korean RRN: 900101-123456"],
+      ["14 digits", "Korean RRN: 900101-12345678"],
+      ["missing context", "900101-1234567"],
+      ["generic national ID label", "National ID: 900101-1234567"],
+      ["unrelated context", "Phone: 900101-1234567"],
+      ["space separator", "Korean RRN: 900101 1234567"],
+      ["newline grouping", "Korean RRN: 900101-\n1234567"],
+      ["attached letter after value", "Korean RRN: 900101-1234567A"],
+      ["hyphen and digit after value", "Korean RRN: 900101-1234567-8"],
+      ["space and digit after value", "Korean RRN: 900101-1234567 8"],
+    ])("rejects %s", async (_reason, text) => {
+      expect(await detectTypes(detector, text)).not.toContain(
+        "SOUTH_KOREAN_RRN",
+      );
+    });
+
+    it("does not match inside a longer number", async () => {
+      expect(
+        await detectTypes(detector, "Korean RRN: 19001011234567"),
+      ).not.toContain("SOUTH_KOREAN_RRN");
+    });
+
+    it("redacts the detected value", async () => {
+      const result = await detector.detect("Korean RRN: 900101-1234567");
+      expect(result.redacted).not.toContain("900101-1234567");
+    });
+  });
+
   describe("Classification and integration", () => {
     it("classifies each labelled Asia-Pacific identifier with the right type", async () => {
       const government = new OpenRedaction({ categories: ["government"] });
@@ -277,6 +471,9 @@ describe("Asia-Pacific ID detection", () => {
         "Corporate Number: 8700110005901",
         "IRD number: 49091850",
         "Indonesia NIK: 3101011505980001",
+        "Thai national ID: 3-1006-02602-43-6",
+        "Malaysia MyKad: 900101-14-5678",
+        "Korean RRN: 900101-1234567",
       ].join(separator);
 
       const found = await detectAll(government, text);
@@ -288,11 +485,26 @@ describe("Asia-Pacific ID detection", () => {
       ]);
       expect(found).toContainEqual(["NEW_ZEALAND_IRD", "49091850"]);
       expect(found).toContainEqual(["INDONESIA_NIK", "3101011505980001"]);
+      expect(found).toContainEqual([
+        "THAILAND_NATIONAL_ID",
+        "3-1006-02602-43-6",
+      ]);
+      expect(found).toContainEqual(["MALAYSIA_MYKAD", "900101-14-5678"]);
+      expect(found).toContainEqual(["SOUTH_KOREAN_RRN", "900101-1234567"]);
       expect(
         found.filter(([type]) => type === "JAPANESE_MY_NUMBER"),
       ).toHaveLength(1);
       expect(
         found.filter(([type]) => type === "JAPANESE_CORPORATE_NUMBER"),
+      ).toHaveLength(1);
+      expect(
+        found.filter(([type]) => type === "THAILAND_NATIONAL_ID"),
+      ).toHaveLength(1);
+      expect(found.filter(([type]) => type === "MALAYSIA_MYKAD")).toHaveLength(
+        1,
+      );
+      expect(
+        found.filter(([type]) => type === "SOUTH_KOREAN_RRN"),
       ).toHaveLength(1);
     });
 
@@ -319,13 +531,19 @@ describe("Asia-Pacific ID detection", () => {
           "JAPANESE_CORPORATE_NUMBER",
           "NEW_ZEALAND_IRD",
           "INDONESIA_NIK",
+          "THAILAND_NATIONAL_ID",
+          "MALAYSIA_MYKAD",
+          "SOUTH_KOREAN_RRN",
         ],
       });
       const nearMisses =
         "My Number: 123456789010\n".repeat(150) +
         "Corporate Number: 8700110005902\n".repeat(150) +
         "IRD number: 49091851\n".repeat(150) +
-        "Indonesia NIK: 4101011505980001\n".repeat(150);
+        "Indonesia NIK: 4101011505980001\n".repeat(150) +
+        "Thai national ID: 3-1006-02602-43-7\n".repeat(150) +
+        "Malaysia MyKad: 900101-17-5678\n".repeat(150) +
+        "Korean RRN: 900101-5234567\n".repeat(150);
       const start = performance.now();
       const result = await detector.detect(nearMisses);
       const elapsed = performance.now() - start;

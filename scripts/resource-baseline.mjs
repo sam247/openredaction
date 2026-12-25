@@ -52,6 +52,9 @@ const ASIA_PACIFIC_TYPES = [
   "JAPANESE_CORPORATE_NUMBER",
   "NEW_ZEALAND_IRD",
   "INDONESIA_NIK",
+  "THAILAND_NATIONAL_ID",
+  "MALAYSIA_MYKAD",
+  "SOUTH_KOREAN_RRN",
 ];
 const DETECTOR_CANDIDATES = 500;
 
@@ -114,6 +117,15 @@ const DETECTOR_FIXTURES = {
   },
   NEW_ZEALAND_IRD: { label: "IRD number: ", value: "49091850" },
   INDONESIA_NIK: { label: "Indonesia NIK: ", value: "3101011505980001" },
+  THAILAND_NATIONAL_ID: {
+    label: "Thai national ID: ",
+    value: "3-1006-02602-43-6",
+  },
+  MALAYSIA_MYKAD: {
+    label: "Malaysia MyKad: ",
+    value: "900101-14-5678",
+  },
+  SOUTH_KOREAN_RRN: { label: "Korean RRN: ", value: "900101-1234567" },
 };
 
 const ADVERSARIAL_CASES = [
@@ -264,6 +276,9 @@ async function runAdversarial(core, job) {
       "Corporate Number: 8700110005902",
       "IRD number: 49091851",
       "Indonesia NIK: 4101011505980001",
+      "Thai ID: 3-1006-02602-43-7",
+      "Malaysia MyKad: 900101-17-5678",
+      "Korean RRN: 900101-5234567",
     ].join("\n")}\n`;
     text = line.repeat(job.repeats);
   } else {
