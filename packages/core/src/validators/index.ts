@@ -367,6 +367,34 @@ export function validateAustralianTFN(tfn: string, _context?: string): boolean {
 }
 
 /**
+ * Australian Medicare card number — 8 digits, a check digit and a one-digit
+ * issue number. The Australian Digital Health Agency Healthcare Identifiers
+ * Service Conformance Profile v5.1 (DH-4289:2026, Appendix E) defines the
+ * format, the first digit range 2-6 and the check digit: sum of the first
+ * eight digits weighted 1, 3, 7, 9, 1, 3, 7, 9 modulo 10. Services Australia
+ * documents the issue number as 1-9 (it reverts to 1 after 9). The optional
+ * individual reference number (IRN) is a separate card field and is not part
+ * of this value.
+ */
+export function validateAustralianMedicare(
+  medicare: string,
+  _context?: string,
+): boolean {
+  const cleaned = medicare.replace(/\s/g, "");
+  if (!/^[2-6]\d{9}$/.test(cleaned)) {
+    return false;
+  }
+  const weights = [1, 3, 7, 9, 1, 3, 7, 9];
+  let sum = 0;
+  for (let i = 0; i < 8; i++) {
+    sum += parseInt(cleaned[i], 10) * weights[i];
+  }
+  const checkDigit = parseInt(cleaned[8], 10);
+  const issueNumber = parseInt(cleaned[9], 10);
+  return sum % 10 === checkDigit && issueNumber >= 1 && issueNumber <= 9;
+}
+
+/**
  * Verhoeff checksum tables (dihedral group D5).
  * The checksum detects every single-digit error and every adjacent transposition.
  */

@@ -6,6 +6,7 @@
 import type { PIIPattern } from "../types";
 import {
   validateAadhaar,
+  validateAustralianMedicare,
   validateJapaneseCorporateNumber,
   validateJapaneseMyNumber,
   validateSouthKoreanRRN,
@@ -348,8 +349,14 @@ export const INDIAN_AADHAAR: PIIPattern = {
 };
 
 /**
- * Australian Medicare Number
- * Format: 10 digits (9 digits + 1 check digit)
+ * Australian Medicare card number
+ * Format: 8 digits, a check digit and a one-digit issue number (ADHA
+ * Healthcare Identifiers Service Conformance Profile v5.1, DH-4289:2026,
+ * Appendix E). The check digit is the sum of the first eight digits weighted
+ * 1, 3, 7, 9, 1, 3, 7, 9 modulo 10; the first digit is 2-6 and the issue
+ * number is 1-9 (Services Australia). Context requires Australia/AU or
+ * Medicare. The optional 11th individual reference number (IRN) is not
+ * captured.
  */
 export const AUSTRALIAN_MEDICARE: PIIPattern = {
   type: "AUSTRALIAN_MEDICARE",
@@ -357,24 +364,15 @@ export const AUSTRALIAN_MEDICARE: PIIPattern = {
   placeholder: "[AU_MEDICARE_{n}]",
   priority: 90,
   severity: "high",
-  description: "Australian Medicare Number",
-  validator: (value: string, _context: string) => {
-    const cleaned = value.replace(/\s/g, "");
-
-    // Must start with 2-6
-    if (!/^[2-6]/.test(cleaned)) return false;
-
-    // Checksum validation
-    const weights = [1, 3, 7, 9, 1, 3, 7, 9];
-    const digits = cleaned.split("").map(Number);
-
-    let sum = 0;
-    for (let i = 0; i < 8; i++) {
-      sum += digits[i] * weights[i];
+  description:
+    "Australian Medicare card number (8 digits, check digit and issue number)",
+  validator: (value: string, context: string) => {
+    if (!validateAustralianMedicare(value)) {
+      return false;
     }
 
-    const checkDigit = sum % 10;
-    return checkDigit === digits[8];
+    // Require an Australian or Medicare signal; the number alone is not enough.
+    return /\bau\b|australia|australian|medicare/i.test(context);
   },
 };
 

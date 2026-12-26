@@ -48,6 +48,7 @@ const MIDDLE_EAST_TYPES = [
   "LEBANON_NATIONAL_ID",
 ];
 const ASIA_PACIFIC_TYPES = [
+  "AUSTRALIAN_MEDICARE",
   "JAPANESE_MY_NUMBER",
   "JAPANESE_CORPORATE_NUMBER",
   "NEW_ZEALAND_IRD",
@@ -109,6 +110,10 @@ const DETECTOR_FIXTURES = {
   LEBANON_NATIONAL_ID: {
     label: "Lebanon national ID: ",
     value: "1234567",
+  },
+  AUSTRALIAN_MEDICARE: {
+    label: "Medicare number: ",
+    value: "2123 45670 1",
   },
   JAPANESE_MY_NUMBER: { label: "My Number: ", value: "123456789018" },
   JAPANESE_CORPORATE_NUMBER: {
@@ -268,6 +273,8 @@ async function runAdversarial(core, job) {
       "TC Kimlik No: 12345678901",
       "UAE VAT number: 100000000000004",
       "Saudi VAT number: 300000000000004",
+      "National ID: 12345678",
+      "Civil ID: 12345678",
     ].join("\n")}\n`;
     text = line.repeat(job.repeats);
   } else if (job.specKind === "asia-pacific-near-miss") {
@@ -276,9 +283,10 @@ async function runAdversarial(core, job) {
       "Corporate Number: 8700110005902",
       "IRD number: 49091851",
       "Indonesia NIK: 4101011505980001",
-      "Thai ID: 3-1006-02602-43-7",
+      "Thai national ID: 3-1006-02602-43-7",
       "Malaysia MyKad: 900101-17-5678",
       "Korean RRN: 900101-5234567",
+      "Medicare number: 2123 45671 1",
     ].join("\n")}\n`;
     text = line.repeat(job.repeats);
   } else {

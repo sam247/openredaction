@@ -52,6 +52,7 @@ describe("Middle East ID detection", () => {
       ["16 digits", "Emirates ID: 7841990123456760"],
       ["missing context", "784199012345676"],
       ["unrelated context", "Phone: 784199012345676"],
+      ["generic national ID label", "National ID: 784-1990-1234567-6"],
     ])("rejects %s", async (_reason, text) => {
       expect(await detectTypes(detector, text)).not.toContain(
         "UAE_EMIRATES_ID",
@@ -132,6 +133,11 @@ describe("Middle East ID detection", () => {
       ["11 digits", "Saudi ID: 12345678970"],
       ["missing context", "1234567897"],
       ["unrelated context", "Phone: 1234567897"],
+      ["generic national ID label", "National ID: 1234567897"],
+      [
+        "United Kingdom context matching 'kingdom'",
+        "United Kingdom national ID: 1234567897",
+      ],
     ])("rejects %s", async (_reason, text) => {
       expect(await detectTypes(detector, text)).not.toContain(
         "SAUDI_NATIONAL_ID",
@@ -210,6 +216,7 @@ describe("Middle East ID detection", () => {
       ["10 digits", "Israeli ID: 1234567820"],
       ["missing context", "123456782"],
       ["unrelated context", "Phone: 123456782"],
+      ["generic national ID label", "National ID: 123456782"],
     ])("rejects %s", async (_reason, text) => {
       expect(await detectTypes(detector, text)).not.toContain("ISRAEL_ID");
     });
@@ -248,6 +255,7 @@ describe("Middle East ID detection", () => {
       ["10 digits", "TC Kimlik No: 1234567895"],
       ["12 digits", "TC Kimlik No: 123456789500"],
       ["missing context", "Number: 12345678950"],
+      ["generic national ID label", "National ID: 12345678950"],
       ["'tc' inside 'Match'", "Match score: 12345678950"],
       ["'tc' inside 'Watch'", "Watch list: 12345678950"],
       ["domain t.com", "Visit t.com reference 12345678950"],
@@ -255,12 +263,6 @@ describe("Middle East ID detection", () => {
       ["domain t.co.uk", "Mail t.co.uk reference 12345678950"],
     ])("rejects %s", async (_reason, text) => {
       expect(await detectTypes(detector, text)).not.toContain("TURKEY_ID");
-    });
-
-    it("keeps generic national ID context pending maintainer decision", async () => {
-      expect(await detectAll(detector, "National ID: 12345678950")).toEqual([
-        ["TURKEY_ID", "12345678950"],
-      ]);
     });
 
     it("does not match inside a longer number", async () => {
@@ -292,6 +294,8 @@ describe("Middle East ID detection", () => {
       ["12 digits", "QID: 123456789012"],
       ["missing context", "12345678901"],
       ["unrelated context", "Random: 12345678901"],
+      ["generic national ID label", "National ID: 12345678901"],
+      ["generic resident permit label", "Resident permit: 12345678901"],
     ])("rejects %s", async (_reason, text) => {
       expect(await detectTypes(detector, text)).not.toContain("QATAR_ID");
     });
@@ -317,6 +321,7 @@ describe("Middle East ID detection", () => {
       ["day 32", "Kuwait Civil ID: 290132112345"],
       ["missing context", "290101112345"],
       ["unrelated context", "Number: 290101112345"],
+      ["generic national ID label", "National ID: 290101112345"],
     ])("rejects %s", async (_reason, text) => {
       expect(await detectTypes(detector, text)).not.toContain(
         "KUWAIT_CIVIL_ID",
@@ -342,6 +347,7 @@ describe("Middle East ID detection", () => {
       ["day 32", "Bahrain CPR: 850132123"],
       ["missing context", "850101123"],
       ["unrelated context", "Random: 850101123"],
+      ["generic national ID label", "National ID: 850101123"],
     ])("rejects %s", async (_reason, text) => {
       expect(await detectTypes(detector, text)).not.toContain("BAHRAIN_CPR");
     });
@@ -354,6 +360,9 @@ describe("Middle East ID detection", () => {
       ["Oman Civil ID: 12345678", "12345678"],
       ["Muscat ID: 12345678", "12345678"],
       ["Omani national ID: 12345678", "12345678"],
+      ["Omani ID: 12345678", "12345678"],
+      ["Civil status card number: 12345678", "12345678"],
+      ["Civil number: 12345678", "12345678"],
     ])("detects valid %s", async (text, value) => {
       expect(await detectAll(detector, text)).toEqual([
         ["OMAN_CIVIL_ID", value],
@@ -365,6 +374,11 @@ describe("Middle East ID detection", () => {
       ["9 digits", "Oman Civil ID: 123456789"],
       ["missing context", "12345678"],
       ["unrelated context", "Random: 12345678"],
+      ["generic national ID label", "National ID: 12345678"],
+      ["Thai national ID label", "Thai national ID: 12345678"],
+      ["generic Civil ID label", "Civil ID: 12345678"],
+      ["Romanian substring", "Romanian ID: 12345678"],
+      ["woman substring", "Woman ID: 12345678"],
     ])("rejects %s", async (_reason, text) => {
       expect(await detectTypes(detector, text)).not.toContain("OMAN_CIVIL_ID");
     });
@@ -388,6 +402,7 @@ describe("Middle East ID detection", () => {
       ["11 digits", "Jordan national ID: 12345678901"],
       ["missing context", "1234567890"],
       ["unrelated context", "Random: 1234567890"],
+      ["generic national ID label", "National ID: 1234567890"],
     ])("rejects %s", async (_reason, text) => {
       expect(await detectTypes(detector, text)).not.toContain(
         "JORDAN_NATIONAL_ID",
@@ -413,6 +428,7 @@ describe("Middle East ID detection", () => {
       ["9 digits", "Lebanon national ID: 123456789"],
       ["missing context", "1234567"],
       ["unrelated context", "Random: 1234567"],
+      ["generic national ID label", "National ID: 1234567"],
     ])("rejects %s", async (_reason, text) => {
       expect(await detectTypes(detector, text)).not.toContain(
         "LEBANON_NATIONAL_ID",
@@ -475,11 +491,7 @@ describe("Middle East ID detection", () => {
       ).toEqual(["TURKEY_ID"]);
     });
 
-    // Known limitation pending maintainer decision 2/3: generic "national ID"
-    // labels still let the higher-priority pattern claim a checksum-valid value.
-    // When the context hardening is approved, these assertions will pass and
-    // this expected-fail test will fail, prompting removal of `it.fails`.
-    it.fails("does not let generic national ID labels claim checksum-valid values across countries", async () => {
+    it("does not let generic national ID labels claim checksum-valid values across countries", async () => {
       const government = new OpenRedaction({ categories: ["government"] });
       expect(
         await detectTypes(government, "Qatar national ID: 12345678950"),
@@ -487,6 +499,19 @@ describe("Middle East ID detection", () => {
       expect(
         await detectTypes(government, "Jordan national ID: 1234567897"),
       ).not.toContain("SAUDI_NATIONAL_ID");
+      expect(
+        await detectTypes(government, "Thai national ID: 12345678"),
+      ).not.toContain("OMAN_CIVIL_ID");
+    });
+
+    // Session 5 baseline regression: the generic "national ID" label used to
+    // unlock OMAN_CIVIL_ID for an adjacent 8-digit IRD near-miss.
+    it("does not let a generic national ID label unlock Oman for an unrelated 8-digit number", async () => {
+      const government = new OpenRedaction({ categories: ["government"] });
+      const text = "IRD number: 49091851\nThai national ID: 3-1006-02602-43-7";
+      expect(await detectTypes(government, text)).not.toContain(
+        "OMAN_CIVIL_ID",
+      );
     });
   });
 

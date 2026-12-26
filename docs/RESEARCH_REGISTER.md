@@ -4,7 +4,7 @@ Persistent log for the Testing and Research Agent working on openredaction.
 It records inspected architecture, assignments, reproducible findings, tests,
 proposed fixes, and next priorities. Update it at the end of each session.
 
-- **Last updated:** 2026-12-25 (Session 5; base main `85445e5`,
+- **Last updated:** 2026-12-26 (Session 6; base main `85445e5`,
   `@openredaction/core` 2.0.10)
 - **Agent:** OpenRedaction Testing and Research Agent (Freebuff; daily,
   10:00 UK time).
@@ -12,7 +12,8 @@ proposed fixes, and next priorities. Update it at the end of each session.
 - **Handover record:**
   [docs/agent-handover/openredaction-testing-research.md](agent-handover/openredaction-testing-research.md)
 - **Base commit inspected:** `85445e5` (main, `@openredaction/core` 2.0.10;
-  branch synced by merge `0e5b960`; main unchanged in Sessions 4 and 5)
+  branch synced by merge `0e5b960`; main unchanged in Sessions 4, 5 and 6;
+  pattern agent branch inspected at `6db0ef1` in Session 6)
 - **Rules:** synthetic data only; no real personal data; security issues go
   through [SECURITY.md](../SECURITY.md), not public issues or PRs. Do not
   store private information, credentials, or unpublished security details
@@ -38,8 +39,9 @@ proposed fixes, and next priorities. Update it at the end of each session.
 - **Detection safety controls:** `safeExec` timeout (default 100 ms), pattern
   match cap (10,000 per pattern), `maxInputSize` (10 MiB), custom-pattern regex
   validation, false-positive filter, confidence threshold 0.5, whitelist.
-- **Test suites:** 40 core Vitest files after Session 5 (2,726 passed, 36
-  expected fail). False-positive baselines:
+- **Test suites:** 40 core Vitest files after Session 6 (2,763 passed, 35
+  expected fail; the one Middle East expected-fail guard became a passing
+  test). False-positive baselines:
   `technical-false-positives.test.ts` has 0 known lines;
   `everyday-messages-false-positives.test.ts` has 35 `it.fails` rows
   (34 DATE rows and 1 ZIP example, `en-113`) and counts NAME at 21 messages
@@ -53,15 +55,16 @@ proposed fixes, and next priorities. Update it at the end of each session.
   East patterns, including 2 new VAT/TRN patterns), Aadhaar (merged PR #208),
   Session 4 (3 existing Asia-Pacific patterns — `JAPANESE_MY_NUMBER`,
   `NEW_ZEALAND_IRD`, `INDONESIA_NIK` — plus the new `JAPANESE_CORPORATE_NUMBER`)
-  and Session 5 (Thailand national ID, Malaysia MyKad and South Korea RRN, in
-  `asia-pacific-patterns.test.ts`), 39 of the 79 still have no dedicated cases.
+  Session 5 (Thailand national ID, Malaysia MyKad and South Korea RRN, in
+  `asia-pacific-patterns.test.ts`) and Session 6 (Australian Medicare card
+  number), 38 of the 79 still have no dedicated cases.
 
 ## Open issues and pull requests (at session start)
 
 - **Open issues:** #75 (help wanted: improve/expand PII patterns; maintainer
   notes DATE and sentence-opening NAME false positives remain), #140
   (benchmark invitation; maintainer deferred).
-- **Open PRs:** at the start of Session 5 (2026-12-25), #206 (Dependabot
+- **Open PRs:** at the start of Session 6 (2026-12-26), #206 (Dependabot
   CodeQL action bump) is the only open PR; 0 agent-generated PRs are open;
   limit is 3. PR #210 and release PR #212 merged in Session 3 (see below). The
   weekly allocation was used by merged PR #207, so no routine PR before
@@ -77,7 +80,7 @@ proposed fixes, and next priorities. Update it at the end of each session.
   `SECURITY.md` (commit `c2ee70c`) adds private vulnerability reporting; issue
   #155 asked where to report. No public CVE was found.
 
-## Merge and release status (2026-12-25)
+## Merge and release status (2026-12-26)
 
 - PR #207 was merged by the maintainer on 2026-12-21 at 14:15:49 UTC; merge
   commit `61f8f59`, head `0f675aa`. PR #208 (pattern agent) was merged on
@@ -115,8 +118,20 @@ proposed fixes, and next priorities. Update it at the end of each session.
   auto-merge, while content conflicts remain only in
   `packages/core/src/index.ts` (export list) and
   `packages/core/src/patterns/international.ts` (import block).
+- **Session 6 (2026-12-26):** main unchanged at `85445e5` (`@openredaction/core`
+  2.0.10). Pattern agent branch advanced from `a567404` to `6db0ef1` (Europe
+  batches for Dutch/Polish/Spanish and Italian/Bulgarian identifiers plus
+  India, and audit fixes; unmerged, no PR). Integration check on a scratch
+  copy merged the Session 6 tree with `origin/main` (already up to date) and
+  `6db0ef1`; keep-both resolution applied in `packages/core/src/index.ts`
+  (validator export list) and `packages/core/src/patterns/international.ts`
+  (validator imports and India/Australian Medicare insertion point); combined tree
+  passes core lint, typecheck, build and the full core suite (49 files, 3,712
+  passed, 35 expected fail after one retry for the documented timing flake).
+  No merged tree pushed; no PR opened.
 - Open agent-generated PRs: 0. The weekly PR allocation was used by merged PR
   #207; no new routine PR before 2026-12-28.
+
 
 ## Release workflow safety check (before first PR)
 
@@ -1458,6 +1473,355 @@ is a pre-existing generic-context weakness in `OMAN_CIVIL_ID` (and other
 remaining Gulf patterns), not changed in Session 5 because Middle East
 validators are outside the assignment; recorded under Confirmed issues.
 
+## Session 6 — Middle East context pass, Australian Medicare and PR integration check (2026-12-26)
+
+### Assignment
+
+Middle East context pass: fix the `OMAN_CIVIL_ID` generic-context false positive
+found by the Session 5 baseline; check the other Middle East validators for the
+same class of over-matching (a generic phrase such as "national ID" matching an
+unrelated record). Add one more queued identifier only if the evidence is
+solid. Integration check for the consolidated PR in a scratch copy: merge the
+branch with `origin/main` and the pattern agent branch, apply the mechanical
+keep-both resolution in `packages/core/src/index.ts` and
+`packages/core/src/patterns/international.ts`, and run the core suite,
+typecheck, lint and build on the combined tree. Rerun
+`scripts/resource-baseline.mjs`. Record the flaky timing tests in
+`tests/redaction-resource-limits.test.ts` as a known issue with the evidence.
+No PR before 2026-12-28; no pattern-agent file edits.
+
+### Patterns investigated (11)
+
+The ten non-VAT Middle East identifier contexts: `UAE_EMIRATES_ID`,
+`SAUDI_NATIONAL_ID`, `ISRAEL_ID`, `TURKEY_ID`, `QATAR_ID`, `KUWAIT_CIVIL_ID`,
+`BAHRAIN_CPR`, `OMAN_CIVIL_ID`, `JORDAN_NATIONAL_ID`, `LEBANON_NATIONAL_ID`;
+plus `AUSTRALIAN_MEDICARE` as the one queued improvement. `UAE_VAT_NUMBER` and
+`SAUDI_VAT_NUMBER` already required a country signal and tax label and were
+not changed.
+
+### Sources used (Session 6)
+
+- **Oman:** Royal Oman Police "Issuing Civil Status Card Service" (civil status
+  card; civil number) — https://www.rop.gov.om/english/e_id.aspx; Gov.om
+  "Update Civil Status Data" — https://gov.om/en/w/update-civil-status-data;
+  THEQA digital identity guide (digital civil ID) —
+  http://mtcit.gov.om/web/content/mtcit.content/1259/attachment?download=True.
+- **Qatar:** Hukoomi / Ministry of Interior "Qatari Documents Service for
+  Citizens (Passport – QID Card)" (Qatari ID; QID card) —
+  https://hukoomi.gov.qa/en/services/qatari-documents-service-for-citizens-passport-qid-card.
+- **Kuwait:** OECD "Information on Tax Identification Numbers — Kuwait"
+  (12-digit Civil ID issued by PACI) —
+  https://www.oecd.org/content/dam/oecd/en/topics/policy-issue-focus/aeoi/kuwait-tin.pdf;
+  Kuwait Government Online PACI Civil ID services —
+  https://e.gov.kw/sites/kgoenglish/Pages/eServices/PACI/CivilIDValidity.aspx
+  and
+  https://e.gov.kw/sites/kgoenglish/Pages/eServices/PACI/MOIUnifidNumberToCivilIDConversion.aspx.
+- **Bahrain:** Bahrain.bh "ID Card" (9-digit personal number; iGA) —
+  https://www.bahrain.bh/new/en/identity-idcard_en.html; iGA ID Card & Civil
+  Record Services (Central Population Register laws) —
+  https://iga.gov.bh/en/category/id-card-and-civil-record-services.
+- **Jordan:** Civil Status and Passports Department "Create National Number" —
+  https://www.cspd.gov.jo/EN/ListDetails/Services__Guide/45/16; CSPD FAQ
+  ("ID No." field on the smart ID card) —
+  https://www.cspd.gov.jo/EN/Modules/FAQ.
+- **Lebanon:** OMSAR "Unified National Number Project" (Law 241/2012 standard
+  identification number) —
+  https://omsar.gov.lb/projects/unified-national-number-project; World Bank
+  "Lebanon ID Diagnostic" (May 2024; NID card UIN, Decree 168/2017) —
+  https://documents1.worldbank.org/curated/en/099041124084029152/pdf/P180980-185775b1-ea26-4988-9979-2b163afb83a8.pdf.
+- **Saudi Arabia, UAE, Israel, Turkey:** official sources from Session 3
+  (NPHIES BV-00797/BV-00798; u.ae/ICP/DoH; OECD Israel TIN; Law 5490/NVİ/OECD
+  Türkiye TIN), as recorded above.
+- **Australia Medicare:** Australian Digital Health Agency, Healthcare
+  Identifiers Service Conformance Profile v5.1 (4 June 2026), DH-4289:2026,
+  Appendix E (format: eight digits, check digit, one-digit issue number; first
+  digit 2-6; weights 1,3,7,9,1,3,7,9 modulo 10; worked example `2123 45670 1`) —
+  https://implementer.digitalhealth.gov.au/resources/download/component/10738/136f9a95-4c24-4340-aab3-47a02efc81ba;
+  ADHA Medicare number namespace (10 or 11 characters: 8 digits, checksum,
+  issue number, optional IRN) —
+  https://implementer.digitalhealth.gov.au/namespaces/id/medicare-number/index.html;
+  Services Australia "Medicare cards" (issue number goes sequentially to 9 then
+  reverts to 1) —
+  http://operational.servicesaustralia.gov.au/public/Pages/your-health/011-44150000-01.html.
+
+### Why Australian Medicare was the one queued identifier
+
+- The register's remaining list names Australia Medicare/TFN and Singapore
+  NRIC checksum rules for an official-source check. Australian Medicare is a
+  high-volume health identifier and the existing validator ignored context
+  completely: any 10-digit number starting 2-6 with a matching check digit
+  matched anywhere in the government preset, with no label, and issue number 0
+  was accepted.
+- The evidence is solid: ADHA publishes the exact format, first-digit range and
+  check-digit algorithm (Appendix E v5.1, DH-4289:2026) and the namespace
+  definition; Services Australia publishes the issue-number 1-9 rule. The
+  existing checksum was already the ADHA rule, so the session added context
+  gating, issue-number validation, a shared validator and tests.
+- Alternatives rejected for insufficient current official rules: Vietnam CCCD
+  (Decree 137/2015 and Circular 59/2021 expired 1 July 2024; Law on
+  Identification 2023 Article 12 sets only a 12-digit number with no internal
+  layout, and the old province code table is not in the current decree);
+  Singapore NRIC (ICA does not publish the checksum formula; only the
+  letter-plus-seven-digits-plus-check-letter format/prefix is official, and the
+  existing checksum is community-derived); Philippines PhilSys PSN (12 random
+  digits, no published structure or checksum; UMID CRN has no published
+  checksum); Indonesia NPWP (resident individuals now use NIK, already covered
+  by `INDONESIA_NIK`; the 16-digit format for others is NIK or `0` plus the
+  old 15-digit number); Australia TFN (public ATO specification confirms 8/9
+  digits and an algorithm available on request but does not publish the
+  weights); Myanmar NRC (no accessible official code table found); Kazakhstan
+  IIN (current rules keep the official check digit but explicitly removed the
+  birth-date/sex linkage in 2013, so its date check is a separate defect
+  recorded below, not a new identifier to add).
+
+### Confirmed defects before the fix
+
+1. `OMAN_CIVIL_ID` accepted generic `national[- ]?id` and `civil[- ]?id`; the
+   Session 5 baseline showed `IRD number: 49091851` next to a "Thai national
+   ID" label was detected as `OMAN_CIVIL_ID` (1,000 detections). The `oman`
+   token also matched substrings such as "Roman", "Romanian" and "woman".
+2. Generic "national ID" also unlocked `UAE_EMIRATES_ID`, `SAUDI_NATIONAL_ID`,
+   `ISRAEL_ID`, `TURKEY_ID`, `QATAR_ID`, `KUWAIT_CIVIL_ID`, `BAHRAIN_CPR`,
+   `JORDAN_NATIONAL_ID` and `LEBANON_NATIONAL_ID`; `kingdom` unlocked Saudi
+   for "United Kingdom"; Qatar accepted generic "resident permit"; Oman
+   accepted generic "Civil ID".
+3. `KUWAIT_CIVIL_ID` keeps "Civil ID" because it is the published PACI/OECD
+   name; `cpr`, `qid` and other tokens were unbounded and could match inside
+   words.
+4. `AUSTRALIAN_MEDICARE` ignored context entirely, accepted issue number 0,
+   had an imprecise comment ("9 digits + 1 check digit") and had no tests.
+5. `tests/redaction-resource-limits.test.ts` timing assertions fail
+   intermittently under shared-VM load (evidence below).
+6. (Recorded, not fixed) `KAZAKHSTAN_IIN` still requires a birth-date-shaped
+   first six digits even though the current official rules (Ministry of
+   Internal Affairs Order No. 521 of 29 June 2023; Government Decree No. 853
+   of 2013) removed the link to personal data and state that a date mismatch
+   is not an error.
+
+### Changes delivered
+
+- `packages/core/src/patterns/international/middle-east.ts`: context hardening
+  for the ten non-VAT Middle East identifiers. Removed generic "national ID"
+  from all ten; removed "kingdom" (Saudi), "resident permit" (Qatar), "civil
+  ID" (Oman) and national-ID tokens. New contexts:
+  `UAE_EMIRATES_ID` `\buae\b|emirates|dubai|abu[- ]?dhabi`;
+  `SAUDI_NATIONAL_ID` `\bsaudi\b|\bksa\b|iqama|muqeem`;
+  `ISRAEL_ID` `\bisrael(?:i)?\b|teudat|zehut`;
+  `TURKEY_ID` `turkey|turkish|\btc\b|\bt\.c\.(?![\w.])|kimlik`;
+  `QATAR_ID` `\bqatar(?:i)?\b|\bqid\b|doha`;
+  `KUWAIT_CIVIL_ID` `\bkuwait(?:i)?\b|\bpaci\b|\bcivil[- ]?id\b` (published
+  name retained); `BAHRAIN_CPR`
+  `\bbahrain(?:i)?\b|\bcpr\b|central[- ]?population`;
+  `OMAN_CIVIL_ID`
+  `\boman(?:i)?\b|\bmuscat\b|civil[- ]?status|civil[- ]?number`;
+  `JORDAN_NATIONAL_ID` `\bjordan(?:ian)?\b|\bamman\b`;
+  `LEBANON_NATIONAL_ID` `\blebanon\b|\blebanese\b|\bbeirut\b`. Comments updated
+  with the official identifier names; VAT patterns unchanged.
+- `packages/core/src/validators/index.ts`: added
+  `validateAustralianMedicare` (10 digits, first digit 2-6, ADHA checksum
+  weights 1,3,7,9,1,3,7,9 modulo 10, issue number 1-9).
+- `packages/core/src/patterns/international.ts`: `AUSTRALIAN_MEDICARE` now uses
+  the validator and requires an Australia/AU or Medicare context; description
+  and comment corrected; import updated. (Conflict site with the pattern agent;
+  only the import line and Medicare block changed here.)
+- `packages/core/src/index.ts`: re-exported `validateAustralianMedicare`
+  (conflict site).
+- `packages/core/tests/middle-east-patterns.test.ts`: 144 -> 163 tests.
+  Generic-context rejection cases for all ten patterns, Oman substring cases
+  ("Romanian", "woman"), generic "Civil ID" rejection for Oman, Omani/Civil
+  Status/Civil number valid cases, the cross-country generic-label test
+  converted from `it.fails` to a passing test, and the Session 5 baseline
+  regression (IRD near-miss beside "Thai national ID" must not yield
+  `OMAN_CIVIL_ID`).
+- `packages/core/tests/asia-pacific-patterns.test.ts`: 206 -> 221 tests.
+  Australian Medicare block (ADHA worked example, synthetic value, wrong check
+  digit, wrong first digit, issue number 0, shape and context rejections,
+  longer-number guard, redaction, classification and resource near-miss).
+- `packages/core/tests/validators.test.ts`: 96 -> 98 tests;
+  `validateAustralianMedicare` valid and invalid cases.
+- `packages/core/tests/redaction-resource-limits.test.ts`: known-issue comment
+  only; thresholds and assertions unchanged.
+- `.changeset/harden-middle-east-context-and-australian-medicare.md`: patch
+  changeset for `@openredaction/core`.
+- `scripts/resource-baseline.mjs`: added `AUSTRALIAN_MEDICARE` fixture and
+  detector (27 -> 28 regional detectors); restored the Asia-Pacific near-miss
+  label "Thai national ID" and added a Medicare near-miss line (233,000 bytes);
+  added generic "National ID: 12345678" and "Civil ID: 12345678" lines to the
+  Middle East near-miss block (271,250 bytes).
+- `docs/RESEARCH_REGISTER.md`,
+  `docs/agent-handover/openredaction-testing-research.md`: this Session 6
+  record.
+
+### Test results
+
+- Targeted: `cd packages/core && bunx vitest run
+  tests/middle-east-patterns.test.ts tests/asia-pacific-patterns.test.ts
+  tests/validators.test.ts` -> 3 files, 482 passed (163 + 221 + 98).
+- Full core suite on the branch: 40 files, 2,763 passed, 35 expected fail
+  (2,798 total; +37 passed and -1 expected fail vs Session 5; 36 tests added
+  and one `it.fails` became a passing test). `redaction-resource-limits`
+  passed 31/31 in this run.
+- Core `bun run lint` (157 files), `bun run typecheck`, `bun run build` and both
+  attw checks passed.
+- Synthetic and published documentation examples only; no real personal data.
+
+### Integration check for the consolidated PR (scratch copy)
+
+- Steps:
+  1. `git worktree add --detach /tmp/or-integration-s6 HEAD` (HEAD `248e89a`);
+     copied the Session 6 working-tree changes into the scratch worktree and
+     committed them there as snapshot `d86d22f` on a detached HEAD. The real
+     working branch was not changed by this step.
+  2. `git merge --no-edit origin/main` -> "Already up to date." (`origin/main`
+     `85445e5` is an ancestor of the branch; main has not changed since Session
+     3).
+  3. `git merge --no-edit 6db0ef1` (pattern agent branch
+     `origin/freebuff/f90b48172fe920147d697392` fetched at `6db0ef1`, advanced
+     from `a567404` by the Dutch/Polish/Spanish, Italian/Bulgarian and India
+     batches plus audit fixes). Content conflicts occurred in:
+     `packages/core/src/index.ts` (validator export list, between
+     `validateEmiratesID` and `validateSouthAfricanID`: three insertion points
+     for their Dutch/French/German, Indian/Italian and Spanish/Polish exports)
+     and `packages/core/src/patterns/international.ts` (validator import block
+     and the insertion point where the Indian pattern block meets the updated
+     Australian Medicare comment). The keep-both resolution applied: sorted
+     union of both export lists, sorted union of both import lists, and the
+     Indian patterns retained above the updated Australian Medicare block.
+     `packages/core/src/validators/index.ts` and the `internationalPatterns`
+     list auto-merged. Merge commit in scratch: `737618a`.
+  4. `bun install --frozen-lockfile` in the scratch copy (832 packages).
+  5. `cd packages/core && bun run lint` -> 166 files checked, no fixes, exit 0.
+  6. `bun run typecheck` -> exit 0.
+  7. `bun run build` -> build complete, both attw checks "No problems found",
+     exit 0.
+  8. `bunx vitest run` -> first run 49 files: 48 passed, 1 failed
+     (`tests/redaction-resource-limits.test.ts > Detection patterns scan in
+     linear time > no pattern is super-linear on dots`: "EMAIL: 264ms" against
+     the 150 ms per-pattern limit), 3,711 passed, 35 expected fail (3,747
+     total). This is the known timing flake.
+  9. `bunx vitest run tests/redaction-resource-limits.test.ts` -> 31/31 passed.
+     Full suite retry -> 49 files passed, 3,712 passed, 35 expected fail
+     (3,747 total).
+- Result: the combined tree (Sessions 2-6 plus pattern-agent Europe/India)
+  passes core lint, typecheck, build and the full core suite. The only failure
+  was the documented wall-clock timing flake and it passed on isolated rerun
+  and full retry. No merged tree was pushed; no PR was opened. The scratch
+  worktree was removed after the check.
+
+### Known flaky timing tests (tests/redaction-resource-limits.test.ts)
+
+- Evidence:
+  - Session 5 (2026-12-25): `no pattern is super-linear on dots` recorded an
+    EMAIL dot scan of 170 ms against the 150 ms per-pattern limit; `scales
+    roughly linearly with input size` recorded ratios 10.21 and 10.82 against
+    the < 10 limit. The file passed 31/31 on isolated reruns; full core and the
+    root test passed on retry.
+  - Session 6 (2026-12-26): the combined-tree first full run failed
+    `no pattern is super-linear on dots` with "EMAIL: 264ms" (150 ms limit);
+    the same scratch file passed 31/31 isolated immediately after and in the
+    full-suite retry (49 files, 3,712 passed). On the branch the full core
+    suite passed and the file passed 31/31 (2.64 s).
+  - The tests use wall-clock limits (>150 ms per pattern on 40,000 `a.` pairs
+    and a time ratio <10 for 120k vs 30k hyphen input) on a shared VM; no
+    EMAIL or redaction code changed in Sessions 5-6.
+- Recording: a known-issue comment was added at the top of the test file;
+  thresholds and assertions are unchanged so coverage is not weakened. The
+  maintainer can judge whether to raise the per-pattern budget, measure process
+  CPU time or a control baseline, or keep retries. Recorded as maintainer
+  decision 7 (recommendation: keep coverage, consider CPU-time or
+  relative-to-control measurement in a follow-up; do not weaken tests).
+
+### Bounded baseline (scripts/resource-baseline.mjs)
+
+Two runs on the Session 6 branch build, 2026-12-26 (Node v24.22.1, heap 256 MiB,
+30,000 ms timeout per isolated case, true median of 2-3 runs).
+Reproduction: `(cd packages/core && bun run build) && node
+scripts/resource-baseline.mjs`. The script reports 28 regional detectors (8
+African, 12 Middle East, 8 Asia-Pacific) and five adversarial cases; `RECORD`
+is unchanged.
+
+| preset / run | 16 KiB | 64 KiB | 256 KiB | 1 MiB | exponent |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| default, Run 1 | 135.06 ms | 413.57 ms | 2,275.25 ms | timeout at 30 s | incomplete (3/4) |
+| default, Run 2 | 134.91 ms | 684.25 ms | 3,029.00 ms | timeout at 30 s | incomplete (3/4) |
+| government, Run 1 | 27.06 ms | 105.39 ms | 2,828.55 ms | timeout at 30 s | incomplete (3/4) |
+| government, Run 2 | 40.20 ms | 358.88 ms | 1,903.22 ms | timeout at 30 s | incomplete (3/4) |
+| all, Run 1 | 88.16 ms | 495.58 ms | 9,372.18 ms | timeout at 30 s | incomplete (3/4) |
+| all, Run 2 | 130.61 ms | 535.41 ms | timeout at 30 s | timeout at 30 s | incomplete (2/4) |
+
+- Both runs were much slower than Session 5 Run 2 (default 35.41 -> 13,872.19
+  ms, government 20.00 -> 11,314.19 ms) and every preset was incomplete, so no
+  exponent was computed; Run 2 timed out at `all` 256 KiB as well. The default
+  16 KiB median was 135 ms in both runs (Session 5: 35-66 ms), indicating large
+  shared-VM load variance. No speedup is claimed and no scaling remediation
+  was implemented (decision 5).
+- Peak RSS: Run 1 default 79.8 -> 115.3 MiB at 256 KiB, government 74.9 ->
+  109.4 MiB at 256 KiB, all 81.1 -> 125.3 MiB at 256 KiB; Run 2 default 83.3 ->
+  113.2 MiB at 256 KiB, government 75.0 -> 110.8 MiB at 256 KiB, all 82.0 ->
+  92.6 MiB at 64 KiB. Detection counts unchanged from Session 5.
+- **Detectors (500 labelled candidates each):** all 28 returned 500/500 in both
+  runs. Run 1 medians: African 22.30-75.77 ms, Middle East 19.63-75.82 ms,
+  Asia-Pacific 21.90-47.90 ms (`AUSTRALIAN_MEDICARE` 47.90 ms, 95.80 ms/1k,
+  72.8 MiB). Run 2 medians: African 21.04-139.81 ms (Kenya outlier), Middle
+  East 19.61-34.60 ms, Asia-Pacific 24.88-41.43 ms (`AUSTRALIAN_MEDICARE`
+  32.49 ms, 64.98 ms/1k, 72.1 MiB). Peak RSS 72.1-75.9 MiB.
+- **Adversarial (government, isolated):** Run 1: 1 MiB digit run 117.69 ms, 0;
+  2,500 near-miss pairs 116.78 ms, 0; 1 MiB letter run 75.45 ms, 0; Middle East
+  near-miss 1,250 repeats (271,250 bytes) 228.66 ms, 0; Asia-Pacific near-miss
+  1,000 repeats (233,000 bytes) 196.97 ms, 0; peak RSS 59.6-73.7 MiB. Run 2:
+  129.07, 63.75, 67.06, 176.92 and 86.70 ms respectively, all 0 detections;
+  peak RSS 59.5-73.6 MiB. The Asia-Pacific block now includes the restored
+  "Thai national ID" near-miss label and a Medicare near-miss line; the Middle
+  East block adds generic "National ID" and "Civil ID" 8-digit lines. Zero
+  detections confirms the generic-context fix.
+- **Failure behaviour:** oversized input blocked; error sanitized; redaction
+  removed the synthetic email. All true in both runs.
+- **Harness exit status 1:** Run 1 failed on default, government and all 1 MiB
+  ETIMEDOUT; Run 2 failed on default, government and all 1 MiB plus all 256 KiB
+  ETIMEDOUT. No exponent budget failures could be computed because the presets
+  were incomplete.
+
+### Pull request and coordination status
+
+- Main unchanged at `85445e5`; branch holds Sessions 2-6 on top of main and
+  four patch changesets (Africa, Middle East, Asia-Pacific, Session 6). No PR
+  opened; allocation used by merged #207; wait for 2026-12-28.
+- Pattern agent branch `origin/freebuff/f90b48172fe920147d697392` at `6db0ef1`
+  (unmerged, no PR) owns Europe and India; no pattern-agent file was edited in
+  Session 6. Integration check resolved the conflicts in the two shared files
+  (validator export list; validator imports and the India/Australian Medicare
+  insertion point) by keeping both sides. The generated pattern coverage register
+  does not list Session 3/5/6 patterns or Session 6 changes; do not edit it in
+  this batch.
+- Open agent-generated PRs: 0. #206 is the only open PR.
+
+### Compatibility and limitations (Session 6)
+
+- Middle East contexts now require a country-specific or published identifier
+  signal. "Kuwait Civil ID" keeps "Civil ID" because it is the published PACI
+  and OECD Kuwait TIN name; Oman requires Oman/Omani/Muscat or "Civil
+  Status"/"Civil number" wording. Records that label a Middle East ID only as
+  "national ID" (or Qatar "resident permit", Oman "Civil ID", Saudi "kingdom")
+  are no longer detected; this is the intended context-hardening trade-off.
+  Generic "national ID" remains in some non-Middle-East patterns (South
+  Africa, Egypt, Ghana, Philippines, Vietnam) and is out of this session's
+  scope; decision 3 still covers bare Cédula/DNI.
+- `TURKEY_ID` generic "national ID" was removed in Session 6; decision 2 is
+  recorded as implemented. Official English naming is still mixed (Law 5490
+  "Turkish Republic identity number", UNESCAP "TR Identity Number", OECD
+  "National Identity Number"); a record using only "National Identity Number"
+  without Turkey/Turkish/T.C./Kimlik is no longer detected.
+- Australian Medicare: enforces the ADHA format (first digit 2-6, checksum,
+  issue 1-9) and requires Australia/AU/Medicare context; the optional 11th
+  IRN is not captured and a number alone or under an unrelated label is not
+  detected. The check digit is an ADHA data-entry check, not proof of
+  issuance; "Medicare" is also a US programme name, though US Medicare cards
+  use alphanumeric MBIs rather than this 10-digit shape.
+- Middle East patterns remain opt-in via `categories: ["government"]` or
+  explicit `patterns`; default preset unchanged (111 patterns; Medicare also
+  remains opt-in). No new patterns added; counts unchanged (583 entries / 579
+  unique).
+
 ## Confirmed issues for future sessions
 
 - **South Africa (fixed on Session 2 branch, pending weekly PR):** Luhn check
@@ -1493,12 +1857,18 @@ validators are outside the assignment; recorded under Confirmed issues.
   digit; serial and final digit are not checked); `SOUTH_KOREAN_RRN` validates
   dates and sex/century digits 1-4 without the retired pre-2020 check digit
   because the last six digits are random since October 2020.
-- **Asia-Pacific remaining:** Australia, Singapore, the Philippines, Vietnam,
-  Myanmar and the Pacific/Central Asian patterns still lack dedicated cases;
-  several need checksum, date or context review (Australia Medicare/TFN and
-  Singapore NRIC checksum rules need an official-source check; Philippines
-  UMID and Vietnam CCCD have no published check digit in the pattern;
-  Indonesia NPWP shape and Myanmar NRC context remain). South Korea RRN
+- **Asia-Pacific remaining:** Australia TFN, Singapore, the Philippines,
+  Vietnam, Myanmar and the Pacific/Central Asian patterns still need official
+  checksum verification or dedicated tests. Session 6 fixed Australia Medicare
+  (ADHA format, issue number 1-9, context; see Session 6). Still open:
+  Australia TFN weights are not in the public ATO specification; Singapore
+  NRIC checksum is not published by ICA; Philippines UMID and PhilSys have no
+  published check digit/structure; Vietnam CCCD's current law (Law on
+  Identification 2023 Article 12) sets only 12 digits, and Decree 137/2015 /
+  Circular 59/2021 expired 1 July 2024; Indonesia NPWP for resident individuals
+  is NIK (already covered by `INDONESIA_NIK`), with `0` + old 15 digits for
+  others; Myanmar NRC code tables are not in an accessible official source;
+  Kazakhstan IIN's date check is obsolete (see below). South Korea RRN
   foreigner and overseas sex digits 5-8, Thailand's first-digit categories and
   Malaysia's serial/gender digit are documented open questions. India Aadhaar
   is covered; India PAN and other India patterns belong to the pattern agent
@@ -1506,27 +1876,49 @@ validators are outside the assignment; recorded under Confirmed issues.
 - **Resource scaling:** multi-pattern detection still scales superlinearly
   (Session 5 exponents 1.44 default and 1.52 government over 16 KiB to 1 MiB,
   above the 1.30 harness budget; `all` 1 MiB timed out at 30 s; Session 4 gave
-  1.44 / 1.49). The hotspot and indexed-lookup remediation proposal are in the
-  Session 2 baseline section; not implemented (decision 5).
+  1.44 / 1.49). Session 6 Run 1 and Run 2 timed out at 1 MiB for all presets
+  (Run 2 also at `all` 256 KiB), so no exponent could be computed; timings were
+  higher than Session 5 (default 16 KiB 135 ms in both runs vs 35-66 ms),
+  consistent with shared-VM load variance. The hotspot and indexed-lookup
+  remediation proposal are in the Session 2 baseline section; not implemented
+  (decision 5).
+- **Known flaky timing tests (`tests/redaction-resource-limits.test.ts`):**
+  Session 5 saw `no pattern is super-linear on dots` ("EMAIL: 170ms" vs
+  150 ms) and ratio 10.21 / 10.82 vs < 10; the combined-tree Session 6
+  integration first run saw "EMAIL: 264ms" vs 150 ms. Each time the file
+  passed 31/31 isolated and passed in the full-suite retry. Thresholds and
+  assertions are unchanged; a known-issue comment records the evidence.
+  Maintainer decision 7 asks how to make the timing checks stable without
+  weakening coverage.
 - **Generic labels:** `"Peru DNI: 12345678"` is classified as `ARGENTINA_DNI`
   because both validators accept generic "DNI" context and Argentina runs
-  first. Need country signals or precedence rules.
-- **Middle East context residual:** generic "national ID" remains in the
-  Saudi, UAE, Israel and Turkey contexts. Checksums reject many wrong-country
-  values, but a checksum-valid value next to another country's "national ID"
-  label can still be claimed by the higher-priority pattern. Recommendation
-  recorded for the maintainer; no change in Session 3 except the `tc` boundary
-  fix.
+  first. Need country signals or precedence rules. Middle East generic
+  "national ID" was removed from all ten Middle East identifiers in Session 6;
+  non-Middle-East patterns (South Africa, Egypt, Ghana, Philippines, Vietnam)
+  still accept generic "national ID" and remain out of Session 6 scope.
+- **Middle East context residual (fixed in Session 6, pending PR):** generic
+  "national ID" was removed from all ten Middle East identifier contexts (UAE,
+  Saudi, Israel, Turkey, Qatar, Kuwait, Bahrain, Oman, Jordan, Lebanon);
+  "kingdom" (Saudi), "resident permit" (Qatar) and "civil ID" (Oman) were
+  removed; `oman`/`qatar`/`cpr`/`qid` and other tokens are bounded; Oman
+  requires Oman/Omani/Muscat or "Civil Status"/"Civil number"; Kuwait keeps
+  "Civil ID" as the published PACI/OECD name. The Session 5 regression (IRD
+  number next to "Thai national ID" yielding `OMAN_CIVIL_ID`) is now a passing
+  regression test. See Session 6 above.
 - **Kuwait Civil ID:** the comment describes a check digit (C), but no
   official algorithm was researched or enforced; the pattern remains
-  shape/date/context only.
+  shape/date/context only (Session 6 retained "Civil ID" context because it is
+  the published name).
 - **UAE trade licence:** no national format exists; no pattern was added.
 - **Other Gulf patterns:** Qatar, Bahrain, Oman, Jordan and Lebanon remain
-  shape/date/context only; checksum research was not part of Session 3. The
-  Session 5 baseline showed `OMAN_CIVIL_ID` matches any 8-digit number within
-  50 characters of generic "national ID" (for example an IRD number next to a
-  Thai national ID label), so explicit Oman label context is needed in a future
-  context-hardening pass.
+  shape/date/context only; Session 6 hardened their context tokens. Official
+  checksum research for these identifiers remains open.
+- **Kazakhstan IIN:** current official rules (Ministry of Internal Affairs
+  Order No. 521 of 29 June 2023; Government Decree No. 853 of 2013) keep the
+  12-digit format and check digit but explicitly removed the birth-date and
+  sex linkage; a date mismatch is not an error. `KAZAKHSTAN_IIN` still requires
+  a birth-date-shaped first six digits and has no tests; fix and tests need a
+  separate batch.
 
 ## Documentation discrepancies
 
@@ -1541,42 +1933,51 @@ validators are outside the assignment; recorded under Confirmed issues.
 - Pattern comments/descriptions contradicted implementation for South Africa,
   Israel, Turkey, India (Aadhaar), New Zealand IRD and Japan My Number; South
   Africa (Session 2), Aadhaar (merged PR #208), Israel/Turkey/Saudi Arabia
-  (Session 3), New Zealand IRD / Japan My Number (Session 4) and Thailand /
-  Malaysia / South Korea RRN (Session 5) are corrected. Remaining: Kuwait's
-  comment still mentions a check digit that is not enforced. No README or site
-  docs edits were made in Sessions 2-5.
+  (Session 3),   New Zealand IRD / Japan My Number (Session 4), Thailand / Malaysia /
+  South Korea RRN (Session 5) and Australian Medicare (Session 6) are
+  corrected. Remaining: Kuwait's comment still mentions a check digit that is
+  not enforced. No README or site docs edits were made in Sessions 2-6.
 
 ## Outstanding maintainer decisions
 
 1. Enforce the unofficial Venezuelan RIF mod-11 check digit, or keep format
    validation only? (Risk: rejecting exceptional issued RIFs.)
-2. `TURKEY_ID` context: the recommendation is to keep generic "national ID"
-   because official English naming is mixed and the checksum now filters most
-   collisions. Confirm keep, or ask for removal in a follow-up (with a review
-   of generic "national ID" in the Saudi, UAE and Israel contexts). The
-   Session 3 assignment already authorized replacing the old Middle East
-   fixtures and enforcing checksums.
+2. `TURKEY_ID` context: **implemented in Session 6** — the Session 6
+   assignment authorised a Middle East context pass, so generic "national ID"
+   was removed from `TURKEY_ID` and the other nine Middle East identifier
+   contexts, and the expected-fail guard became a passing test. Confirm or ask
+   to revert. (The Session 3 assignment already authorized replacing the old
+   Middle East fixtures and enforcing checksums.)
 3. Should ambiguous bare labels (Cédula, DNI) require a country name, or stay
    order-dependent?
 4. Should README/docs explain that international patterns are opt-in and list
    validated identifier families?
 5. Approve the indexed overlap-lookup remediation for the resource-scaling
    defect, and confirm whether it belongs in the consolidated PR for the week
-   of 2026-12-28 or a later batch.
+   of 2026-12-28 or a later batch. Session 6 baseline runs remain incomplete
+   (timeouts at 1 MiB; Run 2 also at `all` 256 KiB); no remediation implemented.
 6. Keep `JAPANESE_CORPORATE_NUMBER` (a public business identifier published
    freely by the National Tax Agency) in the opt-in international/government
    patterns, or exclude public business identifiers from PII detection?
+7. Timing tests in `tests/redaction-resource-limits.test.ts` fail intermittently
+   on the shared VM (EMAIL dot scan 170 ms / 264 ms vs 150 ms; ratio 10.21 /
+   10.82 vs < 10; always passed isolated and on retry). Should the maintainer
+   keep the current wall-clock thresholds, raise the per-pattern budget, or
+   switch to process CPU time / a control baseline? Thresholds and coverage
+   were not changed in Session 6.
 
 ## Security findings
 
-- No confirmed exploitable vulnerability in Sessions 2-5. No public GitHub
-  security advisories were found in the Session 1 check. Session 3, Session 4
-  and Session 5 regexes are bounded literal/digit patterns (with fixed or
-  short lookarounds for number boundaries) and the new validators are linear;
-  no catastrophic backtracking or unbounded allocation was found in review or
-  in the bounded baseline. The Session 5 adversarial block exposed a
+- No confirmed exploitable vulnerability in Sessions 2-6. No public GitHub
+  security advisories were found in the Session 1 check. Session 3, Session 4,
+  Session 5 and Session 6 regexes are bounded literal/digit patterns (with
+  fixed or short lookarounds for number boundaries) and the new validators are
+  linear; no catastrophic backtracking or unbounded allocation was found in
+  review or in the bounded baseline. The Session 5 adversarial block exposed a
   pre-existing generic-context false positive in `OMAN_CIVIL_ID` (not a security
-  issue; recorded under Confirmed issues).
+  issue; fixed in Session 6, and the near-miss blocks now return 0 detections).
+  The Session 6 timing failures are a test-environment flake, not a security
+  finding.
 - Security triage of the resource-scaling finding: classified as a
   performance/resource defect, not a vulnerability. Input size is bounded by
   `maxInputSize` (10 MiB default), per-execution regex timeouts and per-pattern
@@ -1590,33 +1991,37 @@ validators are outside the assignment; recorded under Confirmed issues.
 ## Next research priorities
 
 1. Weekly contribution: keep the Session 2 Africa, Session 3 Middle East,
-   Session 4 Asia-Pacific and Session 5 Asia-Pacific remainder batches ready
-   for one consolidated PR in the week of `2026-12-28` (no PR before then).
-   Main is clean (`git merge-tree` exit 0); reconcile the two forecast content
-   conflicts with the pattern agent branch (`index.ts` export list and
-   `international.ts` import block) by keeping both sides, then rerun lint,
-   typecheck, tests and the baseline.
+   Session 4 Asia-Pacific, Session 5 Asia-Pacific remainder and Session 6
+   Middle East context/Australian Medicare batches ready for one consolidated
+   PR in the week of `2026-12-28` (no PR before then). The Session 6 scratch
+   integration check passed all required checks with the pattern agent branch
+   at `6db0ef1`; recheck the branch head and rerun the integration check before
+   opening the PR if either branch moves.
 2. Resource-scaling remediation: approve and implement the indexed overlap
    lookup, add regression coverage, and rerun the bounded baseline; target
    near-linear scaling and the `all` 1 MiB case under 30 seconds (Session 5
-   exponents 1.44 / 1.52; still over budget).
-3. Middle East follow-up if the maintainer approves: generic "national ID"
-   context hardening for Saudi, UAE, Israel and Turkey; Kuwait Civil ID
-   check-digit research; recheck whether official Saudi/UAE/Israel
-   check-digit texts are published; any official UAE trade licence format.
-4. Asia-Pacific remaining: verify/complete checksums, dates and context for
-   the other regional patterns (Australia Medicare/TFN and Singapore NRIC
-   official checksum rules, Indonesia NPWP shape, Philippines UMID, Vietnam
-   CCCD, Myanmar NRC, Pacific/Central Asia) and add tests. Open questions from
-   Session 5: South Korea RRN foreigner/overseas sex digits 5-8, Thailand
-   first-digit categories, Malaysia serial/gender digit. India Aadhaar is
-   complete in merged PR #208; India PAN and other India patterns belong to the
-   pattern agent's unmerged branch.
+   exponents 1.44 / 1.52; Session 6 runs both incomplete with 1 MiB timeouts).
+3. Middle East follow-up: Kuwait Civil ID check-digit research; recheck whether
+   official Saudi/UAE/Israel check-digit texts are published; official
+   checksum research for Qatar, Bahrain, Oman, Jordan and Lebanon; any official
+   UAE trade licence format. Generic "national ID" context hardening is done
+   (Session 6).
+4. Asia-Pacific remaining: verify/complete checksums, dates and context for the
+   other regional patterns (Australia TFN, Singapore NRIC, Philippines UMID,
+   Vietnam CCCD, Myanmar NRC, Pacific/Central Asia) and fix `KAZAKHSTAN_IIN`'s
+   obsolete date requirement in a separate batch. Open questions from Session
+   5: South Korea RRN foreigner/overseas sex digits 5-8, Thailand first-digit
+   categories, Malaysia serial/gender digit. India Aadhaar is complete in
+   merged PR #208; India PAN and other India patterns belong to the pattern
+   agent's unmerged branch.
 5. Cross-country generic context: "Peru DNI" vs "Argentina DNI", generic
-   "Cédula" and generic "national ID"; decide disambiguation approach.
+   "Cédula", and generic "national ID" in non-Middle-East patterns; decide
+   disambiguation approach.
 6. Adversarial testing: Unicode normalization, fullwidth digits, zero-width
    characters, unusual whitespace, nested/overlapping entities, large inputs.
-7. Docs accuracy: pattern counts, opt-in categories, validation limitations.
+7. Flaky timing tests: maintainer decision 7 on wall-clock thresholds in
+   `tests/redaction-resource-limits.test.ts`.
+8. Docs accuracy: pattern counts, opt-in categories, validation limitations.
 
 ## Completed research areas
 
@@ -1685,3 +2090,31 @@ validators are outside the assignment; recorded under Confirmed issues.
   branch at `a567404` conflicts limited to `packages/core/src/index.ts` export
   list and `packages/core/src/patterns/international.ts` import block;
   `validators/index.ts` and pattern list auto-merge (2026-12-25).
+- Middle East context pass and Australian Medicare hardening completed on
+  branch (Session 6, 2026-12-26): all ten non-VAT Middle East identifier
+  contexts hardened (generic "national ID" removed; Oman, Qatar, Saudi
+  over-broad tokens removed; word-boundary tokens added), `OMAN_CIVIL_ID`
+  baseline false positive converted to a passing regression test,
+  `AUSTRALIAN_MEDICARE` given ADHA v5.1 format/issue-number validation and
+  context gating with 15 tests, 3 new validator tests and extended baseline
+  fixtures (28 regional detectors, five adversarial cases); 40 core files,
+  2,763 passed, 35 expected fail; lint, typecheck and build passed.
+- Flaky timing tests in `tests/redaction-resource-limits.test.ts` recorded as a
+  known issue with Session 5 and Session 6 evidence (EMAIL dot scan 170 ms /
+  264 ms vs 150 ms; ratio 10.21 / 10.82 vs < 10; passed isolated and on retry);
+  thresholds unchanged, maintainer decision 7 added (2026-12-26).
+- Integration check for the consolidated PR completed in a scratch worktree:
+  merged Session 6 snapshot `d86d22f` with `origin/main` (already up to date)
+  and pattern agent branch `6db0ef1`; keep-both resolution in
+  `packages/core/src/index.ts` (validator export list) and
+  `packages/core/src/patterns/international.ts` (validator imports; Indian
+  block beside the updated Australian Medicare comment); combined tree merged as
+  `737618a`; core lint (166 files), typecheck, build (attw OK) passed; core
+  suite 49 files, first run 3,711 passed + 1 timing flake, isolated rerun 31/31,
+  full retry 3,712 passed and 35 expected fail (3,747 total); no merged tree
+  pushed and no PR opened (2026-12-26).
+- Bounded baseline rerun twice (Session 6, 2026-12-26): both runs exit 1 with
+  timeouts at 1 MiB for all presets (Run 2 also `all` 256 KiB), no exponents
+  computed, all 28 regional detectors 500/500 and all five adversarial cases 0
+  detections; slower than Session 5 under shared-VM load; no remediation
+  implemented (decision 5).

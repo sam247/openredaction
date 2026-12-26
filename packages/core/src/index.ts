@@ -228,6 +228,7 @@ export {
 export {
   validateAadhaar,
   validateArgentinaCUIT,
+  validateAustralianMedicare,
   validateAustralianTFN,
   validateCanadianSIN,
   validateColombiaNIT,

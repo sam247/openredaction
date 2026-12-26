@@ -4,6 +4,7 @@ import {
   IBAN_LENGTHS,
   validateAadhaar,
   validateArgentinaCUIT,
+  validateAustralianMedicare,
   validateAustralianTFN,
   validateCanadianSIN,
   validateColombiaNIT,
@@ -261,6 +262,26 @@ describe("Validators", () => {
       expect(validateCanadianSIN("123456789")).toBe(false);
       expect(validateCanadianSIN("000000000")).toBe(false);
       expect(validateCanadianSIN("12345")).toBe(false);
+    });
+  });
+
+  describe("validateAustralianMedicare", () => {
+    it("validates the ADHA Appendix E example and synthetic check digits", () => {
+      expect(validateAustralianMedicare("2123 45670 1")).toBe(true);
+      expect(validateAustralianMedicare("2123456701")).toBe(true);
+      expect(validateAustralianMedicare("6123 45124 1")).toBe(true);
+      expect(validateAustralianMedicare("6123451241")).toBe(true);
+    });
+
+    it("rejects wrong check digits, first digits, issue numbers and shapes", () => {
+      expect(validateAustralianMedicare("2123 45671 1")).toBe(false);
+      expect(validateAustralianMedicare("2123456711")).toBe(false);
+      expect(validateAustralianMedicare("1123 45670 1")).toBe(false);
+      expect(validateAustralianMedicare("7123 45670 1")).toBe(false);
+      expect(validateAustralianMedicare("2123 45670 0")).toBe(false);
+      expect(validateAustralianMedicare("2123 45670")).toBe(false);
+      expect(validateAustralianMedicare("21234567012")).toBe(false);
+      expect(validateAustralianMedicare("2123 4567A 1")).toBe(false);
     });
   });
 

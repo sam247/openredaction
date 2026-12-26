@@ -32,10 +32,9 @@ export const UAE_EMIRATES_ID: PIIPattern = {
       return false;
     }
 
-    // Context validation for better accuracy
-    return /uae|emirates|dubai|abu[- ]?dhabi|national[- ]?id|emirates[- ]?id/i.test(
-      context,
-    );
+    // Context requires a UAE signal. Generic "national ID" is rejected so
+    // another country's label cannot claim an Emirates ID (Session 6).
+    return /\buae\b|emirates|dubai|abu[- ]?dhabi/i.test(context);
   },
 };
 
@@ -87,8 +86,9 @@ export const SAUDI_NATIONAL_ID: PIIPattern = {
       return false;
     }
 
-    // Context validation
-    return /saudi|ksa|kingdom|iqama|national[- ]?id|muqeem/i.test(context);
+    // Context requires a Saudi signal. Generic "national ID" and "kingdom"
+    // (which matches "United Kingdom") are rejected (Session 6).
+    return /\bsaudi\b|\bksa\b|iqama|muqeem/i.test(context);
   },
 };
 
@@ -136,8 +136,9 @@ export const ISRAEL_ID: PIIPattern = {
       return false;
     }
 
-    // Context validation for better accuracy
-    return /israel|teudat|zehut|israeli|national[- ]?id/i.test(context);
+    // Context requires an Israel or Teudat Zehut signal; generic
+    // "national ID" is rejected (Session 6).
+    return /\bisrael(?:i)?\b|teudat|zehut/i.test(context);
   },
 };
 
@@ -145,8 +146,9 @@ export const ISRAEL_ID: PIIPattern = {
  * Turkey TC Kimlik No (Turkish ID Number)
  * Format: 11 digits with the official two check digits; first digit is 1-9.
  * Civil Registration Services Law No. 5490; NVİ. Example: 12345678950
- * Generic "national ID" context is retained pending maintainer decision;
- * official English naming is mixed (see RESEARCH_REGISTER.md, Session 3).
+ * Context requires Turkey/Turkish, T.C./TC or Kimlik wording. Generic
+ * "national ID" is rejected (Session 6 context hardening, closing the
+ * Session 3 decision; see RESEARCH_REGISTER.md).
  */
 export const TURKEY_ID: PIIPattern = {
   type: "TURKEY_ID",
@@ -160,18 +162,17 @@ export const TURKEY_ID: PIIPattern = {
       return false;
     }
 
-    // Context validation for better accuracy. `tc` must be a whole word so
-    // words such as "match" and "watch" do not unlock the pattern, and the
-    // `T.C.` abbreviation must not match domain prefixes such as `t.com`.
-    return /turkey|turkish|\btc\b|\bt\.c\.(?![\w.])|kimlik|national[- ]?id/i.test(
-      context,
-    );
+    // Context requires a Turkish signal. `tc` must be a whole word so words
+    // such as "match" and "watch" do not unlock the pattern, and the `T.C.`
+    // abbreviation must not match domain prefixes such as `t.com`.
+    return /turkey|turkish|\btc\b|\bt\.c\.(?![\w.])|kimlik/i.test(context);
   },
 };
 
 /**
  * Qatar ID (QID)
  * Format: 11 digits
+ * Official QID card name (Ministry of Interior / Hukoomi).
  * Example: 12345678901
  */
 export const QATAR_ID: PIIPattern = {
@@ -184,8 +185,9 @@ export const QATAR_ID: PIIPattern = {
   validator: (value: string, context: string) => {
     if (value.length !== 11) return false;
 
-    // Context validation required to avoid false positives
-    return /qatar|qid|doha|national[- ]?id|resident[- ]?permit/i.test(context);
+    // Context requires a Qatar/Qatari, QID or Doha signal. Generic
+    // "national ID" and "resident permit" are rejected (Session 6).
+    return /\bqatar(?:i)?\b|\bqid\b|doha/i.test(context);
   },
 };
 
@@ -193,6 +195,7 @@ export const QATAR_ID: PIIPattern = {
  * Kuwait Civil ID
  * Format: 12 digits (YYMMDDSSSSC)
  * YY: Birth year, MM: Month, DD: Day, SSSS: Serial, C: Check digit
+ * Official PACI Civil ID number (OECD Kuwait TIN: 12-digit Civil ID).
  * Example: 290101112345
  */
 export const KUWAIT_CIVIL_ID: PIIPattern = {
@@ -205,8 +208,9 @@ export const KUWAIT_CIVIL_ID: PIIPattern = {
   validator: (value: string, context: string) => {
     if (value.length !== 12) return false;
 
-    // Context validation required
-    if (!/kuwait|civil[- ]?id|national[- ]?id/i.test(context)) {
+    // Context requires Kuwait/Kuwaiti, PACI or the published name "Civil ID".
+    // Generic "national ID" is rejected (Session 6).
+    if (!/\bkuwait(?:i)?\b|\bpaci\b|\bcivil[- ]?id\b/i.test(context)) {
       return false;
     }
 
@@ -225,6 +229,7 @@ export const KUWAIT_CIVIL_ID: PIIPattern = {
  * Bahrain CPR (Central Population Register)
  * Format: 9 digits (YYMMDDXXX)
  * YY: Birth year (e.g., 85 for 1985), MM: Month, DD: Day, XXX: Serial
+ * Official 9-digit personal number on the Bahrain ID card (bahrain.bh).
  * Example: 850101123
  */
 export const BAHRAIN_CPR: PIIPattern = {
@@ -237,8 +242,9 @@ export const BAHRAIN_CPR: PIIPattern = {
   validator: (value: string, context: string) => {
     if (value.length !== 9) return false;
 
-    // Context validation required
-    if (!/bahrain|cpr|central[- ]?population|national[- ]?id/i.test(context)) {
+    // Context requires Bahrain/Bahraini, CPR or Central Population Register.
+    // Generic "national ID" is rejected (Session 6).
+    if (!/\bbahrain(?:i)?\b|\bcpr\b|central[- ]?population/i.test(context)) {
       return false;
     }
 
@@ -256,6 +262,9 @@ export const BAHRAIN_CPR: PIIPattern = {
 /**
  * Oman Civil ID
  * Format: 8 digits
+ * Official Royal Oman Police "Civil Status Card" and "civil number"
+ * (rop.gov.om); context requires Oman/Omani, Muscat or Civil Status/Civil
+ * number wording.
  * Example: 12345678
  */
 export const OMAN_CIVIL_ID: PIIPattern = {
@@ -268,14 +277,19 @@ export const OMAN_CIVIL_ID: PIIPattern = {
   validator: (value: string, context: string) => {
     if (value.length !== 8) return false;
 
-    // Context validation required for 8-digit number
-    return /oman|muscat|civil[- ]?id|national[- ]?id/i.test(context);
+    // Context requires an Oman signal (Oman/Omani/Muscat) or the published
+    // "Civil Status"/"Civil number" wording. Generic "national ID", "Civil ID"
+    // and substrings such as "Roman" or "woman" are rejected (Session 6).
+    return /\boman(?:i)?\b|\bmuscat\b|civil[- ]?status|civil[- ]?number/i.test(
+      context,
+    );
   },
 };
 
 /**
  * Jordan National ID
  * Format: 10 digits
+ * Official Civil Status and Passports Department national number.
  * Example: 1234567890
  */
 export const JORDAN_NATIONAL_ID: PIIPattern = {
@@ -288,14 +302,17 @@ export const JORDAN_NATIONAL_ID: PIIPattern = {
   validator: (value: string, context: string) => {
     if (value.length !== 10) return false;
 
-    // Context validation required
-    return /jordan|amman|national[- ]?id|jordanian/i.test(context);
+    // Context requires Jordan/Jordanian or Amman; generic "national ID" is
+    // rejected (Session 6).
+    return /\bjordan(?:ian)?\b|\bamman\b/i.test(context);
   },
 };
 
 /**
  * Lebanon National ID
  * Format: 7-8 digits
+ * Official national ID card unique identification number (UIN; Law 241/2012,
+ * Decree 168/2017).
  * Example: 1234567
  */
 export const LEBANON_NATIONAL_ID: PIIPattern = {
@@ -309,8 +326,9 @@ export const LEBANON_NATIONAL_ID: PIIPattern = {
     const length = value.length;
     if (length !== 7 && length !== 8) return false;
 
-    // Context validation required
-    return /lebanon|lebanese|beirut|national[- ]?id/i.test(context);
+    // Context requires Lebanon/Lebanese or Beirut; generic "national ID" is
+    // rejected (Session 6).
+    return /\blebanon\b|\blebanese\b|\bbeirut\b/i.test(context);
   },
 };
 

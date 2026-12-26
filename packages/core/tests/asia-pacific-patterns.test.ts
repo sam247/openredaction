@@ -3,7 +3,7 @@
  *
  * Every value is synthetic or an official documentation example. Check digits,
  * shapes, dates and contexts follow the rules recorded in
- * docs/RESEARCH_REGISTER.md (Sessions 4 and 5).
+ * docs/RESEARCH_REGISTER.md (Sessions 4, 5 and 6).
  */
 
 import { describe, expect, it } from "vitest";
@@ -480,6 +480,50 @@ describe("Asia-Pacific ID detection", () => {
     });
   });
 
+  describe("Australian Medicare card number", () => {
+    const detector = new OpenRedaction({ patterns: ["AUSTRALIAN_MEDICARE"] });
+
+    it.each([
+      // ADHA Appendix E worked example (check digit 0, issue number 1).
+      ["Medicare number: 2123 45670 1", "2123 45670 1"],
+      ["Australian Medicare card: 2123456701", "2123456701"],
+      // Synthetic card 61234512 with check digit 4 and issue number 1.
+      ["Medicare card number: 6123 45124 1", "6123 45124 1"],
+      ["AU Medicare: 6123451241", "6123451241"],
+    ])("detects valid %s", async (text, value) => {
+      expect(await detectAll(detector, text)).toEqual([
+        ["AUSTRALIAN_MEDICARE", value],
+      ]);
+    });
+
+    it.each([
+      ["wrong check digit", "Medicare number: 2123 45671 1"],
+      ["wrong check digit compact", "Medicare number: 2123456711"],
+      ["first digit 1", "Medicare number: 1123 45670 1"],
+      ["first digit 7", "Medicare number: 7123 45670 1"],
+      ["issue number 0", "Medicare number: 2123 45670 0"],
+      ["9 digits", "Medicare number: 2123 45670"],
+      ["11 digits", "Medicare number: 21234567012"],
+      ["missing context", "2123 45670 1"],
+      ["unrelated context", "Phone: 2123 45670 1"],
+    ])("rejects %s", async (_reason, text) => {
+      expect(await detectTypes(detector, text)).not.toContain(
+        "AUSTRALIAN_MEDICARE",
+      );
+    });
+
+    it("does not match inside a longer number", async () => {
+      expect(
+        await detectTypes(detector, "Medicare number: 212345670199"),
+      ).not.toContain("AUSTRALIAN_MEDICARE");
+    });
+
+    it("redacts the detected value", async () => {
+      const result = await detector.detect("Medicare number: 2123 45670 1");
+      expect(result.redacted).not.toContain("2123 45670 1");
+    });
+  });
+
   describe("Classification and integration", () => {
     it("classifies each labelled Asia-Pacific identifier with the right type", async () => {
       const government = new OpenRedaction({ categories: ["government"] });
@@ -489,6 +533,7 @@ describe("Asia-Pacific ID detection", () => {
       const text = [
         "My Number: 123456789018",
         "Corporate Number: 8700110005901",
+        "Medicare number: 2123 45670 1",
         "IRD number: 49091850",
         "Indonesia NIK: 3101011505980001",
         "Thai national ID: 3-1006-02602-43-6",
@@ -503,6 +548,7 @@ describe("Asia-Pacific ID detection", () => {
         "JAPANESE_CORPORATE_NUMBER",
         "8700110005901",
       ]);
+      expect(found).toContainEqual(["AUSTRALIAN_MEDICARE", "2123 45670 1"]);
       expect(found).toContainEqual(["NEW_ZEALAND_IRD", "49091850"]);
       expect(found).toContainEqual(["INDONESIA_NIK", "3101011505980001"]);
       expect(found).toContainEqual([
@@ -549,6 +595,7 @@ describe("Asia-Pacific ID detection", () => {
         patterns: [
           "JAPANESE_MY_NUMBER",
           "JAPANESE_CORPORATE_NUMBER",
+          "AUSTRALIAN_MEDICARE",
           "NEW_ZEALAND_IRD",
           "INDONESIA_NIK",
           "THAILAND_NATIONAL_ID",
@@ -559,6 +606,7 @@ describe("Asia-Pacific ID detection", () => {
       const nearMisses =
         "My Number: 123456789010\n".repeat(150) +
         "Corporate Number: 8700110005902\n".repeat(150) +
+        "Medicare number: 2123 45671 1\n".repeat(150) +
         "IRD number: 49091851\n".repeat(150) +
         "Indonesia NIK: 4101011505980001\n".repeat(150) +
         "Thai national ID: 3-1006-02602-43-7\n".repeat(150) +
