@@ -162,10 +162,14 @@ export const TURKEY_ID: PIIPattern = {
       return false;
     }
 
-    // Context requires a Turkish signal. `tc` must be a whole word so words
+    // Context requires a Turkish signal: country names (Turkey, Turkish,
+    // Türkiye/Turkiye), the TR country code (UNESCAP "TR Identity Number"),
+    // whole-word `tc` or `tr`, or `kimlik`. `tc` must be a whole word so words
     // such as "match" and "watch" do not unlock the pattern, and the `T.C.`
     // abbreviation must not match domain prefixes such as `t.com`.
-    return /turkey|turkish|\btc\b|\bt\.c\.(?![\w.])|kimlik/i.test(context);
+    return /turkey|turkish|t[uü]rkiye|\btr\b|\btc\b|\bt\.c\.(?![\w.])|kimlik/i.test(
+      context,
+    );
   },
 };
 

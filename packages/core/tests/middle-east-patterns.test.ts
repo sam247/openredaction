@@ -243,6 +243,9 @@ describe("Middle East ID detection", () => {
       ["Turkish ID: 99999999990", "99999999990"],
       ["Kimlik number: 12345678028", "12345678028"],
       ["Turkish Republic identity number: 12345678950", "12345678950"],
+      ["TR Identity Number: 12345678950", "12345678950"],
+      ["Türkiye national ID: 12345678950", "12345678950"],
+      ["Republic of Türkiye identity number: 12345678950", "12345678950"],
     ])("detects valid %s", async (text, value) => {
       expect(await detectAll(detector, text)).toEqual([["TURKEY_ID", value]]);
     });
@@ -258,6 +261,7 @@ describe("Middle East ID detection", () => {
       ["generic national ID label", "National ID: 12345678950"],
       ["'tc' inside 'Match'", "Match score: 12345678950"],
       ["'tc' inside 'Watch'", "Watch list: 12345678950"],
+      ["'tr' inside 'Transaction'", "Transaction: 12345678950"],
       ["domain t.com", "Visit t.com reference 12345678950"],
       ["domain t.cx", "Visit t.cx reference 12345678950"],
       ["domain t.co.uk", "Mail t.co.uk reference 12345678950"],

@@ -355,12 +355,13 @@ export const INDIAN_AADHAAR: PIIPattern = {
  * Appendix E). The check digit is the sum of the first eight digits weighted
  * 1, 3, 7, 9, 1, 3, 7, 9 modulo 10; the first digit is 2-6 and the issue
  * number is 1-9 (Services Australia). Context requires Australia/AU or
- * Medicare. The optional 11th individual reference number (IRN) is not
- * captured.
+ * Medicare. Accepts compact digits or the printed 4-5-1 single ASCII-space
+ * grouping; tabs, newlines, double spaces and partial grouping are rejected.
+ * The optional 11th individual reference number (IRN) is not captured.
  */
 export const AUSTRALIAN_MEDICARE: PIIPattern = {
   type: "AUSTRALIAN_MEDICARE",
-  regex: /\b([2-6]\d{3}\s?\d{5}\s?\d)\b/g,
+  regex: /\b([2-6]\d{9}|[2-6]\d{3} \d{5} \d)\b/g,
   placeholder: "[AU_MEDICARE_{n}]",
   priority: 90,
   severity: "high",

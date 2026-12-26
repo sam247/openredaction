@@ -39,9 +39,11 @@ proposed fixes, and next priorities. Update it at the end of each session.
 - **Detection safety controls:** `safeExec` timeout (default 100 ms), pattern
   match cap (10,000 per pattern), `maxInputSize` (10 MiB), custom-pattern regex
   validation, false-positive filter, confidence threshold 0.5, whitelist.
-- **Test suites:** 40 core Vitest files after Session 6 (2,763 passed, 35
-  expected fail; the one Middle East expected-fail guard became a passing
-  test). False-positive baselines:
+- **Test suites:** 40 core Vitest files after Session 6 (2,772 passed, 35
+  expected fail when the wall-clock timing checks pass; 45 tests added since
+  Session 5 and the one Middle East expected-fail guard became a passing test;
+  `redaction-resource-limits.test.ts` timing checks can fail on a loaded VM —
+  see known issue). False-positive baselines:
   `technical-false-positives.test.ts` has 0 known lines;
   `everyday-messages-false-positives.test.ts` has 35 `it.fails` rows
   (34 DATE rows and 1 ZIP example, `en-113`) and counts NAME at 21 messages
@@ -125,10 +127,14 @@ proposed fixes, and next priorities. Update it at the end of each session.
   copy merged the Session 6 tree with `origin/main` (already up to date) and
   `6db0ef1`; keep-both resolution applied in `packages/core/src/index.ts`
   (validator export list) and `packages/core/src/patterns/international.ts`
-  (validator imports and India/Australian Medicare insertion point); combined tree
-  passes core lint, typecheck, build and the full core suite (49 files, 3,712
-  passed, 35 expected fail after one retry for the documented timing flake).
-  No merged tree pushed; no PR opened.
+  (validator imports and India/Australian Medicare insertion point). Before
+  the audit-fix follow-up, merge `737618a` passed core lint, typecheck, build
+  and the full core suite on retry (49 files, 3,712 passed, 35 expected fail).
+  After the audit-fix follow-up, scratch merge `3473a18` passes lint (166
+  files), typecheck and build; all non-timing core tests pass (49 files, 3,718
+  passed, 35 expected fail on retry, with the 3 failures confined to the known
+  timing file; the timing file passed 31/31 in isolation). No merged tree
+  pushed; no PR opened.
 - Open agent-generated PRs: 0. The weekly PR allocation was used by merged PR
   #207; no new routine PR before 2026-12-28.
 
@@ -1615,30 +1621,41 @@ not changed.
   `OMAN_CIVIL_ID`
   `\boman(?:i)?\b|\bmuscat\b|civil[- ]?status|civil[- ]?number`;
   `JORDAN_NATIONAL_ID` `\bjordan(?:ian)?\b|\bamman\b`;
-  `LEBANON_NATIONAL_ID` `\blebanon\b|\blebanese\b|\bbeirut\b`. Comments updated
-  with the official identifier names; VAT patterns unchanged.
+  `LEBANON_NATIONAL_ID` `\blebanon\b|\blebanese\b|\bbeirut\b`. Audit fix:
+  `TURKEY_ID` also accepts `t[uü]rkiye` and the word-bounded `tr` country code
+  (UNESCAP "TR Identity Number"). Comments updated with the official identifier
+  names; VAT patterns unchanged.
 - `packages/core/src/validators/index.ts`: added
   `validateAustralianMedicare` (10 digits, first digit 2-6, ADHA checksum
-  weights 1,3,7,9,1,3,7,9 modulo 10, issue number 1-9).
+  weights 1,3,7,9,1,3,7,9 modulo 10, issue number 1-9). Audit fix: accepts only
+  compact 10 digits or the printed 4-5-1 single ASCII-space grouping, strips
+  only spaces and rejects tabs, newlines, double spaces and partial grouping.
 - `packages/core/src/patterns/international.ts`: `AUSTRALIAN_MEDICARE` now uses
-  the validator and requires an Australia/AU or Medicare context; description
-  and comment corrected; import updated. (Conflict site with the pattern agent;
-  only the import line and Medicare block changed here.)
+  the validator and requires an Australia/AU or Medicare context; regex
+  `\b([2-6]\d{9}|[2-6]\d{3} \d{5} \d)\b` (audit fix: single ASCII-space or
+  compact grouping only); description and comment corrected; import updated.
+  (Conflict site with the pattern agent; here only the import line and Medicare
+  block changed.)
 - `packages/core/src/index.ts`: re-exported `validateAustralianMedicare`
   (conflict site).
-- `packages/core/tests/middle-east-patterns.test.ts`: 144 -> 163 tests.
+- `packages/core/tests/middle-east-patterns.test.ts`: 144 -> 167 tests.
   Generic-context rejection cases for all ten patterns, Oman substring cases
   ("Romanian", "woman"), generic "Civil ID" rejection for Oman, Omani/Civil
   Status/Civil number valid cases, the cross-country generic-label test
   converted from `it.fails` to a passing test, and the Session 5 baseline
   regression (IRD near-miss beside "Thai national ID" must not yield
-  `OMAN_CIVIL_ID`).
-- `packages/core/tests/asia-pacific-patterns.test.ts`: 206 -> 221 tests.
+  `OMAN_CIVIL_ID`). Audit fixes add `TR Identity Number`, `Türkiye national
+  ID`, `Republic of Türkiye identity number` positives and a `Transaction`
+  word-boundary rejection.
+- `packages/core/tests/asia-pacific-patterns.test.ts`: 206 -> 226 tests.
   Australian Medicare block (ADHA worked example, synthetic value, wrong check
   digit, wrong first digit, issue number 0, shape and context rejections,
   longer-number guard, redaction, classification and resource near-miss).
+  Audit fixes add issue number 9, newline, tab, double-space and partial
+  grouping rows.
 - `packages/core/tests/validators.test.ts`: 96 -> 98 tests;
-  `validateAustralianMedicare` valid and invalid cases.
+  `validateAustralianMedicare` valid and invalid cases (audit fix adds issue 9
+  and newline/tab/double-space/partial-grouping assertions).
 - `packages/core/tests/redaction-resource-limits.test.ts`: known-issue comment
   only; thresholds and assertions unchanged.
 - `.changeset/harden-middle-east-context-and-australian-medicare.md`: patch
@@ -1654,24 +1671,60 @@ not changed.
 
 ### Test results
 
-- Targeted: `cd packages/core && bunx vitest run
+- Initial commit `b0f8311`: targeted `cd packages/core && bunx vitest run
   tests/middle-east-patterns.test.ts tests/asia-pacific-patterns.test.ts
-  tests/validators.test.ts` -> 3 files, 482 passed (163 + 221 + 98).
-- Full core suite on the branch: 40 files, 2,763 passed, 35 expected fail
-  (2,798 total; +37 passed and -1 expected fail vs Session 5; 36 tests added
-  and one `it.fails` became a passing test). `redaction-resource-limits`
-  passed 31/31 in this run.
-- Core `bun run lint` (157 files), `bun run typecheck`, `bun run build` and both
-  attw checks passed.
+  tests/validators.test.ts` -> 3 files, 482 passed (163 + 221 + 98); full core
+  suite 40 files, 2,763 passed, 35 expected fail (2,798 total); core lint
+  (157 files), typecheck, build and both attw checks passed; isolated
+  `redaction-resource-limits` passed 31/31 (2.64 s).
+- Audit-fix follow-up: targeted 491 passed (167 + 226 + 98); core lint (157
+  files), typecheck, build and both attw checks passed. Full core suite after
+  the fixes (40 files, 2,807 total tests) had all 39 other files pass; the only
+  failures were in `redaction-resource-limits.test.ts` under shared-VM load
+  (run 1: 2 failed, 2,770 passed, 35 expected fail; run 2: 3 failed, 2,769
+  passed: EMAIL dot scan 268 ms vs 150 ms, 6,016 ms vs 3,000 ms, and the
+  linear-scaling test timed out at 5,000 ms; isolated timing file failed one
+  ratio check at 11.71 vs < 10 while load average was about 2.64). Thresholds
+  and assertions were not changed; see Known flaky timing tests.
 - Synthetic and published documentation examples only; no real personal data.
+
+### Audit follow-up (2026-12-26)
+
+- Independent audit of initial commit `b0f8311` found no blocking functional,
+  security or merge issue and verified the 482 targeted tests, full core
+  counts, lint/typecheck/build/attw, baseline logs and merge-tree claims.
+- Fixed from the audit:
+  1. `AUSTRALIAN_MEDICARE` accepted newlines, tabs, double spaces and partial
+     grouping through `\s?` and whitespace stripping. The regex and validator
+     now accept only compact 10 digits or the printed 4-5-1 single ASCII-space
+     grouping; regression rows added in both test files.
+  2. Official Turkish labels `TR Identity Number`, `Türkiye national ID` and
+     `Republic of Türkiye identity number` were missed after the context
+     hardening. `TURKEY_ID` now accepts `t[uü]rkiye` and the word-bounded `tr`
+     country code, with positives and a `Transaction` boundary rejection.
+  3. The scratch worktree was still present although the records said it was
+     removed; it was removed after the post-audit integration rerun.
+  4. The handover referred to an audit record before it existed; this section
+     records it.
+  5. The Middle East baseline near-miss line `Civil ID: 12345678` is 8 digits
+     and does not exercise the 12-digit Kuwait path. This is documented as an
+     intentional trade-off: a generic 12-digit `Civil ID: 290101112345` is
+     detected as `KUWAIT_CIVIL_ID` (published PACI/OECD name) and is already
+     covered by a passing unit test.
+- Deferred suggestions (not changed): official-label-only context gaps for
+  Bahrain "Personal Number", Jordan "National No." and Lebanon "National
+  Number" (all still require a country/city token and are recorded as
+  limitations); a shared Medicare format helper; Middle East context helper;
+  consolidating the Medicare test matrix. All changes remain bounded and no
+  pattern-agent file was touched.
 
 ### Integration check for the consolidated PR (scratch copy)
 
-- Steps:
-  1. `git worktree add --detach /tmp/or-integration-s6 HEAD` (HEAD `248e89a`);
-     copied the Session 6 working-tree changes into the scratch worktree and
-     committed them there as snapshot `d86d22f` on a detached HEAD. The real
-     working branch was not changed by this step.
+- Steps (initial check on commit `b0f8311`):
+  1. `git worktree add --detach /tmp/or-integration-s6 HEAD` (HEAD `248e89a`
+     before the Session 6 commit); copied the Session 6 working-tree changes
+     into the scratch worktree and committed them there as snapshot `d86d22f`
+     on a detached HEAD. The real working branch was not changed by this step.
   2. `git merge --no-edit origin/main` -> "Already up to date." (`origin/main`
      `85445e5` is an ancestor of the branch; main has not changed since Session
      3).
@@ -1680,10 +1733,10 @@ not changed.
      from `a567404` by the Dutch/Polish/Spanish, Italian/Bulgarian and India
      batches plus audit fixes). Content conflicts occurred in:
      `packages/core/src/index.ts` (validator export list, between
-     `validateEmiratesID` and `validateSouthAfricanID`: three insertion points
-     for their Dutch/French/German, Indian/Italian and Spanish/Polish exports)
-     and `packages/core/src/patterns/international.ts` (validator import block
-     and the insertion point where the Indian pattern block meets the updated
+     `validateEmiratesID` and `validateSouthAfricanID`: insertions for their
+     Dutch/French/German, Indian/Italian and Spanish/Polish exports) and
+     `packages/core/src/patterns/international.ts` (validator import block and
+     the insertion point where the Indian pattern block meets the updated
      Australian Medicare comment). The keep-both resolution applied: sorted
      union of both export lists, sorted union of both import lists, and the
      Indian patterns retained above the updated Australian Medicare block.
@@ -1702,11 +1755,36 @@ not changed.
   9. `bunx vitest run tests/redaction-resource-limits.test.ts` -> 31/31 passed.
      Full suite retry -> 49 files passed, 3,712 passed, 35 expected fail
      (3,747 total).
+- Steps (post-audit check, after the audit-fix changes):
+  1. Removed the old scratch worktree, then created a fresh detached worktree
+     at `b0f8311` and copied the audit-fix working-tree changes into it as
+     snapshot `dbab51e`.
+  2. `git merge --no-edit origin/main` -> "Already up to date."
+  3. `git merge --no-edit 6db0ef1` -> conflicts in the same two files. Keep-both
+     resolution: sorted union of both sides in the `index.ts` export blocks
+     and the `international.ts` validator import block; the pattern agent's
+     Indian block kept with its duplicate old Australian Medicare comment
+     dropped, followed by our updated Australian Medicare comment. Validators
+     file and pattern list auto-merged. Merge commit in scratch: `3473a18`.
+  4. `bun install --frozen-lockfile` (832 packages); `bun run lint` -> 166
+     files, exit 0; `bun run typecheck` -> exit 0; `bun run build` -> build
+     complete, both attw checks "No problems found", exit 0.
+  5. `bunx vitest run` -> first run 49 files: 48 passed, 1 failed, 3,717 passed,
+     4 failed (all in `redaction-resource-limits.test.ts`: EMAIL 195 ms on
+     dots; 5,180 ms vs 3,000 ms in `handles thousands of detections`; ratio
+     18.68 vs < 10; 2,232 ms vs 2,000 ms in `is linear in the number of
+     distinct values`), 35 expected fail (3,756 total). Retry -> 48 passed,
+     1 failed, 3,718 passed, 3 failed (EMAIL 160 ms on hyphens; EMAIL 235 ms on
+     dots; ratio 10.90 vs < 10), 35 expected fail (3,756 total). Isolated
+     `bunx vitest run tests/redaction-resource-limits.test.ts` -> 31/31 passed
+     (9.32 s).
 - Result: the combined tree (Sessions 2-6 plus pattern-agent Europe/India)
-  passes core lint, typecheck, build and the full core suite. The only failure
-  was the documented wall-clock timing flake and it passed on isolated rerun
-  and full retry. No merged tree was pushed; no PR was opened. The scratch
-  worktree was removed after the check.
+  passes core lint, typecheck, build and every non-timing core test. The only
+  failures are the documented wall-clock timing checks under shared-VM load
+  (load average about 2.64); the timing file passed 31/31 in isolation after
+  the post-audit integration run. Earlier merge `737618a` passed the full
+  suite on retry. No merged tree was pushed; no PR was opened. The scratch
+  worktree was removed after the post-audit check.
 
 ### Known flaky timing tests (tests/redaction-resource-limits.test.ts)
 
@@ -1716,14 +1794,27 @@ not changed.
     roughly linearly with input size` recorded ratios 10.21 and 10.82 against
     the < 10 limit. The file passed 31/31 on isolated reruns; full core and the
     root test passed on retry.
-  - Session 6 (2026-12-26): the combined-tree first full run failed
-    `no pattern is super-linear on dots` with "EMAIL: 264ms" (150 ms limit);
-    the same scratch file passed 31/31 isolated immediately after and in the
-    full-suite retry (49 files, 3,712 passed). On the branch the full core
-    suite passed and the file passed 31/31 (2.64 s).
-  - The tests use wall-clock limits (>150 ms per pattern on 40,000 `a.` pairs
-    and a time ratio <10 for 120k vs 30k hyphen input) on a shared VM; no
-    EMAIL or redaction code changed in Sessions 5-6.
+  - Session 6 initial commit (2026-12-26): the combined-tree first full run
+    failed `no pattern is super-linear on dots` with "EMAIL: 264ms" (150 ms
+    limit); the same scratch file passed 31/31 isolated immediately after and
+    in the full-suite retry (49 files, 3,712 passed). On the branch the full
+    core suite passed (2,763 passed, 35 expected fail) and the file passed
+    31/31 (2.64 s).
+  - Session 6 audit-fix period (2026-12-26, shared-VM load average about 2.64):
+    branch full core suite after audit fixes had run 1 with 2 failures in the
+    timing file (2,770 passed, 35 expected fail) and run 2 with 3 failures
+    (EMAIL dot scan 268 ms vs 150 ms; 6,016 ms vs 3,000 ms; linear-scaling
+    test timed out at 5,000 ms), 2,769 passed; the isolated branch timing file
+    failed one ratio check (11.71 vs < 10). Combined-tree post-audit first run:
+    4 failures in the timing file (EMAIL dots 195 ms; 5,180 ms vs 3,000 ms;
+    ratio 18.68 vs < 10; 2,232 ms vs 2,000 ms), 3,717 passed; retry: 3 failures
+    (EMAIL hyphens 160 ms; EMAIL dots 235 ms; ratio 10.90 vs < 10), 3,718
+    passed; isolated combined timing file passed 31/31 (9.32 s). All 48 other
+    core test files passed in every run; no EMAIL or redaction code changed.
+  - The tests use wall-clock limits (>150 ms per pattern on 40,000 dots or
+    hyphens, 3,000 ms for thousands of detections, 2,000 ms for distinct
+    values and time ratios < 10) on a shared VM; no EMAIL or redaction code
+    changed in Sessions 5-6.
 - Recording: a known-issue comment was added at the top of the test file;
   thresholds and assertions are unchanged so coverage is not weakened. The
   maintainer can judge whether to raise the per-pattern budget, measure process
@@ -1733,8 +1824,9 @@ not changed.
 
 ### Bounded baseline (scripts/resource-baseline.mjs)
 
-Two runs on the Session 6 branch build, 2026-12-26 (Node v24.22.1, heap 256 MiB,
-30,000 ms timeout per isolated case, true median of 2-3 runs).
+Three runs on the Session 6 branch build, 2026-12-26 (Node v24.22.1, heap 256
+MiB, 30,000 ms timeout per isolated case, true median of 2-3 runs); Run 1 and
+Run 2 were on commit `b0f8311`, Run 3 after the audit-fix follow-up.
 Reproduction: `(cd packages/core && bun run build) && node
 scripts/resource-baseline.mjs`. The script reports 28 regional detectors (8
 African, 12 Middle East, 8 Asia-Pacific) and five adversarial cases; `RECORD`
@@ -1748,17 +1840,22 @@ is unchanged.
 | government, Run 2 | 40.20 ms | 358.88 ms | 1,903.22 ms | timeout at 30 s | incomplete (3/4) |
 | all, Run 1 | 88.16 ms | 495.58 ms | 9,372.18 ms | timeout at 30 s | incomplete (3/4) |
 | all, Run 2 | 130.61 ms | 535.41 ms | timeout at 30 s | timeout at 30 s | incomplete (2/4) |
+| default, Run 3 | 137.37 ms | 767.18 ms | 2,825.61 ms | timeout at 30 s | incomplete (3/4) |
+| government, Run 3 | 62.72 ms | 151.20 ms | 2,692.49 ms | timeout at 30 s | incomplete (3/4) |
+| all, Run 3 | 95.09 ms | 400.19 ms | timeout at 30 s | timeout at 30 s | incomplete (2/4) |
 
-- Both runs were much slower than Session 5 Run 2 (default 35.41 -> 13,872.19
+- All three runs were much slower than Session 5 Run 2 (default 35.41 -> 13,872.19
   ms, government 20.00 -> 11,314.19 ms) and every preset was incomplete, so no
-  exponent was computed; Run 2 timed out at `all` 256 KiB as well. The default
-  16 KiB median was 135 ms in both runs (Session 5: 35-66 ms), indicating large
-  shared-VM load variance. No speedup is claimed and no scaling remediation
-  was implemented (decision 5).
+  exponent was computed; Run 2 and Run 3 timed out at `all` 256 KiB as well.
+  The default 16 KiB median was 135-137 ms in all three runs (Session 5:
+  35-66 ms), indicating large shared-VM load variance. No speedup is claimed
+  and no scaling remediation was implemented (decision 5).
 - Peak RSS: Run 1 default 79.8 -> 115.3 MiB at 256 KiB, government 74.9 ->
   109.4 MiB at 256 KiB, all 81.1 -> 125.3 MiB at 256 KiB; Run 2 default 83.3 ->
   113.2 MiB at 256 KiB, government 75.0 -> 110.8 MiB at 256 KiB, all 82.0 ->
-  92.6 MiB at 64 KiB. Detection counts unchanged from Session 5.
+  92.6 MiB at 64 KiB; Run 3 default 79.2 -> 112.2 MiB, government 75.2 ->
+  113.0 MiB, all 80.3 -> 92.0 MiB at 64 KiB. Detection counts unchanged from
+  Session 5.
 - **Detectors (500 labelled candidates each):** all 28 returned 500/500 in both
   runs. Run 1 medians: African 22.30-75.77 ms, Middle East 19.63-75.82 ms,
   Asia-Pacific 21.90-47.90 ms (`AUSTRALIAN_MEDICARE` 47.90 ms, 95.80 ms/1k,
@@ -1774,12 +1871,17 @@ is unchanged.
   "Thai national ID" near-miss label and a Medicare near-miss line; the Middle
   East block adds generic "National ID" and "Civil ID" 8-digit lines. Zero
   detections confirms the generic-context fix.
+- **Run 3 (after audit fixes):** all 28 detectors returned 500/500. Medians:
+  African 44.31-86.76 ms, Middle East 18.05-327.70 ms (Kuwait outlier),
+  Asia-Pacific 18.47-303.95 ms; `AUSTRALIAN_MEDICARE` 65.62 ms (131.23 ms/1k,
+  74.4 MiB). Adversarial all 0 detections: 345.22, 107.20, 74.21, 131.86 and
+  86.19 ms; peak RSS 59.6-75.7 MiB. Failure behaviour all true.
 - **Failure behaviour:** oversized input blocked; error sanitized; redaction
-  removed the synthetic email. All true in both runs.
+  removed the synthetic email. All true in all three runs.
 - **Harness exit status 1:** Run 1 failed on default, government and all 1 MiB
-  ETIMEDOUT; Run 2 failed on default, government and all 1 MiB plus all 256 KiB
-  ETIMEDOUT. No exponent budget failures could be computed because the presets
-  were incomplete.
+  ETIMEDOUT; Run 2 and Run 3 failed on default, government and all 1 MiB plus
+  all 256 KiB ETIMEDOUT. No exponent budget failures could be computed because
+  the presets were incomplete.
 
 ### Pull request and coordination status
 
@@ -1809,14 +1911,26 @@ is unchanged.
 - `TURKEY_ID` generic "national ID" was removed in Session 6; decision 2 is
   recorded as implemented. Official English naming is still mixed (Law 5490
   "Turkish Republic identity number", UNESCAP "TR Identity Number", OECD
-  "National Identity Number"); a record using only "National Identity Number"
-  without Turkey/Turkish/T.C./Kimlik is no longer detected.
+  "National Identity Number"); `Türkiye`/`Turkiye` and the word-bounded `TR`
+  country code are supported (audit fix), but a record using only "National
+  Identity Number" without Turkey/Turkish/Türkiye/TR/T.C./Kimlik is no longer
+  detected.
 - Australian Medicare: enforces the ADHA format (first digit 2-6, checksum,
-  issue 1-9) and requires Australia/AU/Medicare context; the optional 11th
+  issue 1-9) and requires Australia/AU/Medicare context; it accepts compact
+  10 digits or the printed 4-5-1 single ASCII-space grouping and rejects tabs,
+  newlines, double spaces and partial grouping (audit fix). The optional 11th
   IRN is not captured and a number alone or under an unrelated label is not
   detected. The check digit is an ADHA data-entry check, not proof of
   issuance; "Medicare" is also a US programme name, though US Medicare cards
   use alphanumeric MBIs rather than this 10-digit shape.
+- Kuwait trade-off: the Middle East baseline near-miss line `Civil ID:
+  12345678` is 8 digits and does not exercise the 12-digit Kuwait pattern; a
+  generic 12-digit `Civil ID: 290101112345` is intentionally detected as
+  `KUWAIT_CIVIL_ID` because "Civil ID" is the published PACI/OECD name, and
+  this is covered by a passing unit test in `middle-east-patterns.test.ts`.
+- Deferred official-label gaps: Bahrain "Personal Number", Jordan "National
+  No." and Lebanon "National Number" still require a country or city token
+  (generic labels remain rejected); recorded for a future pass.
 - Middle East patterns remain opt-in via `categories: ["government"]` or
   explicit `patterns`; default preset unchanged (111 patterns; Medicare also
   remains opt-in). No new patterns added; counts unchanged (583 entries / 579
@@ -1876,20 +1990,24 @@ is unchanged.
 - **Resource scaling:** multi-pattern detection still scales superlinearly
   (Session 5 exponents 1.44 default and 1.52 government over 16 KiB to 1 MiB,
   above the 1.30 harness budget; `all` 1 MiB timed out at 30 s; Session 4 gave
-  1.44 / 1.49). Session 6 Run 1 and Run 2 timed out at 1 MiB for all presets
-  (Run 2 also at `all` 256 KiB), so no exponent could be computed; timings were
-  higher than Session 5 (default 16 KiB 135 ms in both runs vs 35-66 ms),
-  consistent with shared-VM load variance. The hotspot and indexed-lookup
-  remediation proposal are in the Session 2 baseline section; not implemented
-  (decision 5).
+  1.44 / 1.49). All three Session 6 runs timed out at 1 MiB for all presets
+  (Runs 2 and 3 also at `all` 256 KiB), so no exponent could be computed;
+  timings were higher than Session 5 (default 16 KiB 135-137 ms in all three
+  runs vs 35-66 ms), consistent with shared-VM load variance. The hotspot and
+  indexed-lookup remediation proposal are in the Session 2 baseline section;
+  not implemented (decision 5).
 - **Known flaky timing tests (`tests/redaction-resource-limits.test.ts`):**
   Session 5 saw `no pattern is super-linear on dots` ("EMAIL: 170ms" vs
   150 ms) and ratio 10.21 / 10.82 vs < 10; the combined-tree Session 6
-  integration first run saw "EMAIL: 264ms" vs 150 ms. Each time the file
-  passed 31/31 isolated and passed in the full-suite retry. Thresholds and
-  assertions are unchanged; a known-issue comment records the evidence.
-  Maintainer decision 7 asks how to make the timing checks stable without
-  weakening coverage.
+  integration first run saw "EMAIL: 264ms" vs 150 ms and passed isolated and
+  on retry. In the Session 6 audit-fix period under shared-VM load (load
+  average about 2.64) the timing checks failed repeatedly on the branch and
+  combined tree (EMAIL dot/hyphen scans 160-268 ms; 5,180-6,016 ms vs 3,000 ms;
+  ratios 10.90-18.68 vs < 10; 2,232 ms vs 2,000 ms; one 5,000 ms timeout),
+  while all other core tests passed and the combined timing file still passed
+  31/31 in isolation. Thresholds and assertions are unchanged; a known-issue
+  comment records the evidence. Maintainer decision 7 asks how to make the
+  timing checks stable without weakening coverage.
 - **Generic labels:** `"Peru DNI: 12345678"` is classified as `ARGENTINA_DNI`
   because both validators accept generic "DNI" context and Argentina runs
   first. Need country signals or precedence rules. Middle East generic
@@ -1908,7 +2026,8 @@ is unchanged.
 - **Kuwait Civil ID:** the comment describes a check digit (C), but no
   official algorithm was researched or enforced; the pattern remains
   shape/date/context only (Session 6 retained "Civil ID" context because it is
-  the published name).
+  the published name; generic 12-digit `Civil ID: 290101112345` is covered by a
+  positive unit test, while the baseline near-miss line is 8 digits).
 - **UAE trade licence:** no national format exists; no pattern was added.
 - **Other Gulf patterns:** Qatar, Bahrain, Oman, Jordan and Lebanon remain
   shape/date/context only; Session 6 hardened their context tokens. Official
@@ -1960,11 +2079,13 @@ is unchanged.
    freely by the National Tax Agency) in the opt-in international/government
    patterns, or exclude public business identifiers from PII detection?
 7. Timing tests in `tests/redaction-resource-limits.test.ts` fail intermittently
-   on the shared VM (EMAIL dot scan 170 ms / 264 ms vs 150 ms; ratio 10.21 /
-   10.82 vs < 10; always passed isolated and on retry). Should the maintainer
-   keep the current wall-clock thresholds, raise the per-pattern budget, or
-   switch to process CPU time / a control baseline? Thresholds and coverage
-   were not changed in Session 6.
+   on the shared VM (Session 5: EMAIL dot scan 170 ms vs 150 ms, ratios 10.21 /
+   10.82 vs < 10; Session 6: EMAIL scans 160-268 ms, 5,180-6,016 ms vs 3,000 ms,
+   ratios 10.90-18.68 vs < 10, 2,232 ms vs 2,000 ms, one 5,000 ms timeout; the
+   combined timing file still passed 31/31 isolated after the post-audit run).
+   Should the maintainer keep the current wall-clock thresholds, raise the
+   per-pattern budget, or switch to process CPU time / a control baseline?
+   Thresholds and coverage were not changed in Session 6.
 
 ## Security findings
 
@@ -2096,9 +2217,13 @@ is unchanged.
   over-broad tokens removed; word-boundary tokens added), `OMAN_CIVIL_ID`
   baseline false positive converted to a passing regression test,
   `AUSTRALIAN_MEDICARE` given ADHA v5.1 format/issue-number validation and
-  context gating with 15 tests, 3 new validator tests and extended baseline
-  fixtures (28 regional detectors, five adversarial cases); 40 core files,
-  2,763 passed, 35 expected fail; lint, typecheck and build passed.
+  context gating with 20 new Asia-Pacific tests (initial 15 + audit 5), 2 new
+  validator tests (plus audit assertions) and extended baseline fixtures (28
+  regional detectors, five adversarial cases); 40 core files, 2,772 passed /
+  35 expected fail nominal (45 tests added and 1 expected-fail guard
+  converted); lint, typecheck and build passed. Audit follow-up fixed Medicare
+  newline/tab/partial-grouping matches and added official Turkish labels
+  (`Türkiye`, `TR Identity Number`); targeted 491 passed.
 - Flaky timing tests in `tests/redaction-resource-limits.test.ts` recorded as a
   known issue with Session 5 and Session 6 evidence (EMAIL dot scan 170 ms /
   264 ms vs 150 ms; ratio 10.21 / 10.82 vs < 10; passed isolated and on retry);
@@ -2108,13 +2233,18 @@ is unchanged.
   and pattern agent branch `6db0ef1`; keep-both resolution in
   `packages/core/src/index.ts` (validator export list) and
   `packages/core/src/patterns/international.ts` (validator imports; Indian
-  block beside the updated Australian Medicare comment); combined tree merged as
-  `737618a`; core lint (166 files), typecheck, build (attw OK) passed; core
+  block beside the updated Australian Medicare comment); combined tree merged
+  as `737618a`; core lint (166 files), typecheck, build (attw OK) passed; core
   suite 49 files, first run 3,711 passed + 1 timing flake, isolated rerun 31/31,
-  full retry 3,712 passed and 35 expected fail (3,747 total); no merged tree
-  pushed and no PR opened (2026-12-26).
-- Bounded baseline rerun twice (Session 6, 2026-12-26): both runs exit 1 with
-  timeouts at 1 MiB for all presets (Run 2 also `all` 256 KiB), no exponents
+  full retry 3,712 passed and 35 expected fail (3,747 total). After the
+  audit-fix pass, a fresh scratch merge `3473a18` (snapshot `dbab51e` + main +
+  `6db0ef1`) passed lint (166 files), typecheck and build; all non-timing tests
+  passed (3,718 passed, 35 expected fail on retry; 3 timing failures) and the
+  isolated timing file passed 31/31; no merged tree pushed and no PR opened;
+  scratch worktree removed (2026-12-26).
+- Bounded baseline rerun three times (Session 6, 2026-12-26): Runs 1-2 on commit
+  `b0f8311` and Run 3 after the audit fixes; all three exit 1 with 1 MiB
+  timeouts for all presets (Runs 2 and 3 also `all` 256 KiB), no exponents
   computed, all 28 regional detectors 500/500 and all five adversarial cases 0
   detections; slower than Session 5 under shared-VM load; no remediation
   implemented (decision 5).

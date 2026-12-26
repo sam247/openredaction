@@ -490,6 +490,8 @@ describe("Asia-Pacific ID detection", () => {
       // Synthetic card 61234512 with check digit 4 and issue number 1.
       ["Medicare card number: 6123 45124 1", "6123 45124 1"],
       ["AU Medicare: 6123451241", "6123451241"],
+      // Reissued card with the highest issue number.
+      ["Medicare number: 2123 45670 9", "2123 45670 9"],
     ])("detects valid %s", async (text, value) => {
       expect(await detectAll(detector, text)).toEqual([
         ["AUSTRALIAN_MEDICARE", value],
@@ -504,6 +506,10 @@ describe("Asia-Pacific ID detection", () => {
       ["issue number 0", "Medicare number: 2123 45670 0"],
       ["9 digits", "Medicare number: 2123 45670"],
       ["11 digits", "Medicare number: 21234567012"],
+      ["newline grouping", "Medicare number: 2123\n45670 1"],
+      ["tab grouping", "Medicare number: 2123\t45670 1"],
+      ["double space grouping", "Medicare number: 2123  45670 1"],
+      ["partial grouping", "Medicare number: 2123 456701"],
       ["missing context", "2123 45670 1"],
       ["unrelated context", "Phone: 2123 45670 1"],
     ])("rejects %s", async (_reason, text) => {

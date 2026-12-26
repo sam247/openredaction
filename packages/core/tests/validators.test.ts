@@ -271,6 +271,7 @@ describe("Validators", () => {
       expect(validateAustralianMedicare("2123456701")).toBe(true);
       expect(validateAustralianMedicare("6123 45124 1")).toBe(true);
       expect(validateAustralianMedicare("6123451241")).toBe(true);
+      expect(validateAustralianMedicare("2123 45670 9")).toBe(true);
     });
 
     it("rejects wrong check digits, first digits, issue numbers and shapes", () => {
@@ -282,6 +283,10 @@ describe("Validators", () => {
       expect(validateAustralianMedicare("2123 45670")).toBe(false);
       expect(validateAustralianMedicare("21234567012")).toBe(false);
       expect(validateAustralianMedicare("2123 4567A 1")).toBe(false);
+      expect(validateAustralianMedicare("2123\n45670 1")).toBe(false);
+      expect(validateAustralianMedicare("2123\t45670 1")).toBe(false);
+      expect(validateAustralianMedicare("2123  45670 1")).toBe(false);
+      expect(validateAustralianMedicare("2123 456701")).toBe(false);
     });
   });
 

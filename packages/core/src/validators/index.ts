@@ -372,7 +372,8 @@ export function validateAustralianTFN(tfn: string, _context?: string): boolean {
  * Service Conformance Profile v5.1 (DH-4289:2026, Appendix E) defines the
  * format, the first digit range 2-6 and the check digit: sum of the first
  * eight digits weighted 1, 3, 7, 9, 1, 3, 7, 9 modulo 10. Services Australia
- * documents the issue number as 1-9 (it reverts to 1 after 9). The optional
+ * documents the issue number as 1-9 (it reverts to 1 after 9). Accepts compact
+ * digits or the printed 4-5-1 single ASCII-space grouping only. The optional
  * individual reference number (IRN) is a separate card field and is not part
  * of this value.
  */
@@ -380,10 +381,10 @@ export function validateAustralianMedicare(
   medicare: string,
   _context?: string,
 ): boolean {
-  const cleaned = medicare.replace(/\s/g, "");
-  if (!/^[2-6]\d{9}$/.test(cleaned)) {
+  if (!/^(?:[2-6]\d{9}|[2-6]\d{3} \d{5} \d)$/.test(medicare)) {
     return false;
   }
+  const cleaned = medicare.replace(/ /g, "");
   const weights = [1, 3, 7, 9, 1, 3, 7, 9];
   let sum = 0;
   for (let i = 0; i < 8; i++) {
