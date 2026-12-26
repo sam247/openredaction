@@ -6,10 +6,11 @@ rules, the implemented validator and regex behaviour, the synthetic test plan,
 and open questions. Implementation status is recorded in the session log and the
 handover.
 
-Sources were consulted on 2026-12-22, 2026-12-23, 2026-12-24 and 2026-12-25.
-No real personal identifiers are used in this document or in tests.
+Sources were consulted on 2026-12-22, 2026-12-23, 2026-12-24, 2026-12-25 and
+2026-12-26. No real personal identifiers are used in this document or in
+tests.
 
-Status overview (2026-12-25): India PAN (`INDIAN_PAN`, `validatePAN`) is
+Status overview (2026-12-26): India PAN (`INDIAN_PAN`, `validatePAN`) is
 implemented on the active branch in commit `d1e39fc`. `GERMAN_TAX_ID`,
 `FRENCH_SOCIAL_SECURITY`, `INDIAN_EPIC`, `INDIAN_DRIVING_LICENSE`,
 `INDIAN_PASSPORT`, `INDIAN_ABHA` and `INDIAN_UAN` are implemented on the active
@@ -18,8 +19,13 @@ branch in commit `2cbf423`, with audit follow-up `a567404`. `DUTCH_BSN`,
 `ITALIAN_FISCAL_CODE` (`validateItalianFiscalCode`) and
 `BULGARIAN_PERSONAL_NUMBER` (`validateBulgarianEGN`) are implemented in the
 2026-12-25 batch. The Italy 11-digit provisional numeric form remains an open
-scope question. None of these changes is in `main` or a released package yet.
-All tests use synthetic values only.
+scope question. New on 2026-12-26: design-only sections for the next two Europe
+candidates, `HUNGARIAN_TAX_ID` (adóazonosító jel) and `RUSSIAN_SNILS` (СНИЛС);
+neither is implemented or tested yet. The Europe triage queue was cleared; the
+Hungary and Russia rows are ranked implement, and Czechia and Romania remain
+design-only (see the 2026-12-26 session log and `missing-identifiers.md`).
+None of these changes is in `main` or a released package yet. All tests use
+synthetic values only.
 
 ## India — PAN (Permanent Account Number)
 
@@ -371,20 +377,22 @@ Status: implemented in commit `bed3f8f` (`DUTCH_BSN`, `validateDutchBSN`); not
 yet released. The pattern, validator and 72 synthetic tests are in
 `packages/core/src/patterns/international.ts`,
 `packages/core/src/validators/index.ts` and
-`packages/core/tests/dutch-bsn-pattern.test.ts`.
+`packages/core/tests/dutch-bsn-pattern.test.ts`. The leading-zero factual
+question was closed on 2026-12-26 from official sources.
 
 ### Primary sources
 
-- RvIG, "Logisch Ontwerp BSN 2025.Q4" (BSN length, padding to 9 digits and
-  the 11-proof): <https://www.rvig.nl/media/799/download>
+- RvIG, "Logisch Ontwerp BSN 2025.Q4" (11 November 2025; BSN length 8..9,
+  padding to 9 digits and the 11-proof; footnote 22):
+  <https://rvig.nl/sites/default/files/2025-11/Logisch%20Ontwerp%20BSN%202025.Q4.pdf>
 - NederlandWereldwijd, "Wat is een BSN?" (notes that a BSN can begin with one
   or more zeros): <https://www.nederlandwereldwijd.nl/bsn/wat-is-bsn>
 - Rijksoverheid, "Hoe kom ik aan een burgerservicenummer (BSN)?":
   <https://www.rijksoverheid.nl/onderwerpen/privacy-en-persoonsgegevens/vraag-en-antwoord/hoe-kom-ik-aan-een-burgerservicenummer-bsn>
-- Belastingdienst, "Gegevens voor de aangifte loonheffingen 2026"
-  (LH9861T61FD; leading-zero padding, first three positions not all zero and
-  the 11-proof):
-  <https://download.belastingdienst.nl/belastingdienst/docs/gegevens_aangifte_loonheffingen_2026_lh9861t61fd.pdf>
+- Belastingdienst, "Gegevens voor de aangifte loonheffingen 2026", version 3.1
+  (1 July 2026; LH9861T62FD; leading-zero padding, first three positions not
+  all zero and the 11-proof):
+  <https://download.belastingdienst.nl/belastingdienst/docs/gegevens_aangifte_loonheffingen_2026_lh9861t62fd.pdf>
 - Belastingdienst, "Burgerservicenummer":
   <https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/aangifte_doen/praktische_informatie/burgerservicenummer>
 
@@ -397,11 +405,15 @@ yet released. The pattern, validator and 72 synthetic tests are in
   prefix is rejected, following the Belastingdienst 2026 specification.
 - The 11-proof uses weights `9, 8, 7, 6, 5, 4, 3, 2, -1` on the nine digits;
   the weighted sum must be divisible by 11.
-- The 2026-12-24 assignment brief said "leading zero rejected". This
-  conflicts with the cited official Dutch sources. The implementation follows
-  the official sources: leading-zero BSNs are accepted when the 11-proof
-  passes and the first three digits are not all zero. This departure is
-  recorded as an open question for maintainers.
+- RvIG LO BSN 2025.Q4 gives length 8..9 and footnote 22 says an 8-digit BSN
+  receives a leading zero in the 11-proof; NederlandWereldwijd says a BSN can
+  begin with one or more zeros; Belastingdienst version 3.1 requires 9 digits
+  with left-padding and at least one non-zero among the first three positions.
+- The 2026-12-24 assignment brief said "leading zero rejected". The official
+  sources settle the question in the other direction, and the implementation
+  follows them: leading-zero BSNs are accepted when the 11-proof passes and
+  the first three digits are not all zero. The factual question was closed on
+  2026-12-26; no maintainer decision remains.
 
 ### Implemented validator behaviour
 
@@ -442,9 +454,9 @@ yet released. The pattern, validator and 72 synthetic tests are in
 
 - The check proves only shape, prefix and 11-proof; it does not prove that the
   RvIG or Belastingdienst issued the number.
-- Leading-zero departure from the assignment brief needs maintainer
-  confirmation. If the brief is intentional policy, the validator and tests
-  would need a small change.
+- Leading zeros are settled from official sources (2026-12-26); no maintainer
+  confirmation is needed. If an official source later changes the display rule,
+  revisit the pattern and tests.
 - Only the contiguous 9-digit form is covered; 8-digit unpadded values and any
   printed separators are not detected.
 - The context keyword set includes `SVB` and `sofinummer`; confirm with
@@ -465,9 +477,14 @@ not yet released. The pattern, validator and 89 synthetic tests are in
   <https://www.gov.pl/web/gov/czym-jest-numer-pesel>
 - Ministry of Digitalisation, "Rejestr PESEL":
   <https://www.gov.pl/web/cyfryzacja/rejestr-pesel>
-- Act on the population register (consolidated text, PDF):
+- Act on the population register (consolidated text, Dz.U. 2025 poz. 274):
   <https://dziennikustaw.gov.pl/D2025000027401.pdf>
-- Regulation of 29 January 2015, § 7 (check-digit rule):
+- Act on the population register (consolidated text, Dz.U. 2026 poz. 384,
+  20 March 2026; article 15(2)(2)):
+  <https://dziennikustaw.gov.pl/D2026000038401.pdf>
+- Regulation of the Minister of Internal Affairs of 4 January 2012 on
+  assigning or changing the PESEL number, section 7
+  (check-digit rule; consolidated text Dz.U. 2015 poz. 1984):
   <https://api.sejm.gov.pl/eli/acts/DU/2015/1984/text.html>
 - gov.pl teaching attachment (five century offsets):
   <https://www.gov.pl/attachment/f5fea545-7a8f-4fd0-bfc8-59b533709ec9>
@@ -481,10 +498,16 @@ not yet released. The pattern, validator and 89 synthetic tests are in
 - The encoded date must be a real Gregorian date, including leap-year rules.
 - Checksum weights are `1, 3, 7, 9, 1, 3, 7, 9, 1, 3` over the first 10 digits.
   The check digit is `(10 - (weighted sum mod 10)) mod 10`.
-- The consolidated Act lists three century ranges, while the gov.pl service
-  page updated 18 March 2026 and its teaching attachment list five offsets,
-  including 2100-2199 and 2200-2299. The implementation accepts the five
-  gov.pl offsets. This discrepancy is recorded as an open question.
+- The consolidated Act (Dz.U. 2026 poz. 384, article 15(2)(2)) lists three
+  century ranges: 1800-1899 (+80), 1900-1999 (+0) and 2000-2099 (+20). The
+  gov.pl service page updated 18 March 2026 and its teaching attachment list
+  five offsets, adding 2100-2199 (+40) and 2200-2299 (+60). The 2026-12-26
+  source check found no official reconciliation. The implementation accepts
+  the five gov.pl offsets; this discrepancy remains an open question.
+- The check-digit regulation is the Regulation of 4 January 2012 (consolidated
+  Dz.U. 2015 poz. 1984), section 7. It gives the check digit only. The
+  2026-12-25 reference to a "Regulation of 29 January 2015" was incorrect and
+  was corrected on 2026-12-26.
 
 ### Implemented validator behaviour
 
@@ -527,8 +550,9 @@ not yet released. The pattern, validator and 89 synthetic tests are in
 - The check proves only format, calendar date and checksum; it does not prove
   that a Polish authority issued the number.
 - The Act-versus-gov.pl century-offset discrepancy needs maintainer
-  confirmation: keep the five gov.pl offsets (current behaviour) or restrict
-  to the Act's three ranges.
+  confirmation (official sources still differ; checked 2026-12-26): keep the
+  five gov.pl offsets (current behaviour) or restrict to the Act's three
+  ranges.
 - Serial and sex-digit semantics are not validated beyond their role in the
   checksum. Only contiguous 11 digits are covered.
 
@@ -610,9 +634,12 @@ not yet released. The pattern, validator and 84 synthetic tests are in
   Spanish authorities issued the number.
 - K/L/M special NIFs and legacy 10-character NIEs are not covered; decide
   whether they need separate patterns or handling.
-- The context requirement is new for this pattern; confirm it with
-  maintainers. Add printed separator forms only if an official source shows
-  them.
+- The context requirement is new for this pattern. Official sources checked
+  on 2026-12-26 (Ministerio del Interior, AEAT, BOE) define format, holders and
+  the control letter only and do not address whether a label or nearby context
+  is needed. The context requirement is a detector design choice pending
+  maintainer confirmation. Add printed separator forms only if an official
+  source shows them.
 - Only contiguous values are detected; the earlier permissive separated form
   is no longer accepted.
 
@@ -664,9 +691,10 @@ synthetic tests are in `packages/core/src/patterns/international.ts`,
   7→T, 8→U, 9→V`. The shape is
   `[A-Z]{6}[0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]`.
   D.M. article 6 says the substitutions are made "a partire da quella di
-  destra" (starting from the rightmost digit); the decree does not explicitly
-  state whether non-progressive subsets are invalid. This is recorded as an
-  open question below.
+  destra" (starting from the rightmost digit). The 2026-12-26 check of D.M.
+  article 6, the Agenzia FAQ, the 2026 guide and the 2016 audizione found no
+  official statement that non-progressive subsets are invalid or must be
+  rejected. This remains an open question below.
 - 11-digit numeric codes: D.M. article 10 defines the provisional numeric code
   for natural persons with the same structure as article 8: seven serial
   digits, three office digits, and an eleventh numeric check digit calculated
@@ -747,9 +775,10 @@ synthetic tests are in `packages/core/src/patterns/international.ts`,
   lowercase acceptance are behaviour choices; confirm with maintainers.
 - Omocodia support follows D.M. article 6; its scope in this first hardening
   change still needs maintainer confirmation. D.M. article 6 says substitutions
-  start from the rightmost digit; the validator accepts any subset of the seven
-  positions and does not enforce right-to-left progression. This is recorded as
-  an open question.
+  start from the rightmost digit; official sources checked on 2026-12-26 state
+  that order but do not explicitly invalidate non-progressive subsets. The
+  validator accepts any subset of the seven positions and does not enforce
+  right-to-left progression. This remains an open question.
 
 ### Open questions for the Italy implementation (carried forward unchanged)
 
@@ -774,7 +803,9 @@ New question recorded 2026-12-25 (additional to the six above): should
 from the rightmost digit in the order 15, 14, 13, 11, 10, 8, 7, as D.M.
 article 6's "a partire da quella di destra" suggests, or continue accepting
 any subset of the seven numeric positions whose letters, decoded date and
-check letter are valid? The current implementation accepts any subset.
+check letter are valid? Official sources checked on 2026-12-26 do not
+explicitly settle whether non-progressive subsets are invalid; the question
+remains for the maintainer. The current implementation accepts any subset.
 
 ## Europe — BULGARIAN_PERSONAL_NUMBER (ЕГН / EGN)
 
@@ -802,7 +833,9 @@ this workspace's Europe ownership area.
   digit. The ninth digit also encodes sex (even for men, odd for women).
 - The month has 20 added for persons born up to and including 31 December
   1899, is unchanged for 1900-1999, and has 40 added for births from 2000 to
-  2099.
+  2099. Article 104(3) gives no lower bound or century for the +20 group; the
+  GRAO election page says before 1 January 1900. The 1800-1899 projection is
+  not stated in any official source (checked 2026-12-26).
 - The encoded date must be a real Gregorian date, including leap years.
 - Check digit: weights 2, 4, 8, 5, 10, 9, 7, 3, 6 on the first nine digits;
   divide the weighted sum by 11; the remainder is the check digit, and a
@@ -851,14 +884,212 @@ this workspace's Europe ownership area.
 
 - The check proves only shape, encoded date and check digit; it does not prove
   that GRAO issued the EGN.
-- The official text applies month +20 to persons born up to 31 December 1899;
-  this validator projects those codes to 1800-1899 for calendar checks.
-  Confirm the projection.
+- The official text applies month +20 to persons born up to and including
+  31 December 1899 and gives no lower bound or century; this validator projects
+  those codes to 1800-1899 for calendar checks. Official sources do not settle
+  the projection (checked 2026-12-26); it remains a maintainer decision.
 - Region/serial ranges and sex parity are not validated beyond the checksum.
 - Only contiguous ten-digit forms are covered; separators and line breaks are
   rejected.
 - The tightened Bulgarian/EGN context (removing generic `personal number`)
   needs maintainer confirmation.
+
+## Europe — HUNGARIAN_TAX_ID (adóazonosító jel) — design only
+
+Status: design only; not implemented (2026-12-26). The existing pattern in
+`packages/core/src/patterns/international/eastern-europe.ts` checks only ten
+digits and Hungarian/tax context. No code or tests were changed in this
+research-only session. This design is ready for the next Europe implementation
+batch.
+
+### Primary sources
+
+- Act XX of 1996 on identification methods replacing the personal
+  identification number and the use of identification codes (1996. évi XX.
+  törvény a személyazonosító jel helyébe lépő azonosítási módokról és az
+  azonosító kódok használatáról), Annex 1 (adóazonosító jel), points 1-3:
+  <https://njt.hu/jogszabaly/1996-20-00-00>
+- Same Act, consolidated text current 1 October 2026:
+  <https://njt.jog.gov.hu/jogszabaly/1996-20-00-00>
+
+### Confirmed rules
+
+- The adóazonosító jel is a ten-digit number.
+- Digit 1 is the constant 8.
+- Digits 2-6 are the number of days between the person's birth date and
+  1 January 1867.
+- Digits 7-9 are a randomly generated serial number.
+- Digit 10 is a check digit. Multiply each of digits 1-9 by its position
+  (1..9), sum the products, divide by 11, and take the remainder; the
+  remainder is digit 10.
+- If the remainder is 10, the number is not issued (Annex 1 point 3, second
+  sentence). Such a first-nine value can never have a valid check digit.
+- The Annex publishes no birth-date range, day-0 convention, lower or upper
+  bound, sex rule, region rule or citizenship rule for digits 2-6.
+
+### Validator design
+
+- Accept exactly ten contiguous ASCII digits. Do not accept separators,
+  spaces or line breaks; the Act publishes only the ten-digit form.
+- Reject a first digit other than 8.
+- Compute `sum(position × digit)` for positions 1-9 and take modulo 11.
+  - If the remainder is 10, reject.
+  - Otherwise require digit 10 to equal the remainder.
+- Do not validate digits 2-6 as a real date or a day count. No official range
+  or convention exists; any 5-digit value is accepted structurally.
+- Add boundary guards like other Europe patterns so the regex does not capture
+  ten digits inside a longer digit run or a hyphen/space/digit continuation.
+  The current `\b(\d{10})\b` pattern needs these guards.
+- Keep the existing context terms (`hungar`, `magyar`, `adó`, `tax`,
+  `adóazonosító`) and add `adóigazolvány`, `NAV` and `Nemzeti Adó- és
+  Vámhivatal`. Record for review that the current `adó` and `tax` terms also
+  match `adószám` (a different, 11-digit tax number) and generic tax text;
+  confirm whether to narrow context to `adóazonosító`/`adóigazolvány`/NAV/
+  Hungarian+tax or keep the baseline.
+- The validator returns only `true` or `false`; the formula helper stays
+  private and unexported.
+
+### Synthetic test plan (future)
+
+- Generate synthetic valid values with check digit 0-9, including check digit
+  0 and first digit 8.
+- Reject first digit not 8 (0-7, 9), wrong check digit, single-digit changes
+  and adjacent transposition.
+- Reject a first-nine value whose weighted sum leaves remainder 10, including
+  with each possible check digit (for example the synthetic first-nine
+  `810000000`, sum 10, remainder 10).
+- Accept structurally plausible digits 2-6 without a date check (no range
+  rule), including `00000`; do not add an invented date range.
+- Reject 9/11 digits, letters, separators, dots, CR/LF/U+2028/U+2029 line
+  breaks, empty value and captures inside longer digit runs; apply the
+  boundary guards consistently for hyphen/space-plus-digit continuations.
+- Context matrix: `adóazonosító jel`, `adóazonosító szám`, `adóazonosító`,
+  `adóigazolvány`, `NAV`, `Nemzeti Adó- és Vámhivatal`, `Hungarian tax`,
+  `Hungary tax`, `magyar adó`, and negative context without a keyword; record
+  current `adószám` and generic `tax` behaviour.
+- Redaction, opt-in `government` category availability, multiple values,
+  punctuation, line breaks and a bounded 2,000/8,000 relative-scaling check
+  (256 MiB heap, 30 s timeout; no absolute timings).
+- All fixtures synthetic; no official examples are available or used.
+
+### Limitations and open questions
+
+- The check proves only length, constant first digit and the weighted mod-11
+  relation; it does not prove that NAV issued the number.
+- The Annex defines digits 2-6 as days since 1 January 1867 but gives no
+  usable date range or day-0 convention; the design leaves digits 2-6
+  unchecked. Confirm this conservative choice with maintainers.
+- The existing context matches `adószám` (a different tax identifier) and
+  generic `tax`; decide whether to narrow it.
+- Only contiguous ten-digit values are covered. International patterns are
+  opt-in via patterns/categories and are not in the default pattern set.
+
+## Europe — RUSSIAN_SNILS (СНИЛС) — design only
+
+Status: design only; not implemented (2026-12-26). The existing pattern in
+`packages/core/src/patterns/international/eastern-europe.ts` checks 11 digits
+after stripping hyphens/spaces, with Russian/SNILS/pension context. No code or
+tests were changed in this research-only session. This design is ready for the
+next Europe implementation batch.
+
+### Primary sources
+
+- PFR (Pension Fund of Russia), information message of 21 February 2013,
+  Annex approved 28 January 2013, section 8 (SNILS check-number algorithm):
+  <https://www.consultant.ru/document/cons_doc_LAW_142584/1d9155a863a5949b14b95ecbb536aa84856a2a2e/>
+- ESKS (Gosuslugi), "Валидация" (SNILS validation steps and all-zero
+  exclusion):
+  <https://info.gosuslugi.ru/articles/%D0%92%D0%B0%D0%BB%D0%B8%D0%B4%D0%B0%D1%86%D0%B8%D1%8F>
+- SFR Order No. 1462 of 17 November 2025 (registered with the Ministry of
+  Justice on 18 December 2025, No. 84665), section 33 (formats):
+  <https://sfr.gov.ru/order/individual_records/~12288>
+- SFR Order No. 1463 of 17 November 2025 (registered 18 December 2025,
+  No. 84664), verification table (check digits must follow the SNILS
+  check-number algorithm):
+  <https://sfr.gov.ru/order/individual_records/~12285>
+
+### Confirmed rules
+
+- A SNILS has 11 digits. Current SFR Order No. 1462 section 33 publishes two
+  formats: `XXX-XXX-XXX-XX` and `XXX-XXX-XXX XX`.
+- For numbers greater than `001-001-998`, digits 10-11 are the check number.
+  Multiply digits 1-9 from left to right by weights 9, 8, 7, 6, 5, 4, 3, 2, 1.
+- If the weighted sum is below 100, the check number is the sum (formatted as
+  two digits, 00-99).
+- If the sum is 100 or more, take the sum modulo 101; a remainder of 100 maps
+  to 00. The PFR 2013 examples state 99 → 99, 100 → 00, 101 → 00 and
+  102 → 01.
+- The 2013 PFR annex says the check is performed only for numbers greater than
+  `001-001-998`.
+- ESKS item 3 notes that the all-zero value `000-000-000 00` formally passes
+  and must be excluded; item 5 repeats the weights 9, 8, 7, 6, 5, 4, 3, 2, 1
+  (left to right) and the check-number branches.
+- No official source found on 2026-12-26 supports a "three identical
+  consecutive digits" prohibition. That claim appears only in non-official
+  sources and must not be enforced.
+- The first nine digits have no published date, region, gender or other
+  structure; only the check number applies.
+
+### Validator design
+
+- Accept only the two official layouts: `XXX-XXX-XXX-XX` and
+  `XXX-XXX-XXX XX` (single ASCII hyphen in positions 4 and 8, then one ASCII
+  hyphen or one ASCII space before the last two digits). Reject compact
+  11-digit, tab, newline, double-space, NBSP and partial-grouping forms.
+- Reject `000-000-000-00` and `000-000-000 00`.
+- Parse the numeric value of digits 1-9. If it is at or below `001-001-998`
+  (numeric value ≤ 1,001,998), skip the check-digit comparison. Otherwise
+  compute the check number and require digits 10-11 to equal it.
+- The check-number helper stays private and unexported; validation returns
+  only `true` or `false`.
+- Do not enforce the "three identical consecutive digits" rule.
+- Add lookaround/word-boundary guards so the pattern does not capture inside
+  longer digit runs or accept separator-plus-digit continuations. The current
+  regex `\b(\d{3}-\d{3}-\d{3}\s?\d{2})\b` is looser than the official formats
+  and accepts tabs/newlines/no separator; replace it in the implementation
+  batch.
+- Context: keep `russia`, `russian`, `snils`, `снилс`, `pension`,
+  `пенсионный`; add `страховой номер`, `ПФР`, `СФР`, `ЕФС-1` and
+  `индивидуальный лицевой счёт`. A bare 11-digit number without context is
+  not detected.
+
+### Synthetic test plan (future)
+
+- Generate synthetic valid values for each check-number branch: sum < 100,
+  sum = 100 (00), sum = 101 (00), sum > 101 with remainder 100 (00), and
+  ordinary remainders. Do not use the official PFR/ESKS example
+  `112-233-445 95` as a fixture.
+- Valid values in both layouts (`XXX-XXX-XXX-XX` and `XXX-XXX-XXX XX`);
+  invalid compact, tab, newline, double-space, NBSP and partial grouping.
+- Low-number threshold: a number ≤ `001-001-998` with non-matching check
+  digits is accepted (for example a synthetic low nine-digit body with any
+  two check digits); the all-zero value is rejected even though it is below the
+  threshold.
+- Reject wrong check digits, single-digit changes and adjacent transpositions
+  above the threshold; reject 10/12 digits, letters, empty input, captures in
+  longer digit runs and separator-plus-digit continuations.
+- Include a checksum-valid synthetic number containing three identical
+  consecutive digits and assert acceptance, locking the non-enforcement of the
+  unofficial rule.
+- Context matrix, negative context, multiple values, punctuation, line breaks,
+  redaction, opt-in `government` category availability and a bounded
+  2,000/8,000 relative-scaling check (256 MiB heap, 30 s timeout; no absolute
+  timings).
+- All fixtures synthetic.
+
+### Limitations and open questions
+
+- The check proves only layout, non-all-zero and (above the threshold) the
+  check number; it does not prove that the SFR issued the SNILS.
+- The threshold `> 001-001-998` appears in the 2013 PFR information message
+  but not in the current ESKS page or 2025 SFR orders. Skipping the check for
+  low numbers follows the 2013 rule; confirm this design choice with
+  maintainers.
+- The "three identical consecutive digits" rule is not official and is not
+  enforced.
+- The first nine digits have no published semantics.
+- Only the two official layouts are covered. International patterns are
+  opt-in via patterns/categories and are not in the default pattern set.
 
 ## India — INDIAN_EPIC (Elector Photo Identity Card / Voter ID)
 

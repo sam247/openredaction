@@ -23,7 +23,7 @@ record is
 | [`coverage-register.md`](coverage-register.md) | Inventory of every runtime pattern in `allPatterns`: identifier, country/region, family, implementation, reference, validation/checksum, test coverage, limitations, status, last review, proposed improvements, issues/PRs. | Generated. Do not edit by hand. |
 | [`coverage-metadata.json`](coverage-metadata.json) | Researched metadata overlay keyed by pattern type. If maintainers adopt metadata on `PIIPattern` (issue #75 discussion), this overlay is the migration source. | Edit by hand, then regenerate the coverage register. |
 | [`missing-identifiers.md`](missing-identifiers.md) | Separate register of missing identifiers and the triage queue for existing-pattern improvements. | Edit by hand. |
-| [`validator-designs.md`](validator-designs.md) | Validator notes, confirmed rules, synthetic test plans, primary sources and open questions for implemented Europe and India identifiers. | Edit by hand. |
+| [`validator-designs.md`](validator-designs.md) | Validator notes, confirmed rules, synthetic test plans, primary sources and open questions for implemented and design-only Europe and India identifiers. | Edit by hand. |
 | [`session-log.md`](session-log.md) | Dated record of daily assignments, sources, test results and the next assignment. | Append one section per session. |
 | [`agent-handover/openredaction-pattern-coverage.md`](../agent-handover/openredaction-pattern-coverage.md) | Shared weekly handover record for maintainers and the Testing & Research Agent: active branch, latest batch commit, records changed, evidence, validation gaps, approvals, factual questions, review-ready and held changes. | Update in normal work without unnecessary commits or CI runs. No private information, credentials or unpublished security details. |
 
@@ -128,22 +128,28 @@ approval: do not duplicate that work or change overlap logic. A relative-scaling
 and memory profile across presets is still pending and is recorded in the
 handover.
 
-## Consolidated PR sequencing (verified 2026-12-25)
+## Consolidated PR sequencing (verified 2026-12-26)
 
 No agent PRs are open; only #206 (Dependabot) is open. This workspace's branch
 is synced with `origin/main` at `85445e5`. The 2026-12-25 implementation batch
-is `2b5ba28` (documentation commits follow on top; run `git rev-parse HEAD` for
-the current head), and the Testing & Research Agent's branch
-`freebuff/574e07ce6dcae9ff480512fc` is at `248e89a`.
+is `2b5ba28` (documentation commits follow on top; the current research
+commit is on top of `6db0ef1`; run `git rev-parse HEAD` for the current head),
+and the Testing & Research Agent's branch
+`freebuff/574e07ce6dcae9ff480512fc` is at `2f4ff8a` (Session 6, 2026-12-26:
+first commit `b0f8311`, then audit-fix follow-up `2f4ff8a`).
 
-Relative to `85445e5`, the two branches share exactly three files:
+Relative to `85445e5`, the two branches still share exactly three files:
 `packages/core/src/index.ts`, `packages/core/src/patterns/international.ts`
 and `packages/core/src/validators/index.ts`. A trial merge
-(`git merge-tree --write-tree --messages`) of the code tree at `2b5ba28` with
-`248e89a` conflicts only in `index.ts` (validator export list) and
-`international.ts` (validator import block). `validators/index.ts` auto-merges with both sides'
-validators and helpers (48 exported validators, no duplicate export names);
-the pattern array and Europe/Asia-Pacific pattern blocks auto-merge.
+(`git merge-tree --write-tree --messages`) of the code tree at `6db0ef1` with
+`2f4ff8a` conflicts only in `index.ts` (validator export list) and
+`international.ts` (validator import block). `validators/index.ts` auto-merges
+with both sides' validators and helpers (49 exported validators, no duplicate
+export names; testing added `validateAustralianMedicare`); the pattern array
+and Europe/Asia-Pacific pattern blocks auto-merge. The testing branch's
+handover records its own scratch integration check with this branch at
+`6db0ef1` (scratch merge `737618a` and follow-up `3473a18`; lint, typecheck,
+build and its core/regional tests passed, timing flake handled separately).
 
 Resolution: keep both sides in the two conflict files and sort the merged
 export and import lists. `validateBulgarianEGN` is imported directly by
@@ -155,7 +161,7 @@ force-push), resolves both conflicts by keeping both sides, and reruns both
 focused test sets plus the core suite and root checks before opening or
 merging its PR. Do not edit the other agent's files. Full conflict hunks and
 the exact export/import lists are in
-[`missing-identifiers.md`](missing-identifiers.md#consolidated-pr-sequencing-verified-2026-12-25)
+[`missing-identifiers.md`](missing-identifiers.md#consolidated-pr-sequencing-verified-2026-12-26)
 and the handover.
 
 ## Research standards

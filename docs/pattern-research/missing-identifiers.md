@@ -1,6 +1,6 @@
 # Missing Identifiers and Coverage Improvement Register
 
-Last updated: 2026-12-25
+Last updated: 2026-12-26
 Tracking issue: [#75](https://github.com/sam247/openredaction/issues/75)
 
 This is the companion register to
@@ -19,31 +19,34 @@ The Testing & Research Agent covered Latin America, then Africa (South Africa
 and Egypt on 2026-12-22), and has pushed its Africa and Middle East work on its
 own branch. Do not edit African or Middle Eastern validators or patterns.
 
-## Consolidated PR sequencing (verified 2026-12-25)
+## Consolidated PR sequencing (verified 2026-12-26)
 
 - **Heads checked:** `origin/main` at `85445e5`; this branch's implementation
-  batch `2b5ba28` on 2026-12-25 (documentation commits follow on top; run
-  `git rev-parse HEAD` for the current documentation head); Testing & Research
-  Agent branch `origin/freebuff/574e07ce6dcae9ff480512fc` at `248e89a`
-  (Session 5, Asia-Pacific). This branch is synced from `origin/main`:
-  `origin/main` is an ancestor and
+  batch `2b5ba28` on 2026-12-25 (documentation commits follow on top; the
+  current documentation head is the 2026-12-26 research commit after `6db0ef1`;
+  run `git rev-parse HEAD` for the exact head); Testing & Research Agent branch
+  `origin/freebuff/574e07ce6dcae9ff480512fc` at `2f4ff8a` (Session 6,
+  2026-12-26: first commit `b0f8311`, then audit-fix follow-up `2f4ff8a`,
+  covering the Middle East context pass and Australian Medicare). This branch
+  is synced from `origin/main`: `origin/main` is an ancestor and
   `git merge-tree --write-tree --messages HEAD origin/main` is clean, so no
   sync merge was needed today. No PR is open from either agent; only #206
-  (Dependabot) is open.
-- **Files both branches modify relative to `85445e5` (exactly three):**
+  (Dependabot) is open. This session made documentation changes only.
+- **Files both branches modify relative to `85445e5` (still exactly three):**
   `packages/core/src/index.ts` (validator export list),
   `packages/core/src/patterns/international.ts` (validator import block;
   pattern and array additions are in separate hunks) and
   `packages/core/src/validators/index.ts` (validators and helpers). No other
-  file is shared. The testing branch's other files are Asia-Pacific, Africa
-  and Middle East patterns and tests, changesets, `docs/RESEARCH_REGISTER.md`,
-  its handover and `scripts/resource-baseline.mjs`. This branch's other files
-  are Europe/India patterns and tests, changesets, metadata and
-  `docs/pattern-research/*`.
-- **Trial merge of `2b5ba28` with `248e89a`**
-  (`git merge-tree --write-tree --messages`; no branch was changed; the trial
-  merge uses the code tree at `2b5ba28`, and documentation commits after it do
-  not change source files): content conflicts in exactly two files:
+  file is shared. Session 6 added no shared file. The testing branch's other
+  files are Asia-Pacific, Africa and Middle East patterns and tests including
+  `packages/core/tests/redaction-resource-limits.test.ts` (comment only),
+  changesets, `docs/RESEARCH_REGISTER.md`, its handover and
+  `scripts/resource-baseline.mjs`. This branch's other files are Europe/India
+  patterns and tests, changesets, metadata and `docs/pattern-research/*`.
+- **Trial merge of the code tree at `6db0ef1` with `2f4ff8a`**
+  (`git merge-tree --write-tree --messages`; 2026-12-26; no branch was changed;
+  the trial merge uses the code tree at `6db0ef1`, and documentation commits
+  after it do not change source files): content conflicts in exactly two files:
   1. `packages/core/src/index.ts` — validator export list. Keep both sides and
      sort alphabetically. This branch adds `validateBulgarianEGN`,
      `validateDutchBSN`, `validateFrenchSocialSecurity`,
@@ -51,7 +54,8 @@ own branch. Do not edit African or Middle Eastern validators or patterns.
      `validateIndianDrivingLicense`, `validateIndianEPIC`,
      `validateIndianPassport`, `validateIndianUAN`,
      `validateItalianFiscalCode`, `validatePAN`, `validatePolishPESEL` and
-     `validateSpanishDNI`. The testing branch adds `validateEgyptNationalID`,
+     `validateSpanishDNI`. The testing branch adds
+     `validateAustralianMedicare`, `validateEgyptNationalID`,
      `validateEmiratesID`, `validateIndonesiaNIK`, `validateIsraelID`,
      `validateJapaneseCorporateNumber`, `validateJapaneseMyNumber`,
      `validateMalaysiaMyKad`, `validateNewZealandIRD`,
@@ -67,23 +71,29 @@ own branch. Do not edit African or Middle Eastern validators or patterns.
      `validateIndianPassport`, `validateIndianUAN`,
      `validateItalianFiscalCode`, `validatePAN`, `validatePolishPESEL`,
      `validateSpanishDNI`) and the testing branch's imports
-     (`validateJapaneseCorporateNumber`, `validateJapaneseMyNumber`,
-     `validateSouthKoreanRRN`). `validateBulgarianEGN` is imported directly by
+     (`validateAustralianMedicare`, `validateJapaneseCorporateNumber`,
+     `validateJapaneseMyNumber`, `validateSouthKoreanRRN`).
+     `validateBulgarianEGN` is imported directly by
      `packages/core/src/patterns/international/eastern-europe.ts` and is not
      part of this conflict.
 - **Auto-merged files and hunks:** `packages/core/src/validators/index.ts`
-  auto-merges. The trial tree contains 48 exported validators with both sets
-  and no duplicate export names, plus distinct private helpers
+  auto-merges. The trial tree contains 49 exported validators with both sets
+  and no duplicate export names (48 before Session 6; the testing branch added
+  exported `validateAustralianMedicare`), plus distinct private helpers
   (`isValidPeselCalendarDate`, shared by PESEL, Italian fiscal code and
   Bulgarian EGN, from this branch; `isValidCalendarDate` from the testing
   branch). The duplicate `isValidGregorianMonthDay` was removed in the
-  2026-12-25 post-audit follow-up, so the trial tree from the final code tree
-  has no duplicate helper. The
-  `internationalPatterns` array and the Europe/Asia-Pacific pattern blocks in
-  `international.ts` auto-merge and contain both sets (for example
+  2026-12-25 post-audit follow-up, so the trial tree has no duplicate helper.
+  The `internationalPatterns` array and the Europe/Asia-Pacific pattern blocks
+  in `international.ts` auto-merge and contain both sets (for example
   `ITALIAN_FISCAL_CODE` and `JAPANESE_CORPORATE_NUMBER`). The auto-merge is
   textual; the second branch must still run lint, typecheck, the core suite
-  and both focused test sets after resolving the two conflicts.
+  and both focused test sets after resolving the two conflicts. The Testing &
+  Research Agent's 2026-12-26 handover records its own scratch integration
+  check of this branch at `6db0ef1` (scratch merges `737618a` and `3473a18`;
+  lint, typecheck, build and its core suite passed, with one known timing
+  flake handled separately). This workspace does not edit or rely on that
+  scratch work as a substitute for its own post-merge checks.
 - **Landing order for the week of 2026-12-28:** open one consolidated PR per
   agent when the weekly allocation opens. Merge the first PR to `main`; the
   second agent then merges the new `origin/main` into its branch with a normal
@@ -99,13 +109,45 @@ own branch. Do not edit African or Middle Eastern validators or patterns.
 | Identifier | Country / region | Family | Privacy relevance | Authoritative reference | Format / checksum notes | Existing related pattern | Priority | Status | Last reviewed | Proposed next step |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 
-No missing identifiers are queued for the India/Europe ownership area as of
-2026-12-25. The previous India candidates and the reviewed Europe candidates
+The Europe triage queue was cleared on 2026-12-26: all four rows were reviewed
+against primary sources and ranked (see "Europe triage outcomes" below). No
+missing identifiers are queued for the India/Europe ownership area as of
+2026-12-26. The previous India candidates and the reviewed Europe candidates
 are implemented on the working branch (see below). Italy's 16-character
 codice fiscale and the Bulgarian EGN were implemented on 2026-12-25; the
 Italian 11-digit provisional numeric code remains an open scope question.
-Remaining Europe improvement candidates are in the triage queue. Research new
-candidates from official primary sources before adding rows.
+`HUNGARIAN_TAX_ID` and `RUSSIAN_SNILS` are the next two Europe candidates,
+with design-only entries in `validator-designs.md` and `in-progress` metadata
+in the coverage register; they are not implemented. `CZECH_NATIONAL_ID` and
+`ROMANIAN_CNP` remain design-only pending official-source conflicts and
+maintainer decisions. Research new candidates from official primary sources
+before adding rows.
+
+### Europe triage outcomes (cleared 2026-12-26)
+
+All four queued Europe rows were reviewed against official primary sources on
+2026-12-26. No row was ranked "not worth a detector": each is a national
+tax or identity number with either an official checksum or enough official
+structure to justify a future validator. None was implemented in this
+research-only session.
+
+| Pattern | Official published rule? | Official sources (checked 2026-12-26) | Rank | Next step and remaining points |
+| --- | --- | --- | --- | --- |
+| `HUNGARIAN_TAX_ID` (adóazonosító jel) | Yes: structure and check digit | Act XX of 1996, Annex 1 points 1-3, on njt.hu and njt.jog.gov.hu (consolidated text current 1 October 2026) | **Implement** | 10 digits; first digit 8; digits 2-6 days since 1 January 1867; digits 7-9 random serial; no sex or region rule; digit 10 equals the weighted sum of positions 1-9 modulo 11; remainder 10 is never issued. No official birth-date range or day-0 convention was found, so do not enforce one. Design is complete for the next Europe implementation batch; see `validator-designs.md`. |
+| `RUSSIAN_SNILS` | Yes: check number and layouts; all-zero exclusion | PFR information message 21 February 2013 (annex approved 28 January 2013), section 8; ESKS "Валидация" (Gosuslugi); SFR Order No. 1462 of 17 November 2025, section 33 (formats); SFR Order No. 1463 of 17 November 2025 (verify by the algorithm name) | **Implement** | 11 digits; only `XXX-XXX-XXX-XX` or `XXX-XXX-XXX XX`; for numbers above `001-001-998`, weights 9,8,7,6,5,4,3,2,1 on digits 1-9 from left to right, sum < 100 gives the sum, otherwise sum mod 101 with remainder 100 mapped to 00; numbers at or below `001-001-998` skip the check; exclude `000-000-000 00`. "Three identical consecutive digits" is NOT official and must not be enforced. Design is complete for the next implementation batch; the threshold choice is noted there. |
+| `CZECH_NATIONAL_ID` (rodné číslo) | Yes for the general rule; official sources conflict on exceptions | Act 133/2000 section 13 (current from 1 January 2025, e-Sbirka); Ministry of Interior "Rodné číslo obecně" (updated 29 May 2026); ČSSZ "Standardní kontrola rodného čísla"; MZ ČR DASTA value-set page (FSÚ ČVK 2898/1985) | **Design-only** | Act 133/2000 section 13: 10 digits divisible by 11, YYMMDD with +50 for women, +20 (men)/+70 (women) additional set; pre-1 January 1954 nine-digit form without divisibility. Conflicts: the MZ DASTA internal rule says remainder 10 historically mapped to check digit 0 (about 1,000 numbers to 1985, may occur later), while ČSSZ treats non-divisible 10-digit numbers as invalid; 9-digit ending `000` is rejected by ČSSZ and MV as a birth number, but ending `0000` was historically issued; the YY>53 century rule is only a ČSSZ technical mapping; MV says exceptional issued numbers can fail divisibility or encode non-existent dates. Needs maintainer scope decisions before implementation. |
+| `ROMANIAN_CNP` | Structure only; no official check-digit formula | HG 295/2021 article 18; HG 255/2024 article 153; MAI CNP guidance (11 May 2024); ANAF D112 annex (updated 7 September 2026) | **Design-only** | HG 295/2021 article 18 and HG 255/2024 article 153 publish the 13-digit `SAALLZZ` + `JJNNN` + control-digit structure; first digit 1-6; control digit "assigned by computer". No formula appears in either act or the ANAF D112 annex, which says only "Verificarea cifrei de control..." and permits first-digit values `1,2,5,6,7,8,9`. Weights `279146358279`, mod 11 and remainder 10→1 appear only on the DPCJEP Mehedinți county page (non-normative) and secondary sources. MAI 2024 says SIIEASC uses county code 70; first-digit 7-9 are not defined in the norms. Needs a maintainer decision on formula authority and 7-9 scope before implementation. |
+
+**Corrections from the 2026-12-26 source check:** the 2026-12-25 statement
+that "ANAF D112/D300 validation uses weights 279146358279 mod 11 with remainder
+10 mapped to 1" was incorrect. The ANAF D112 annex contains no such formula;
+the weights appear only on the DPCJEP Mehedinți county page and secondary
+sources. The PESEL regulation reference was also corrected: the relevant
+instrument is the Regulation of the Minister of Internal Affairs of
+4 January 2012 (consolidated text Dz.U. 2015 poz. 1984),
+section 7, which gives only the check digit; the century ranges are in
+article 15(2)(2) of the consolidated Act (Dz.U. 2026 poz. 384, 20 March
+2026).
 
 ### Implemented on the working branch, awaiting release
 
@@ -122,7 +164,10 @@ for the designs, sources, test plans and open questions.
   substitution positions with the D.M. article 6 table and the article 7 check
   letter over the first fifteen characters as written. Any subset of the seven
   positions is accepted when the table letters, decoded date and check letter
-  pass; the article 6 right-to-left progression is an open question. Validates
+  pass. Official sources checked on 2026-12-26 (D.M. article 6, Agenzia FAQ,
+  2026 guide and 2016 audizione) state the right-to-left order but do not state
+  that non-progressive subsets are invalid or must be rejected; the progression
+  question remains open for the maintainer. Validates
   the month letter, day/sex codes, a real calendar date (using 2000 + YY for
   leap days) and the check letter; requires Italian fiscal-code context and
   rejects separators. The 11-digit provisional numeric form (D.M. articles
@@ -135,17 +180,26 @@ for the designs, sources, test plans and open questions.
   contiguous digits, the three century-coded month ranges (21-32 projected to
   1800-1899, 01-12 to 1900-1999, 41-52 to 2000-2099), real Gregorian dates
   and the article 104 check digit `(sum mod 11) mod 10` with weights
-  2,4,8,5,10,9,7,3,6. The ninth-digit sex parity and region/serial ranges are
-  not validated; context now requires Bulgarian/EGN wording rather than the
-  generic `personal number` phrase.
+  2,4,8,5,10,9,7,3,6. The official text gives no lower bound or century for
+  +20 month codes (checked 2026-12-26); projecting them to 1800-1899 is
+  validator policy, not an official rule, and remains a maintainer question.
+  The ninth-digit sex parity and region/serial ranges are not validated;
+  context now requires Bulgarian/EGN wording rather than the generic
+  `personal number` phrase.
 - **Dutch BSN (Burgerservicenummer)** — implemented in commit `bed3f8f`
   (`DUTCH_BSN`, `validateDutchBSN`, 72 synthetic tests in
   `packages/core/tests/dutch-bsn-pattern.test.ts`). Enforces 9 contiguous
   digits, the official 11-proof (weights 9..2 and -1, total divisible by 11),
   and a non-zero digit in the first three positions. Official Dutch sources
-  allow leading zeros and padding, so the implementation accepts leading-zero
-  BSNs and rejects only the `000` prefix; this deliberate departure from the
-  2026-12-24 assignment brief is recorded as an open question. Separators are
+  allow leading zeros and padding: RvIG LO BSN 2025.Q4 (11 November 2025)
+  gives length 8..9 and adds a leading zero to an 8-digit value in the
+  11-proof; NederlandWereldwijd says a BSN can start with one or more zeros;
+  Belastingdienst 2026 version 3.1 (1 July 2026, LH9861T62FD) requires
+  left-padding to 9 digits and at least one non-zero among the first three
+  positions. The implementation accepts leading-zero BSNs and rejects only the
+  `000` prefix. The 2026-12-24 brief's "leading zero rejected" wording is
+  superseded; this factual question was closed on 2026-12-26, and no
+  maintainer decision remains. Separators are
   not accepted. Context requires BSN, burgerservicenummer, Dutch, Netherlands,
   Belastingdienst, RvIG, SVB or related terms.
 - **Polish PESEL** — implemented in commit `bed3f8f` (`POLISH_PESEL`,
@@ -153,10 +207,16 @@ for the designs, sources, test plans and open questions.
   `packages/core/tests/polish-pesel-pattern.test.ts`). Enforces 11 contiguous
   digits, the five official month offsets (+80, 0, +20, +40, +60), a real
   Gregorian birth date including leap years, and the official weighted
-  checksum (weights 1,3,7,9,1,3,7,9,1,3; check digit `(10 - sum mod 10) mod
-  10`). The Act's three-century list and the gov.pl five-offset page differ;
-  the implementation follows gov.pl and records the discrepancy. Context
-  requires PESEL, Polish, Poland, Polska or Ewidencji Ludności.
+  checksum (weights 1,3,7,9,1,3,7,9,1,3; check digit
+  `(10 - sum mod 10) mod 10`). The Act's three-century list (consolidated
+  Dz.U. 2026 poz. 384, article 15(2)(2): 1800-1899, 1900-1999, 2000-2099) and
+  the gov.pl page updated 18 March 2026 (five offsets, adding 2100-2199 and
+  2200-2299) still differ; no official reconciliation was found on 2026-12-26.
+  The implementation follows gov.pl and records the open discrepancy. The
+  check-digit regulation is the Regulation of the Minister of Internal Affairs
+  of 4 January 2012 (consolidated Dz.U. 2015 poz. 1984),
+  section 7; it gives the check digit only. Context requires PESEL, Polish,
+  Poland, Polska or Ewidencji Ludności.
 - **Spanish NIF/NIE (personal DNI and NIE)** — implemented in commit `bed3f8f`
   (`SPANISH_DNI`, `validateSpanishDNI`, 84 synthetic tests in
   `packages/core/tests/spanish-nif-nie-pattern.test.ts`). Enforces 8 digits plus
@@ -164,8 +224,12 @@ for the designs, sources, test plans and open questions.
   digits plus the control letter for NIE, using the table
   `TRWAGMYFPDXBNJZSQVHLCKE` and X/Y/Z to 0/1/2 mapping. Values are contiguous;
   spaces, hyphens and dots are rejected. Context is required, which is a
-  behaviour change from the earlier permissive pattern. K/L/M special NIFs and
-  legacy 10-character NIEs are not covered.
+  behaviour change from the earlier permissive pattern. Official sources
+  checked on 2026-12-26 (Interior, AEAT, BOE) define format, holders and
+  control letter only; no official source addresses whether a label or nearby
+  context is needed, so the context requirement is a detector design choice
+  pending maintainer confirmation. K/L/M special NIFs and legacy 10-character
+  NIEs are not covered.
 - **PAN (Permanent Account Number), India** — implemented in commit `d1e39fc`
   (`INDIAN_PAN`, `validatePAN`, 61 synthetic tests in
   `packages/core/tests/pan-pattern.test.ts`). The tenth-character check
@@ -259,10 +323,6 @@ Paths in the Evidence column are relative to `packages/core/src/patterns/`.
 
 | Pattern | Observed gap | Evidence | Proposed next step | Priority | Status | Last checked |
 | --- | --- | --- | --- | --- | --- | --- |
-| `ROMANIAN_CNP` | Regex requires a `CNP` label prefix; validator checks 13 digits, first digit 1-9 and month 1-12/day 1-31 only. It does not check real calendar dates, the control digit or county code; context accepts generic `personal`. | `international/eastern-europe.ts`: `ROMANIAN_CNP` regex and inline validator; HG 295/2021 article 18 and MAI 2024 guidance. | HG 295/2021 article 18 and MAI's 2024 page give the 13-digit structure and say the control digit is computer-assigned but do not publish its formula; ANAF D112/D300 validation uses weights 279146358279 mod 11 with remainder 10 mapped to 1, and the auto-generated county code is 70. Decide whether that ANAF software rule is sufficient authority, confirm first-digit 7-9 handling (article 18 lists 1-6 only), then add real dates, checksum tests and tighter context. | High | queued | 2026-12-25 |
-| `CZECH_NATIONAL_ID` | Regex requires the `YYMMDD/XXXX` slash form; validator checks month 01-12/51-62 minus 50 and day 1-31 only. It does not check real calendar dates, century or whole-number divisibility by 11; it rejects the pre-1954 nine-digit form and the +20/+70 alternative month offsets. | `international/eastern-europe.ts`: `CZECH_NATIONAL_ID` regex and inline validator; Act 133/2000 section 13 and Ministry of Interior guidance. | Implement real calendar dates and divisibility by 11 for ten-digit numbers; decide whether to accept nine-digit pre-1954 numbers (no divisibility test) and the rare historical remainder-10-to-0 exception, and whether to accept the +20/+70 alternative month offsets and slashless display. Also decide the century rule for YY (YY > 53 mapping) if dates are enforced. | High | queued | 2026-12-25 |
-| `HUNGARIAN_TAX_ID` | Validator checks ten digits and context only; it does not enforce the constant first digit 8 or the statutory check digit, and does not check the birth-day count in digits 2-6. | `international/eastern-europe.ts`: `HUNGARIAN_TAX_ID` regex and inline validator; Act XX of 1996 Annex 1. | Act XX of 1996 Annex 1 (verified 2026-12-25) defines: digit 1 is constant 8; digits 2-6 are days since 1 January 1867; digits 7-9 are a serial; digit 10 is the remainder of the sum of digits 1-9 each multiplied by its position (1..9) divided by 11, and a remainder of 10 is never issued. Implement first digit 8, check digit and a real date/range check for digits 2-6; keep the current context unless tightened in a separate review. | High | queued | 2026-12-25 |
-| `RUSSIAN_SNILS` | Regex requires `XXX-XXX-XXX` plus an optional single space and two check digits; validator strips hyphens/spaces, checks length 11 and context only. It does not verify the check digit, reject three identical consecutive digits, or handle numbers at or below 001-001-998. | `international/eastern-europe.ts`: `RUSSIAN_SNILS` regex and inline validator. | PFR electronic document-check rules (Board decision 28 January 2013, Annex 2 section 8) and the ESKS validation page give weights 9..1 on the first nine digits, sum < 100 gives the check number, 100 or 101 gives 00, and sums > 101 use remainder mod 101 with remainder 100 mapped to 00; check applies only above 001-001-998. Confirm with current SFR guidance, then implement check digit, consecutive-digit rule and layout tests. | Medium | queued | 2026-12-25 |
 | `ISRAEL_ID` | Checksum claimed in comment and description; validator checks only length and context. | `international/middle-east.ts`: comment says "9 digits with Luhn checksum". | Verify the Israeli Ministry of Interior check-digit algorithm; implement and add fixtures. | High | queued | 2026-12-21 |
 | `TURKEY_ID` | Checksum claimed in comment and description; validator checks only length, first digit and context. | `international/middle-east.ts`: comment and description say "with checksum". | Verify the NVİ TC Kimlik No algorithm; implement both check digits and add fixtures. | High | queued | 2026-12-21 |
 | `SOUTH_AFRICA_ID` | Comment claims Luhn checksum; validator does not implement it. Date check accepts any month 1–12 and day 1–31; citizenship digit is not checked. | `international/africa.ts`: comment says "Checksum (Luhn algorithm)". | Verify Home Affairs/SARS specification; add Luhn, real calendar-date validation and citizenship check. | High | queued | 2026-12-21 |
@@ -283,45 +343,86 @@ Italy, the session reviewed the existing Europe patterns against official
 sources and selected `BULGARIAN_PERSONAL_NUMBER` because GRAO Ordinance article
 104 gives complete date and checksum rules; Romania was examined and deferred
 because HG 295/2021 does not publish its control-digit formula; Czech,
-Hungarian and Russian candidates were added to the queue above with their
-evidence gaps. `BULGARIAN_PERSONAL_NUMBER` was therefore added to this triage
-queue on 2026-12-25 and implemented in commit `2b5ba28`; the remaining Europe
-rows above stay queued for future sessions. `AUSTRALIAN_MEDICARE` was removed
-from this queue on 2026-12-21 after review: the validator multiplies the first
-8 digits by weights `1, 3, 7, 9, 1, 3, 7, 9`, takes the sum modulo 10 and
-compares with the 9th digit; the 10th digit is the issue number and does not
-take part. This matches the Australian Digital Health Agency conformance
-profile (the pattern's header comment is imprecise, but the checksum logic is
-correct).
+Hungarian and Russian candidates were added to the queue with their evidence
+gaps. `BULGARIAN_PERSONAL_NUMBER` was implemented in commit `2b5ba28`. The
+four remaining Europe rows (Romania, Czechia, Hungary and Russia) were
+re-checked on 2026-12-26 and the Europe triage queue was cleared: Hungary
+(`HUNGARIAN_TAX_ID`) and Russia (`RUSSIAN_SNILS`) are ranked implement and
+have design-only entries in `validator-designs.md` and `in-progress` metadata
+in the coverage register; Czechia (`CZECH_NATIONAL_ID`) and Romania
+(`ROMANIAN_CNP`) are ranked design-only pending maintainer decisions. See
+"Europe triage outcomes" above. The 2026-12-25 statement that ANAF D112/D300
+validation uses weights 279146358279 was wrong and is corrected above.
+`AUSTRALIAN_MEDICARE` was removed from this queue on 2026-12-21 after review:
+the validator multiplies the first 8 digits by weights `1, 3, 7, 9, 1, 3, 7, 9`,
+takes the sum modulo 10 and compares with the 9th digit; the 10th digit is the
+issue number and does not take part. This matches the Australian Digital Health
+Agency conformance profile; the Testing & Research Agent tightened the
+separator rules and corrected the header comment in Session 6 on its branch at
+`2f4ff8a`. This branch does not own that pattern.
 
-## Open maintainer decisions carried forward (unchanged, not resolved here)
+## Resolved factual questions (2026-12-26)
 
-These questions are Claude's to decide. They were recorded before 2026-12-25
-and are carried forward without change; the 2026-12-25 implementation does not
-resolve them.
+- **Dutch BSN leading zeros — settled.** RvIG LO BSN 2025.Q4 (11 November
+  2025) gives BSN length 8..9 and footnote 22 says an 8-digit BSN receives a
+  leading zero in the 11-proof; NederlandWereldwijd states that a BSN can begin
+  with one or more zeros; Belastingdienst 2026 specification version 3.1
+  (1 July 2026, LH9861T62FD) requires 9-digit supply left-padded with zeros and
+  at least one non-zero among the first three positions. The implementation
+  already matches. The 2026-12-24 assignment brief's "leading zero rejected"
+  wording is superseded; no maintainer decision is needed.
+- **Other Europe factual questions — not settled by official sources.** The
+  2026-12-26 checks did not resolve Italian omocodia non-progressive subsets,
+  Bulgarian EGN +20 projection for 1800-1899, Polish PESEL century ranges, or
+  Spanish DNI/NIE label context. Each remains listed as an open maintainer
+  decision below with the exact official-source position.
 
-- **Dutch BSN leading zeros:** official RvIG, NederlandWereldwijd,
-  Rijksoverheid and Belastingdienst sources allow leading zeros and padding,
-  so the implementation accepts them and rejects only the `000`
-  first-three-digit prefix; the 2026-12-24 assignment brief said leading zero
-  rejected. Confirm the official-source choice.
-- **Polish PESEL century offsets:** keep the five gov.pl offsets (current
-  behaviour) or restrict to the Act's three ranges.
-- **Spanish DNI/NIE:** confirm the mandatory context and contiguous-only
-  requirement, and whether K/L/M special NIFs or legacy 10-character NIEs
-  should be separate patterns.
+## Open maintainer decisions
+
+These questions are Claude's to decide. The 2026-12-26 source check closed the
+Dutch BSN leading-zero question and left the other factual questions open with
+sharper wording; the 2026-12-25 Italy and Bulgaria implementations do not
+resolve the remaining choices.
+
+- **Polish PESEL century offsets:** official sources still differ. Act
+  (Dz.U. 2026 poz. 384) article 15(2)(2) lists three ranges (1800-1899,
+  1900-1999, 2000-2099); gov.pl updated 18 March 2026 still lists five offsets
+  including 2100-2199 and 2200-2299. No official reconciliation was found on
+  2026-12-26. Keep the five gov.pl offsets (current behaviour) or restrict to
+  the Act's three ranges?
+- **Spanish DNI/NIE:** official sources checked on 2026-12-26 define format,
+  holders and control letter only and do not address label context. Confirm
+  the mandatory context and contiguous-only requirement (detector design
+  choices), and whether K/L/M special NIFs or legacy 10-character NIEs should
+  be separate patterns.
 - **Italy codice fiscale (including omocodia):** Maintainer feedback helpful
   on the Italy codice fiscale design before implementation: omocodia scope,
   provisional 11-digit codes, check letter over omocodia letters as written,
   two-digit year `00` leap-day handling, mandatory context, lowercase
   acceptance and place-code validation.
-- **Italian omocodia progression (new question recorded 2026-12-25, additional
-  to the carried-forward Italy question above):** D.M. article 6 says
+- **Italian omocodia progression (recorded 2026-12-25):** D.M. article 6 says
   substitutions start from the rightmost digit ("a partire da quella di
-  destra"). Should `validateItalianFiscalCode` reject omocodia combinations
-  that do not progress right-to-left (positions 15, 14, 13, 11, 10, 8, 7), or
-  continue accepting any subset of the seven positions with valid letters,
-  decoded date and check letter? The current implementation accepts any subset.
+  destra"). Official sources checked on 2026-12-26 (D.M. article 6, Agenzia
+  FAQ, 2026 guide and 2016 audizione) state that order but do not state that
+  non-progressive subsets are invalid or must be rejected. Should
+  `validateItalianFiscalCode` reject omocodia combinations that do not
+  progress right-to-left (positions 15, 14, 13, 11, 10, 8, 7), or continue
+  accepting any subset of the seven positions with valid letters, decoded date
+  and check letter? The current implementation accepts any subset.
+- **Bulgarian EGN projection:** GRAO Ordinance article 104(3) and the GRAO
+  election page say only that +20 applies to persons born up to and including
+  31 December 1899 (the election page says before 1 January 1900), with no
+  lower bound or century. The 1800-1899 projection is validator policy;
+  official sources do not settle it (checked 2026-12-26). Confirm keep the
+  projection or restrict calendar checks.
+- **Next Europe designs (`HUNGARIAN_TAX_ID`, `RUSSIAN_SNILS`):** confirm whether
+  to keep the existing broad `adó`/`tax` context for Hungary (it matches
+  `adószám`, a different 11-digit tax number) or narrow it; confirm whether
+  Russia should skip the check digits for numbers at or below `001-001-998`
+  as the 2013 PFR rule says (current ESKS and 2025 SFR orders do not state the
+  threshold). The designs do not enforce a birth-date range for Hungary or a
+  three-identical-digits rule for Russia because no official source supports
+  them.
 
 **Testing & Research Agent decisions 1-6 (carried forward unchanged):**
 
