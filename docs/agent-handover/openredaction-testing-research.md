@@ -65,7 +65,7 @@ instructions**:
 2. **Resource consumption and algorithmic complexity testing:** bounded,
    isolated processes with strict timeouts and memory limits, reproducible
    baselines and relative scaling measurements. Baselines were run in Sessions
-   2, 3, 4, 5 and 6; results are in the register and summarized below.
+   2-7; results are in the register and summarized below.
 
 ## Contribution status
 
@@ -155,7 +155,8 @@ instructions**:
   `german-tax-id-pattern.test.ts`, `french-social-security-pattern.test.ts`,
   `india-identifiers.test.ts`, `pan-pattern.test.ts` and the Europe batch
   tests. The pattern agent owns India and Europe; this agent owns the
-  Asia-Pacific batch. Sessions 4-6 did not edit `docs/pattern-research/*`,
+  Asia-Pacific and Central Asia batches. Sessions 4-7 did not edit
+  `docs/pattern-research/*`,
   `docs/agent-handover/openredaction-pattern-coverage.md`,
   `scripts/build-pattern-coverage-register.ts`, their tests or their new
   validators. Session 6 performed the integration check in a scratch worktree
@@ -175,8 +176,9 @@ instructions**:
   file passed 31/31 isolated. The merged trees were not pushed and no PR was
   opened; the scratch worktree was removed. Their generated coverage register
   does not list Session 3/5/6/7 patterns; do not edit it in this batch.
-  Session 7 performed a fresh scratch integration check: snapshot `6776a65`
-  merged with `origin/main` (already up to date) and `b368a3d` as `726ad05`;
+  Session 7 performed a fresh scratch integration check: work-tree snapshot
+  `6776a65` (before the register/handover update) merged with `origin/main`
+  (already up to date) and `b368a3d` as `726ad05`;
   keep-both resolution in the same two files (sorted union of validator export
   and import lists; India block kept; duplicate old Australian Medicare
   comment dropped); `validators/index.ts` and the pattern list auto-merged;
@@ -477,18 +479,21 @@ in [docs/RESEARCH_REGISTER.md](../RESEARCH_REGISTER.md).
   names: eGov.kz IIN / ИИН / ЖСН — https://egov.kz/cms/en/articles/iin_info,
   https://egov.kz/cms/ru/articles/iin_info and
   https://egov.kz/cms/kk/articles/iin_info; Law No. 223 of 12 January 2007,
-  Article 1(3) as amended by Law No. 326-VIII of 24 June 2026 (in force
-  25 August 2026) recognizes ИИН as the official abbreviation —
+  Article 1(3) recognizes ИИН as the official abbreviation; Law No. 326-VIII of
+  24 June 2026 (in force 25 August 2026) adds "ИИН е-резидента" —
   https://adilet.zan.kz/rus/docs/Z070000223_. Rejected alternatives: Middle
   East checksum research (no official algorithm found for Kuwait, Qatar,
   Bahrain, Oman, Jordan or Lebanon) and remaining Asia-Pacific identifiers
   (same reasons as Session 6). Limitations: spelled-out "Individual
-  identification number" labels are not matched; the new e-resident IIN
-  category has no separately described format in the sources reviewed.
+  identification number" labels are not matched, and parenthetical forms such
+  as "Individual identification number (IIN): 991301000014" fail because of
+  ")" after the abbreviation; the new e-resident IIN category has no
+  separately described format in the sources reviewed.
 - **Consolidated PR preparation (Session 7):** main unchanged at `85445e5`;
   pattern agent branch at `b368a3d` (docs-only commit after `6db0ef1`).
-  Scratch integration snapshot `6776a65` merged with main (already up to date)
-  and `b368a3d` as `726ad05`; keep-both resolution in
+  Work-tree snapshot `6776a65` (before the register and handover update)
+  merged with main (already up to date) and `b368a3d` as `726ad05`; keep-both
+  resolution in
   `packages/core/src/index.ts` and `packages/core/src/patterns/international.ts`;
   core lint (167 files), typecheck and build passed; full suite run 1 had one
   failure in the pattern agent's India UAN wall-clock ratio (3,746 passed, 35
@@ -944,6 +949,19 @@ VM showed large run-level variance; no speedup is claimed.
   isolated India file 3/3, full retry 50 files passed (3,747 passed, 35
   expected fail), combined isolated timing file failed one ratio once and
   passed 31/31 twice. Thresholds and coverage were not changed.
+- Independent audit of Session 7 initial commit `7ec3658` completed on
+  2026-12-27: no blocking issue. The auditor re-ran the targeted suite (350)
+  and full core suite (41 files, 2,798 passed, 35 expected fail), checked
+  lint, compared `validateKazakhstanIIN` with an independent implementation on
+  39,813 checks from 20,000 synthetic prefixes (0 mismatches) and confirmed
+  linear scans on 1 MiB inputs. Findings fixed in the audit-fix follow-up:
+  refreshed the register header to Session 7 / `b368a3d`, corrected the PR-body
+  changeset count (Sessions 4-5 share one Asia-Pacific changeset) and the Law
+  No. 223 / Law No. 326-VIII citation, updated baseline/ownership text (Sessions
+  2-7; Asia-Pacific and Central Asia), clarified the snapshot wording and
+  recorded the parenthetical "Individual identification number (IIN):" label
+  limitation. Deferred: hoist validator weight arrays; a package-root re-export
+  test; a tab/NBSP separator test row.
 - Session 6 initial commit `b0f8311`: targeted `tests/middle-east-patterns.test.ts`
   (163), `tests/asia-pacific-patterns.test.ts` (221) and
   `tests/validators.test.ts` (98) — 482 passed; full core suite 40 files,

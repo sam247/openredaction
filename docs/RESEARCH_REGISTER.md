@@ -4,7 +4,7 @@ Persistent log for the Testing and Research Agent working on openredaction.
 It records inspected architecture, assignments, reproducible findings, tests,
 proposed fixes, and next priorities. Update it at the end of each session.
 
-- **Last updated:** 2026-12-26 (Session 6; base main `85445e5`,
+- **Last updated:** 2026-12-27 (Session 7; base main `85445e5`,
   `@openredaction/core` 2.0.10)
 - **Agent:** OpenRedaction Testing and Research Agent (Freebuff; daily,
   10:00 UK time).
@@ -12,8 +12,8 @@ proposed fixes, and next priorities. Update it at the end of each session.
 - **Handover record:**
   [docs/agent-handover/openredaction-testing-research.md](agent-handover/openredaction-testing-research.md)
 - **Base commit inspected:** `85445e5` (main, `@openredaction/core` 2.0.10;
-  branch synced by merge `0e5b960`; main unchanged in Sessions 4, 5 and 6;
-  pattern agent branch inspected at `6db0ef1` in Session 6)
+  branch synced by merge `0e5b960`; main unchanged in Sessions 4-7;
+  pattern agent branch inspected at `b368a3d` in Session 7)
 - **Rules:** synthetic data only; no real personal data; security issues go
   through [SECURITY.md](../SECURITY.md), not public issues or PRs. Do not
   store private information, credentials, or unpublished security details
@@ -2036,9 +2036,10 @@ edits; no indexed overlap-lookup remediation pending decision 5.
   сәйкестендіру нөмірі (ЖСН)" — https://egov.kz/cms/en/articles/iin_info,
   https://egov.kz/cms/ru/articles/iin_info and
   https://egov.kz/cms/kk/articles/iin_info. Law of 12 January 2007 No. 223 "On
-  National Registers of Identification Numbers", Article 1(3) as amended (Law
-  of 24 June 2026 No. 326-VIII, in force 25 August 2026) recognizes "ИИН" as
-  the official abbreviation on documents; Article 1 defines the check digit —
+  National Registers of Identification Numbers", Article 1(3) recognizes
+  "ИИН" as the official abbreviation on documents (Law of 24 June 2026
+  No. 326-VIII, in force 25 August 2026, adds a new subparagraph for
+  "ИИН е-резидента"); Article 1 defines the check digit —
   https://adilet.zan.kz/rus/docs/Z070000223_.
 
 ### Confirmed defects before the fix
@@ -2201,7 +2202,8 @@ sources recorded in `docs/RESEARCH_REGISTER.md`.
   `docs/agent-handover/openredaction-testing-research.md` updated.
 
 ## Changesets
-Five patch changesets for `@openredaction/core` (one per batch).
+Five patch changesets for `@openredaction/core` (Sessions 4 and 5 share one
+Asia-Pacific changeset).
 
 ## Testing
 - Branch: core suite 41 files, 2,798 passed, 35 expected fail; lint (158
@@ -2226,9 +2228,9 @@ passed in isolation.
 
 ### Integration check and timing evidence (Session 7, scratch copy)
 
-- Snapshot `6776a65` (working tree at session end, created with `git
-  write-tree`/`commit-tree`; no branch commit) in a detached scratch worktree
-  `/tmp/or-integration-s7`.
+- Work-tree snapshot `6776a65` (taken before the register and handover
+  update, created with `git write-tree`/`commit-tree`; no branch commit) in a
+  detached scratch worktree `/tmp/or-integration-s7`.
 - `git merge --no-edit origin-main/main` -> "Already up to date." (`85445e5`).
 - `git merge --no-edit b368a3d` -> conflicts only in
   `packages/core/src/index.ts` (two blocks in the validator export list) and
@@ -2301,6 +2303,27 @@ Exit 1 (three 1 MiB timeouts only).
   1,000 repeats (233,000 bytes) 98.67 ms, 0; peak RSS 60.8-74.0 MiB.
 - Failure behaviour: oversized input blocked; error sanitized; redaction
   removed the synthetic email. All true.
+
+### Audit follow-up (2026-12-27)
+
+- Independent audit of initial Session 7 commit `7ec3658` found no blocking
+  functional, security or merge issue. It re-ran the targeted suite (350
+  passed), full core suite (41 files, 2,798 passed, 35 expected fail) and
+  lint (158 files); compared `validateKazakhstanIIN` with an independent
+  implementation on 39,813 checks from 20,000 synthetic prefixes (1,612
+  second-cycle cases and 187 both-cycles-10 cases) with 0 mismatches;
+  exercised label, separator, newline, continuation and word-boundary cases;
+  and confirmed regex scans on 1 MiB inputs stay linear.
+- Fixed in the audit-fix follow-up (same commit as the register and handover
+  update): refreshed this register header to Session 7 / `b368a3d`; corrected
+  the PR-body changeset count (Sessions 4-5 share one Asia-Pacific changeset);
+  corrected the Law No. 223 Article 1(3) / Law No. 326-VIII citation;
+  clarified the snapshot wording; updated handover baseline/ownership years
+  (Sessions 2-7, Asia-Pacific and Central Asia); recorded the parenthetical
+  "Individual identification number (IIN):" label limitation.
+- Deferred suggestions (not changed): hoist the two weight arrays in
+  `validateKazakhstanIIN` to module constants; add one validator test through
+  the package-root re-export; add a tab/NBSP separator test row.
 
 ### Known flaky timing tests (Session 7 re-check)
 
@@ -2434,9 +2457,11 @@ Exit 1 (three 1 MiB timeouts only).
   value-boundary guards. Remaining limitations: Order 521 prints the formula
   and second weight row but not the first weight row (1-11) or the
   both-cycles-10 rule, which come from the 2003 programme as amended by Decree
-  No. 352 of 2007; the new e-resident IIN category (Law No. 326-VIII, in force
+  No. 352 of 2007;   the new e-resident IIN category (Law No. 326-VIII, in force
   25 August 2026) has no separately described format in the sources reviewed;
-  spelled-out "Individual identification number" labels are not matched.
+  spelled-out "Individual identification number" labels are not matched, and
+  parenthetical forms such as "Individual identification number (IIN):
+  991301000014" fail because of ")" after the abbreviation.
 
 ## Documentation discrepancies
 
