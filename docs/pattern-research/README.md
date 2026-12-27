@@ -118,9 +118,10 @@ performance.
 The Aadhaar resource test is a bounded scan of 1,000 near-matching candidates.
 The PAN and German tax ID tests measure relative scaling between 4,000 and
 16,000 near-matching candidates; the French NIR, Dutch BSN, Polish PESEL,
-Spanish DNI/NIE, Italian fiscal code, Bulgarian EGN and new India identifier
-tests compare 2,000 and 8,000 candidates. These tests were verified with
-`NODE_OPTIONS=--max-old-space-size=256` and a 30 s timeout. The Testing &
+Spanish DNI/NIE, Italian fiscal code, Bulgarian EGN, Hungarian tax ID, Russian
+SNILS and new India identifier tests compare 2,000 and 8,000 candidates.
+These tests were verified with `NODE_OPTIONS=--max-old-space-size=256` and a
+30 s timeout. The Testing &
 Research Agent's resource baseline found superlinear
 scaling when many detectors run together, pointing at
 `PatternManager.overlapsWithExisting`. Its proposed fix waits on maintainer
@@ -128,41 +129,49 @@ approval: do not duplicate that work or change overlap logic. A relative-scaling
 and memory profile across presets is still pending and is recorded in the
 handover.
 
-## Consolidated PR sequencing (verified 2026-12-26)
+## Consolidated PR sequencing (prepared 2026-12-27)
 
 No agent PRs are open; only #206 (Dependabot) is open. This workspace's branch
-is synced with `origin/main` at `85445e5`. The 2026-12-25 implementation batch
-is `2b5ba28` (documentation commits follow on top; the current research
-commit is on top of `6db0ef1`; run `git rev-parse HEAD` for the current head),
-and the Testing & Research Agent's branch
-`freebuff/574e07ce6dcae9ff480512fc` is at `2f4ff8a` (Session 6, 2026-12-26:
-first commit `b0f8311`, then audit-fix follow-up `2f4ff8a`).
+is synced with `origin/main` at `85445e5`. The Session 7 implementation batch
+commit adds the Hungarian and Russian validators, tests, changeset, registers
+and handover (run `git rev-parse HEAD` for the exact head; earlier code batches
+are `d1e39fc`, `2cbf423`/`a567404`, `bed3f8f` and `2b5ba28`, and the last
+documentation-only commit is `b368a3d`). The Testing & Research Agent's branch
+`freebuff/574e07ce6dcae9ff480512fc` is at `4156083` (Session 7, 2026-12-27:
+`7ec3658` adds Kazakhstan IIN with tests and PR preparation; `4156083` is the
+audit-fix follow-up in its register and PR draft).
 
 Relative to `85445e5`, the two branches still share exactly three files:
 `packages/core/src/index.ts`, `packages/core/src/patterns/international.ts`
 and `packages/core/src/validators/index.ts`. A trial merge
-(`git merge-tree --write-tree --messages`) of the code tree at `6db0ef1` with
-`2f4ff8a` conflicts only in `index.ts` (validator export list) and
+(`git merge-tree --write-tree --messages`) of the Session 7 code tree with
+`4156083` conflicts only in `index.ts` (validator export list) and
 `international.ts` (validator import block). `validators/index.ts` auto-merges
-with both sides' validators and helpers (49 exported validators, no duplicate
-export names; testing added `validateAustralianMedicare`); the pattern array
-and Europe/Asia-Pacific pattern blocks auto-merge. The testing branch's
-handover records its own scratch integration check with this branch at
-`6db0ef1` (scratch merge `737618a` and follow-up `3473a18`; lint, typecheck,
-build and its core/regional tests passed, timing flake handled separately).
+with both sides' validators and helpers (53 exported functions: 52 `validate*`
+validators plus the `isEmailShaped` helper; no duplicate export names; testing
+added `validateAustralianMedicare` and
+`validateKazakhstanIIN`, this branch added `validateHungarianTaxId` and
+`validateRussianSNILS`); the pattern array and Europe/Asia-Pacific/Central Asia
+pattern blocks auto-merge. `validateHungarianTaxId`,
+`validateRussianSNILS` and `validateBulgarianEGN` are imported directly by
+`eastern-europe.ts`, and `validateKazakhstanIIN` by `central-asia.ts`, so none
+is in the `international.ts` import conflict. The testing branch's Session 7
+register records its own scratch integration check with this branch at
+`b368a3d` (scratch merge `726ad05`; keep-both resolution applied; its combined
+tree passed focused and core checks with a timing-test retry); that scratch
+check predates this branch's Hungarian/Russian code.
 
 Resolution: keep both sides in the two conflict files and sort the merged
-export and import lists. `validateBulgarianEGN` is imported directly by
-`packages/core/src/patterns/international/eastern-europe.ts`, so it is not in
-the `international.ts` import conflict. The consolidated PRs go out in the
-week of 2026-12-28, one per agent. After the first merges, the second agent
-merges `origin/main` into its branch with a normal merge commit (no rebase or
+export and import lists. The consolidated PRs go out in the week of 2026-12-28,
+one per agent; the PR title, body, file list, changeset summary and full
+keep-both steps are prepared in
+[`missing-identifiers.md`](missing-identifiers.md#consolidated-pr-sequencing-and-pr-draft-prepared-2026-12-27)
+and the handover. After the first PR merges, the second agent merges
+`origin/main` into its branch with a normal merge commit (no rebase or
 force-push), resolves both conflicts by keeping both sides, and reruns both
 focused test sets plus the core suite and root checks before opening or
-merging its PR. Do not edit the other agent's files. Full conflict hunks and
-the exact export/import lists are in
-[`missing-identifiers.md`](missing-identifiers.md#consolidated-pr-sequencing-verified-2026-12-26)
-and the handover.
+merging its PR. Do not edit the other agent's files. No PR is opened before
+2026-12-28.
 
 ## Research standards
 

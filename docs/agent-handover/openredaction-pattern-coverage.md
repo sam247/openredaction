@@ -1,6 +1,6 @@
 # Agent handover: OpenRedaction pattern coverage
 
-Last updated: 2026-12-26
+Last updated: 2026-12-27
 Cadence: daily at 11:00 UK time, after the Testing & Research Agent runs at
 10:00 UK time
 Tracking issue: [#75](https://github.com/sam247/openredaction/issues/75)
@@ -10,23 +10,24 @@ Tracking issue: [#75](https://github.com/sam247/openredaction/issues/75)
 - **Agent name:** OpenRedaction Pattern Research & Coverage Manager
 - **Repository:** sam247/openredaction
 - **Active branch:** `freebuff/f90b48172fe920147d697392`
-- **Latest completed implementation batch commit:** `2b5ba28`
+- **Latest completed implementation batch commit:** Session 7 batch commit
+  adding this handover on 2026-12-27 (Hungarian tax ID and Russian SNILS
+  validators, tests, changeset, registers and handover; hash not
+  self-referential; run `git log --oneline -1`).
+- **Previous implementation batch commit:** `2b5ba28`
   (`feat(core): harden Italian fiscal code and Bulgarian EGN`)
-- **Previous implementation batch commit:** `bed3f8f`
-  (`feat(core): harden Dutch, Polish and Spanish identifiers`)
-- **Earlier implementation batches:** `2cbf423`
-  (`feat(core): add Europe and India identifier validators`), with audit
-  follow-up `a567404` (`fix(core): harden Europe and India patterns after audit`),
-  and `d1e39fc` (`feat(core): add Indian PAN detection and structural validator`)
-- **Handover update commits:** the 2026-12-26 research documentation commit on
-  the active branch (after `6db0ef1`; docs only; hash not self-referential),
-  the documentation follow-up commit `6caeaad` after the code batch `2b5ba28`,
-  the post-audit follow-up commit after `6caeaad`, and earlier handover updates
-  `f8595fc` and `ef4fb9e`; run
+- **Earlier implementation batches:** `bed3f8f` (hardened Dutch, Polish and
+  Spanish identifiers), `2cbf423` (Europe and India identifier validators)
+  with audit follow-up `a567404`, and `d1e39fc` (Indian PAN).
+- **Handover update commits:** the 2026-12-27 Session 7 batch commit (code,
+  tests, changeset, registers and handover together), the 2026-12-26 research
+  documentation commit `b368a3d` (after `6db0ef1`), the documentation
+  follow-up commit `6caeaad` after `2b5ba28`, the post-audit follow-up commit
+  after `6caeaad`, and earlier handover updates `f8595fc` and `ef4fb9e`; run
   `git log --oneline -- docs/agent-handover/openredaction-pattern-coverage.md`
   to list commits touching this handover.
-- **Pre-push audit follow-up:** completed 2026-12-25 in the post-audit
-  follow-up commit on the active branch after `6caeaad`. The single audit found
+- **Pre-push audit follow-up (2026-12-25 batch):** completed 2026-12-25 in the
+  post-audit follow-up commit on the active branch after `6caeaad`. The single audit found
   no validator formula defect. Fixes: added 11 Italian tests (progressive
   omocodia levels 1-7, valid 2024 leap-day omocodia, non-progressive acceptance
   pending the open question, and omocodia-encoded 31 April/non-leap 29 February
@@ -34,27 +35,42 @@ Tracking issue: [#75](https://github.com/sam247/openredaction/issues/75)
   private `isValidPeselCalendarDate`, recorded the D.M. article 6 right-to-left
   omocodia progression as an open question, and corrected handover/head
   references. No assertion threshold was weakened.
-- **Date of latest research session:** 2026-12-26 (research and documentation
-  only; no code, tests or changesets changed).
-- **Date of completed implementation batch:** 2026-12-25
+- **Pre-push audit follow-up (Session 7 batch):** one independent audit on
+  2026-12-27 found no blocking defect. Fixes applied before commit: corrected
+  the PR draft scaling claim and exported-function wording (53 exported
+  functions: 52 `validate*` validators plus `isEmailShaped`), changed the new
+  tests to import validators through the public entry `../src`, replaced
+  redundant SNILS assertions with distinct layout and 99/102 boundary checks,
+  added a Hungarian hyphen-prefix boundary case, added the zero-body SNILS
+  threshold edge to tests and docs, clarified the redundant Hungarian context
+  alternatives, and wrapped the README resource paragraph. No assertion was
+  weakened.
+- **Date of latest research session:** 2026-12-26 (Europe triage research and
+  documentation only). The 2026-12-27 Session 7 was an implementation and PR
+  preparation session; no new source research was needed beyond the recorded
+  2026-12-26 official sources.
+- **Date of completed implementation batch:** 2026-12-27
 - **Previous batches:** PR #208 merged by the maintainer on 2026-12-21 at
   13:52 UTC (merge commit `370bb8a`) and released in
   `@openredaction/core@2.0.9`. The 2026-12-22 PAN batch (`d1e39fc`), the
   2026-12-23 Europe/India batch (`2cbf423`) with audit follow-up `a567404`, the
-  2026-12-24 Europe batch (`bed3f8f`) and the 2026-12-25 Italy/Bulgaria batch
-  (`2b5ba28`) are on this branch and not yet in `main` or a release.
-- **Main sync (checked 2026-12-26):** `origin/main` remains at `85445e5`, which
+  2026-12-24 Europe batch (`bed3f8f`), the 2026-12-25 Italy/Bulgaria batch
+  (`2b5ba28`) and the 2026-12-27 Hungary/Russia batch (the commit adding this
+  handover) are on this branch and not yet in `main` or a release.
+- **Main sync (checked 2026-12-27):** `origin/main` remains at `85445e5`, which
   includes the merged community PR #210 and the 2.0.10 release. The branch
   already contains `85445e5` through earlier sync merge `ad01c47`;
   `git merge-base HEAD origin/main` is `85445e5` and a trial merge with
   `origin/main` is clean, so no new sync commit was needed. Earlier PAN and docs
   commits remain on the branch.
 - **Open pull requests from this agent:** none. The only open repository PR
-  after the sync is #206 (Dependabot); no agent-generated implementation PR is
-  open.
+  checked on 2026-12-27 is #206 (Dependabot); no agent-generated implementation
+  PR is open.
 - **Weekly PR allocation:** used by merged PR #208 in the week of 2026-12-21.
-  Do not open another routine pull request before 2026-12-28. This branch holds
-  the next consolidated contribution, ready for the week starting 2026-12-28.
+  No PR was opened on 2026-12-27. Submit one consolidated pull request on or
+  after 2026-12-28; its title, body, file list, changeset summary and keep-both
+  steps are prepared in `docs/pattern-research/missing-identifiers.md` and
+  summarized below. This branch holds the next consolidated contribution.
 - **Maintainer and release owner:** Claude (`@sam247`). This agent does not
   approve, merge or release changes.
 - **Handover location:** `docs/agent-handover/openredaction-pattern-coverage.md`
@@ -180,72 +196,127 @@ request:
 
 ## Pending contributions and current work
 
-- **No PR is open for the 2026-12-22, 2026-12-23, 2026-12-24 or 2026-12-25
-  batches or for the 2026-12-26 research session.** Keep the validated code
-  changes on this branch and open one consolidated pull request in the week
-  starting 2026-12-28, including only validated changes. PR #208 used that
-  week's allocation. The only open repository PR is #206 (Dependabot).
-- **Region coordination (confirmed 2026-12-22):** this workspace owns India and
-  Europe. The 10:00 Testing & Research Agent owns Latin America as well as the
-  Africa, Middle East and Asia-Pacific work already on its branch; those areas
-  remain owned by that agent. Do not edit African, Middle Eastern or
-  Asia-Pacific validators or patterns.
+- **No PR is open for the 2026-12-22 through 2026-12-27 batches.** Keep the
+  validated code changes on this branch and open one consolidated pull request
+  on or after 2026-12-28, including only validated changes. PR #208 used the
+  week of 2026-12-21 allocation. The only open repository PR checked on
+  2026-12-27 is #206 (Dependabot). No PR was opened on 2026-12-27.
+- **Consolidated PR ready for 2026-12-28:** title **Harden Europe and India
+  identifier validation**; 28 files relative to `85445e5`; five patch
+  changesets for `@openredaction/core` (one patch release when merged). The PR
+  body, file list, changeset summary, keep-both resolution steps and waiting
+  maintainer decisions are prepared in
+  `docs/pattern-research/missing-identifiers.md`. Open only after rechecking
+  `origin/main` and the testing branch head; do not merge, publish, tag or bump
+  versions.
+- **Region coordination (confirmed 2026-12-22; updated 2026-12-27):** this
+  workspace owns India and Europe. The 10:00 Testing & Research Agent owns
+  Latin America and the Africa, Middle East, Asia-Pacific and Central Asia work
+  on its branch; those areas remain owned by that agent. Do not edit African,
+  Middle Eastern, Asia-Pacific or Central Asia validators or patterns.
 - **Resource-baseline coordination:** the Testing & Research Agent found
   superlinear scaling when many detectors run together, pointing at
   `PatternManager.overlapsWithExisting`. Its proposed fix waits on maintainer
   approval. Do not duplicate that work or change overlap logic. Any new
   performance check must use the same bounded method (256 MiB heap, 30 s
-  timeout) and report relative scaling.
-- **Testing branch overlap (checked 2026-12-26):** the Testing & Research
-  Agent finished Session 6 today at 11:03 UTC on branch
-  `freebuff/574e07ce6dcae9ff480512fc` at `2f4ff8a` (first commit `b0f8311`, then
-  audit-fix follow-up `2f4ff8a`: Middle East context pass, Australian Medicare,
-  tightened Medicare separators and official Turkish labels). Against
+  timeout) and report relative scaling. Session 7 changed no overlap logic.
+- **Testing branch overlap (checked 2026-12-27):** the Testing & Research
+  Agent finished Session 7 at 10:33 on branch
+  `freebuff/574e07ce6dcae9ff480512fc` at `4156083` (`7ec3658` adds
+  `KAZAKHSTAN_IIN` with a 23-test Central Asia suite and new shared validator;
+  `4156083` is the audit-fix follow-up in its register and PR draft). Against
   `origin/main` `85445e5`, the files both branches modify are still exactly
   `packages/core/src/index.ts`,
   `packages/core/src/patterns/international.ts` and
-  `packages/core/src/validators/index.ts`; Session 6 added no shared file. A
-  trial merge of the code tree at `6db0ef1` with `2f4ff8a` conflicts only in
+  `packages/core/src/validators/index.ts`; Session 7 added no shared file. A
+  trial merge of the Session 7 code tree with `4156083` conflicts only in
   `index.ts` (validator export list) and `international.ts` (validator import
   block). `validators/index.ts` auto-merges with both sides' validators and
-  helpers (49 exported validators, no duplicate export names; testing added
-  exported `validateAustralianMedicare`); the `internationalPatterns` array and
-  the Europe/Asia-Pacific pattern blocks auto-merge and contain both sets.
-  Keep both sides in the two conflict files and sort the merged export and
-  import lists. `validateBulgarianEGN` is imported directly by
-  `eastern-europe.ts` and is not in the import conflict. The testing branch's
-  handover records its own scratch integration check with this branch at
-  `6db0ef1` (scratch merges `737618a` and `3473a18`; lint, typecheck, build and
-  its core/regional tests passed, timing flake handled separately). For the
-  consolidated PRs in the week of 2026-12-28: after the first PR merges, the
-  second agent merges `origin/main` with a normal merge commit, keeps both
-  sides in the two conflict files, then reruns both focused test sets plus the
-  core suite and root checks. Full conflict lists and steps are in
-  `docs/pattern-research/missing-identifiers.md`. Do not merge now, do not edit
-  the other agent's files, and do not open a PR before 2026-12-28.
-- **Next implementation:** Italy's 16-character codice fiscale (ordinary and
-  omocodia) and the Bulgarian EGN are implemented on this branch. The Europe
-  triage queue was cleared on 2026-12-26: `HUNGARIAN_TAX_ID` (adóazonosító jel)
-  and `RUSSIAN_SNILS` (СНИЛС) are ranked **implement** and have design-only
-  entries in `validator-designs.md` with named official sources and rules to
-  enforce; implement them in the next Europe batch with synthetic tests.
-  `CZECH_NATIONAL_ID` and `ROMANIAN_CNP` are ranked **design-only** pending
-  official-source conflicts and maintainer decisions (see
+  helpers (53 exported functions: 52 `validate*` validators plus the
+  `isEmailShaped` helper; no duplicate export names; testing added
+  `validateAustralianMedicare` and `validateKazakhstanIIN`, this branch added
+  `validateHungarianTaxId` and `validateRussianSNILS`); the
+  `internationalPatterns` array and the Europe/Asia-Pacific/Central Asia
+  pattern blocks auto-merge and contain both sets. Keep both sides in the two
+  conflict files and sort the merged export and import lists.
+  `validateBulgarianEGN`, `validateHungarianTaxId` and
+  `validateRussianSNILS` are imported directly by `eastern-europe.ts`, and
+  `validateKazakhstanIIN` by `central-asia.ts`, so none is in the import
+  conflict. The testing branch's Session 7 register records its own scratch
+  integration check with this branch at `b368a3d` (scratch merge `726ad05`,
+  keep-both resolution applied; combined tree passed its focused and core
+  checks with a timing-test retry); that scratch check predates this branch's
+  Session 7 Hungarian/Russian code. For the consolidated PRs in the week of
+  2026-12-28: after the first PR merges, the second agent merges `origin/main`
+  with a normal merge commit, keeps both sides in the two conflict files, then
+  reruns both focused test sets plus the core suite and root checks. Full
+  conflict lists and steps are in `docs/pattern-research/missing-identifiers.md`.
+  Do not merge now, do not edit the other agent's files, and do not open a PR
+  before 2026-12-28.
+- **Implemented state and next implementation:** Italy's 16-character codice
+  fiscale and the Bulgarian EGN are implemented (2026-12-25);
+  `HUNGARIAN_TAX_ID` (adóazonosító jel) and `RUSSIAN_SNILS` (СНИЛС) are
+  implemented on 2026-12-27 with 83 and 92 synthetic tests and marked reviewed
+  in the coverage register. `CZECH_NATIONAL_ID` and `ROMANIAN_CNP` remain
+  design-only pending official-source conflicts and maintainer decisions (see
   `missing-identifiers.md`). The Italian 11-digit provisional numeric code is
   not implemented and remains a scope question. The Dutch BSN leading-zero
   question is settled from official sources (2026-12-26; no decision needed).
   Remaining maintainer decisions: PESEL century offsets, Spanish context and
   scope, Italian omocodia and related questions, Bulgarian 1800-1899
-  projection, and the design-level questions for Hungary (broad `adó`/`tax`
-  context) and Russia (low-number threshold).
+  projection, Hungary's broad `adó`/`tax` context and unchecked digits 2-6,
+  and Russia's low-number check threshold. Next: open the consolidated PR on
+  or after 2026-12-28 after rechecking heads, keep the overlap record current,
+  and wait for maintainer decisions on the design-only Czech and Romanian
+  identifiers. No missing identifiers are queued for India/Europe as of
+  2026-12-27.
 - **Weekly contribution rule:** accumulate related research and implementation
   through the week and submit at most one consolidated PR per agent per week.
   Keep unrelated or unvalidated changes out.
 - **Security:** confirmed security vulnerabilities follow the private process in
   `SECURITY.md` and do not wait for the weekly cycle. No vulnerability was found
-  in these batches or in the 2026-12-26 research check.
+  in these batches or in the 2026-12-26 research check or the 2026-12-27
+  implementation.
 
 ## Pages and records changed
+
+Session 7 implementation batch commit (2026-12-27; code, tests, changeset,
+registers and handover in one commit; hash not self-referential):
+
+- `packages/core/src/validators/index.ts` — added private
+  `hungarianTaxIdCheckDigit` and `russianSnilsCheckNumber`; exported
+  `validateHungarianTaxId` and `validateRussianSNILS`.
+- `packages/core/src/patterns/international/eastern-europe.ts` — replaced
+  `RUSSIAN_SNILS` and `HUNGARIAN_TAX_ID` with official-layout/guarded regexes,
+  validator calls, updated context and comments; imports both validators.
+- `packages/core/src/index.ts` — exported `validateHungarianTaxId` and
+  `validateRussianSNILS`.
+- `packages/core/tests/hungarian-tax-id-pattern.test.ts` (new) — 83 synthetic
+  tests with bounded 2,000/8,000 scaling check.
+- `packages/core/tests/russian-snils-pattern.test.ts` (new) — 92 synthetic
+  tests with bounded 2,000/8,000 scaling check.
+- `.changeset/europe-hungary-russia-validators.md` (new) — patch changeset for
+  `@openredaction/core`.
+- `docs/pattern-research/coverage-metadata.json` — marked `HUNGARIAN_TAX_ID`
+  and `RUSSIAN_SNILS` reviewed (lastReviewed 2026-12-27) with implementation
+  validation and limitations.
+- `docs/pattern-research/coverage-register.md` — regenerated (582 unique
+  patterns, 16 reviewed, 16 metadata entries, 116 named in tests); one
+  incidental duplicate-path row-order change for `RFQ_NUMBER`/`SUPPLIER_ID`
+  from the existing unsorted generator scan.
+- `docs/pattern-research/missing-identifiers.md` — updated sequencing for
+  2026-12-27, added the consolidated PR draft (title, body, 28-file list, five
+  patch changesets, keep-both steps and waiting decisions), added Hungary and
+  Russia implemented entries and updated open decisions.
+- `docs/pattern-research/validator-designs.md` — replaced the Hungary and
+  Russia design-only sections with implemented status/behaviour and kept
+  limitations and open questions.
+- `docs/pattern-research/README.md`, `docs/pattern-research/session-log.md`
+  and this handover — Session 7 record, resource-test list, overlap state and
+  PR preparation.
+- No testing-agent files, `international.ts`, workflows, release files,
+  versions or package files changed in Session 7; no Africa, Middle East,
+  Asia-Pacific or Central Asia files were edited.
 
 Research documentation commit (2026-12-26, docs only; parent `6db0ef1`):
 
@@ -576,6 +647,65 @@ Research session (2026-12-26), documentation only — no code batch commit:
   state test run in this workspace (the testing handover records its own
   scratch integration check against `6db0ef1`).
 
+Seventh session and batch (2026-12-27), on the active branch and not yet in a
+pull request:
+
+- **Assignment:** implement `HUNGARIAN_TAX_ID` and `RUSSIAN_SNILS` from the
+  2026-12-26 designs; run focused and full core tests; add a patch changeset;
+  prepare the consolidated PR for 2026-12-28 without opening it; confirm the
+  shared files stay keep-both with testing branch `4156083`; put registers and
+  handover in the same commit. No testing-agent files, workflows, releases,
+  versions or merges.
+- **Implemented in the Session 7 batch commit (the commit adding this
+  handover):**
+  - `HUNGARIAN_TAX_ID` / `validateHungarianTaxId`: 10 contiguous digits, first
+    digit 8, positional mod-11 check digit via private
+    `hungarianTaxIdCheckDigit`, remainder 10 rejected, digits 2-6 not
+    date-checked, boundary guards. Context keeps existing terms and adds
+    `adóigazolvány`, `NAV` and `Nemzeti Adó- és Vámhivatal`; broad `adó`/`tax`
+    still matches `adószám` (documented limitation). 83 synthetic tests.
+  - `RUSSIAN_SNILS` / `validateRussianSNILS`: only official
+    `XXX-XXX-XXX-XX` and `XXX-XXX-XXX XX`; all-zero rejected; check number via
+    private `russianSnilsCheckNumber` for numbers above `001-001-998`, skip at
+    or below the threshold (documented design choice); no unofficial
+    three-identical-digit rule; boundary guards. Context adds `страховой
+    номер`, `ПФР`, `СФР`, `ЕФС-1` and `индивидуальный лицевой счёт`. 92
+    synthetic tests.
+  - Exported both validators from `packages/core/src/index.ts`; added
+    `.changeset/europe-hungary-russia-validators.md` (patch for
+    `@openredaction/core`).
+- **Running state at start:** branch at `b368a3d`; `origin/main` at
+  `85445e5`; no agent PR open, only #206; testing branch
+  `origin/freebuff/574e07ce6dcae9ff480512fc` at `4156083` (Session 7 finished
+  10:33; `7ec3658` adds Kazakhstan IIN with tests; `4156083` audit-fix
+  follow-up in its register and PR draft).
+- **Shared-branch overlap (verified 2026-12-27):** relative to `85445e5`, both
+  branches still modify exactly the three shared files and Session 7 added no
+  shared file. Trial merge of the Session 7 code tree with `4156083` conflicts
+  only in `packages/core/src/index.ts` and
+  `packages/core/src/patterns/international.ts`; `validators/index.ts`
+  auto-merges 53 exported functions (52 `validate*` validators plus the
+  `isEmailShaped` helper; 36 on this branch, 38 on testing, 21 in main) with no
+  duplicate export names and distinct helpers
+  (`isValidPeselCalendarDate`, `hungarianTaxIdCheckDigit`,
+  `russianSnilsCheckNumber`; testing `isValidCalendarDate`). Exact keep-both
+  lists are in `missing-identifiers.md`.
+- **Checks:** focused bounded tests 175 passed (Hungarian 83, Russian 92) under
+  256 MiB heap and 30 s timeout; full core suite 49 files, 3,406 passed plus
+  35 existing expected failures (`it.fails`), with no wall-clock timing flake
+  on this run; core `tsc --noEmit`, Biome lint (166 files), core build (74
+  files; both attw checks reported no problems) and `git diff --check` passed.
+  Coverage generator wrote 582 unique patterns (16 reviewed, 16 metadata
+  entries, 116 named in tests).
+- **Consolidated PR preparation (not opened):** title, body, 28-file list
+  relative to `85445e5`, five patch changesets, keep-both steps and waiting
+  maintainer decisions are in `missing-identifiers.md` and summarized in
+  Pending contributions below. No PR opened on 2026-12-27; due on or after
+  2026-12-28.
+- **Records updated in the same commit:** coverage metadata, regenerated
+  coverage register, missing-identifier register, validator designs, README,
+  session log and this handover.
+
 Earlier branch commits preserved through the main merge: `d1e39fc` (PAN code and
 tests), `ff6ff06` (PAN docs and registers) and `9b65150` (audit fixes). Earlier
 merged PR #208 changed the Aadhaar validator/pattern/exports,
@@ -583,13 +713,13 @@ merged PR #208 changed the Aadhaar validator/pattern/exports,
 the coverage generator, `docs/PUBLISHING.md` and the initial research registers.
 
 Register snapshot at handover: 586 pattern definitions, 582 unique identifiers,
-483 definitions with a validator, 114 identifiers named in at least one test
-file, 14 reviewed patterns (`INDIAN_AADHAAR`, `INDIAN_PAN`, `GERMAN_TAX_ID`,
+483 definitions with a validator, 116 identifiers named in at least one test
+file, 16 reviewed patterns (`INDIAN_AADHAAR`, `INDIAN_PAN`, `GERMAN_TAX_ID`,
 `FRENCH_SOCIAL_SECURITY`, `INDIAN_EPIC`, `INDIAN_DRIVING_LICENSE`,
 `INDIAN_PASSPORT`, `INDIAN_ABHA`, `INDIAN_UAN`, `DUTCH_BSN`, `POLISH_PESEL`,
-`SPANISH_DNI`, `ITALIAN_FISCAL_CODE`, `BULGARIAN_PERSONAL_NUMBER`), 16
-metadata overlay entries (14 reviewed plus 2 `in-progress` design-only entries
-for `HUNGARIAN_TAX_ID` and `RUSSIAN_SNILS`), and 4 duplicate identifiers
+`SPANISH_DNI`, `ITALIAN_FISCAL_CODE`, `BULGARIAN_PERSONAL_NUMBER`,
+`HUNGARIAN_TAX_ID`, `RUSSIAN_SNILS`), 16 metadata overlay entries (all
+reviewed; no `in-progress` entries), and 4 duplicate identifiers
 (`EMPLOYEE_ID`, `CONTRACT_REFERENCE`, `SUPPLIER_ID`, `RFQ_NUMBER`).
 
 ## Supporting research and evidence
@@ -806,6 +936,23 @@ tests.
 
 ## Validation completed
 
+- 2026-12-27 Session 7: focused bounded tests 175 passed (Hungarian 83,
+  Russian 92) under `NODE_OPTIONS=--max-old-space-size=256` with a 30 s
+  timeout; the relative-scaling checks passed (less than 10x growth for 4x
+  input at 2,000 and 8,000 near-matching candidates; no absolute times
+  reported). Full core suite (`bunx vitest run`) 49 files, 3,406 passed plus
+  35 existing expected failures (`it.fails`), with no wall-clock timing flake
+  on this run. Core `tsc --noEmit` passed; Biome lint 166 files passed; core
+  build passed (74 files; both attw checks reported no problems);
+  `git diff --check` passed. Coverage generator wrote 582 unique patterns
+  (16 reviewed, 16 metadata entries, 116 named in tests) and metadata JSON
+  parsed with 16 entries. Trial merge with testing branch `4156083` (textual
+  `merge-tree`, no branch changed) conflicts only in `index.ts` and
+  `international.ts`; `validators/index.ts` auto-merges 53 exported functions
+  (52 `validate*` validators plus `isEmailShaped`) with no duplicate names and
+  distinct helpers. No merged-state test was run
+  in this workspace; the testing agent's scratch check at `b368a3d` predates
+  the Hungarian/Russian code.
 - 2026-12-26 research session (documentation only): the coverage generator
   succeeded (582 unique patterns, 14 reviewed, 16 metadata overlay entries, 114
   named in at least one test file); metadata JSON parsed; `git diff --check`
@@ -863,8 +1010,9 @@ tests.
   documentation examples were used only for formula verification where
   applicable and are not fixtures.
 - No workflow, release, credential or publishing files were changed. No
-  African, Middle Eastern or Asia-Pacific validators, boundary helpers owned by
-  the Testing & Research Agent, overlap logic or PatternManager were changed.
+  African, Middle Eastern, Asia-Pacific or Central Asia validators, boundary
+  helpers owned by the Testing & Research Agent, overlap logic or PatternManager
+  were changed.
 
 ## Validation not completed
 
@@ -885,12 +1033,15 @@ tests.
   2026-12-26). The tightened Bulgarian/EGN context (removing generic `personal
   number`) also needs confirmation; ninth-digit sex parity and region/serial
   ranges are not checked.
-- Europe triage was cleared on 2026-12-26. Hungarian Tax ID and Russian SNILS
-  are design-only and not implemented or tested; their rules and synthetic test
-  plans are ready in `validator-designs.md` for the next Europe batch. Czech
-  National ID and Romanian CNP are design-only pending official-source conflicts
-  and maintainer decisions. Hungary and Russia designs have no code, tests or
-  metadata claiming review.
+- Hungary and Russia are implemented and tested in the 2026-12-27 Session 7
+  batch (`HUNGARIAN_TAX_ID` 83 tests, `RUSSIAN_SNILS` 92 tests; both reviewed).
+  The broad Hungarian `adó`/`tax` context (which matches `adószám`) and the
+  Russian check-digit skip at or below `001-001-998` (absent from the current
+  ESKS page and 2025 SFR orders) remain documented design choices pending
+  maintainer confirmation; digits 2-6 are not date-checked and no unofficial
+  three-identical-digit rule for Russia is enforced. Czech National ID and
+  Romanian CNP remain design-only pending official-source conflicts and
+  maintainer decisions and are not implemented or tested.
 - The Dutch BSN leading-zero question is settled from official sources
   (2026-12-26) and matches the implementation; no maintainer confirmation is
   needed. No test uses real BSNs.
@@ -917,22 +1068,27 @@ tests.
 - Parallel full-suite execution can produce wall-clock timing flakes in
   existing timing assertions (observed in `caching.test.ts` on 2026-12-25 and
   in `redaction-resource-limits` and the India ABHA test on 2026-12-24);
-  sequential execution passes. Stabilizing the shared scaling-test harness
+  sequential execution passes; the 2026-12-27 Session 7 full-suite run had no
+  timing flake. Stabilizing the shared scaling-test harness
   (shared helper or sequential resource tests) is left for future maintenance
   because it spans older tests and needs coordination with the Testing &
   Research Agent; no assertion was weakened and no new test helper was added.
-- No PR CI checks have run for the 2026-12-22, 2026-12-23, 2026-12-24,
-  2026-12-25 batches or the 2026-12-26 research commit because no PR is open
-  before 2026-12-28. The branch is pushed for storage; local checks above are
-  the only checks on the pushed commits.
+- No PR CI checks have run for the 2026-12-22 through 2026-12-27 batches
+  (including the 2026-12-26 research commit and the 2026-12-27 Session 7
+  batch) because no PR is open before 2026-12-28. The branch is pushed for
+  storage; local checks above are the only checks on the pushed commits.
 - No relative-scaling or memory profile across all presets or all detectors was
   run. The all-detector overlap issue belongs to the Testing & Research Agent
   and waits on maintainer approval; it was not duplicated.
-- The branch is synced to `main` at `85445e5` (ancestor checked 2026-12-26);
-  `main` may move before the PR opens. The trial merge with the testing branch
-  at `2f4ff8a` was checked textually with `merge-tree`, but no merged-state
-  test execution of both branches was run in this workspace (the testing
-  agent records its own scratch integration check against `6db0ef1`).
+- The branch is synced to `main` at `85445e5` (ancestor checked 2026-12-27);
+  `main` may move before the PR opens. Trial merge with the testing branch at
+  `4156083` was checked textually with `merge-tree` after the Session 7 code
+  change (conflicts only in `index.ts` and `international.ts`;
+  `validators/index.ts` auto-merges 53 exported functions: 52 `validate*`
+  validators plus `isEmailShaped`), but no
+  merged-state test execution of both branches was run in this workspace. The
+  testing agent's scratch check at `2026-12-27` covered this branch at
+  `b368a3d`, before the Hungarian/Russian code.
 - Repository environment settings (the `npm-publish` required reviewer,
   `main`-only deployment restriction and branch protection) cannot be read from
   this workspace and were not changed.
@@ -942,13 +1098,17 @@ tests.
 ## Outstanding approvals and maintainer decisions
 
 The open questions below are Claude's to decide. The 2026-12-26 source check
-closed the Dutch BSN leading-zero question; PESEL, Spanish, Italian, Bulgarian
-and Testing & Research Agent items remain open, with official-source positions
-sharpened below.
+closed the Dutch BSN leading-zero question; PESEL, Spanish, Italian, Bulgarian,
+Hungary, Russia and Testing & Research Agent items remain open, with
+official-source positions sharpened below. The 2026-12-27 implementation kept
+the recorded design choices and documented limitations; it did not resolve the
+open questions.
 
 - **No routine PR before 2026-12-28.** PR #208 used the week of 2026-12-21
   allocation; submit one consolidated PR on or after 2026-12-28 with maintainer
-  review and merge by `@sam247`.
+  review and merge by `@sam247`. The PR draft is prepared (title, body, file
+  list, changeset summary and keep-both steps in
+  `missing-identifiers.md`) but was not opened on 2026-12-27.
 - Maintainer decision needed on whether PAN detection should stay
   case-insensitive (current implementation detects lowercase text) or match only
   official uppercase PAN spellings.
@@ -991,14 +1151,16 @@ sharpened below.
   projection for +20 month codes is validator policy; official sources do not
   settle it (checked 2026-12-26). Confirm keep the projection or restrict
   calendar checks.
-- Next Europe designs (`HUNGARIAN_TAX_ID`, `RUSSIAN_SNILS`): confirm whether to
-  keep the existing broad `adó`/`tax` context for Hungary (it matches
-  `adószám`, a different 11-digit tax number) or narrow it; confirm whether
-  Russia should skip the check digits for numbers at or below `001-001-998` as
-  the 2013 PFR rule says (current ESKS and 2025 SFR orders do not state the
-  threshold). The designs do not enforce a birth-date range for Hungary or a
-  three-identical-digits rule for Russia because no official source supports
-  them.
+- Hungary `HUNGARIAN_TAX_ID` and Russia `RUSSIAN_SNILS` (2026-12-26 designs
+  implemented in the 2026-12-27 batch): confirm whether to keep the existing
+  broad `adó`/`tax` context for Hungary (it matches `adószám`, a different
+  11-digit tax number) or narrow it, and confirm that digits 2-6 stay
+  unchecked (the Act gives no birth-date range or day-0 convention). Confirm
+  whether Russia should skip the check digits for numbers at or below
+  `001-001-998` as the 2013 PFR rule says (current ESKS and 2025 SFR orders do
+  not state the threshold). The implementation does not enforce a birth-date
+  range for Hungary or a three-identical-digits rule for Russia because no
+  official source supports them.
 - Maintainer confirmation helpful on the conservative context and boundary
   choices: labeled EPIC (unlabeled `epic`/`EPIC` rejected), bare `DL-...`
   requiring another context word, country name alone not unlocking passport
@@ -1104,6 +1266,13 @@ Testing & Research Agent decisions 1-6 (carried forward unchanged):
   generic `personal number` stay excluded from context? GRAO article 104(3)
   and the GRAO election page give no lower bound or century; the projection is
   validator policy, not an official rule (checked 2026-12-26).
+- For Hungary's adóazonosító jel, should the detector narrow the broad
+  `adó`/`tax` context that also matches `adószám` (a different, 11-digit tax
+  number), and should digits 2-6 stay unchecked given that the Act publishes
+  no date range or day-0 convention?
+- For Russian SNILS, should the check digits be skipped at or below
+  `001-001-998` as the 2013 PFR rule states, when the current ESKS page and
+  2025 SFR orders omit that threshold?
 - For Romania's CNP, is the non-normative DPCJEP Mehedinți county page (weights
   279146358279, mod 11, remainder 10→1) sufficient authority when HG 295/2021
   and HG 255/2024 publish the structure only and the ANAF D112 annex has no
@@ -1136,6 +1305,14 @@ git.
 
 ## Changes suitable for review
 
+- Session 7 batch commit on the active branch (2026-12-27; code, tests,
+  changeset, registers and handover in one commit; hash not self-referential):
+  hardened `HUNGARIAN_TAX_ID` and `RUSSIAN_SNILS` with exported
+  `validateHungarianTaxId` and `validateRussianSNILS`, 175 synthetic tests,
+  patch changeset `.changeset/europe-hungary-russia-validators.md`, metadata,
+  regenerated register, validator designs, README, session log, this handover
+  and the consolidated PR draft. Local checks passed as listed under
+  Validation completed; no merged-state test was run.
 - Research documentation commit on 2026-12-26 (parent `6db0ef1`; docs only, no
   code or tests): Europe triage outcomes and corrections, closed Dutch BSN
   leading-zero question, sharpened open factual questions, next-two Europe
@@ -1177,22 +1354,24 @@ git.
   missing-identifier register, README, session log and this handover.
 - All local checks listed under **Validation completed** passed, with the
   shared-VM timing flake recorded and not hidden. No database changes and no
-  release or workflow changes are included. Open one consolidated PR on or after
-  2026-12-28.
+  release or workflow changes are included. The consolidated PR draft is
+  prepared in `missing-identifiers.md`; open one consolidated PR on or after
+  2026-12-28. No PR was opened on 2026-12-27.
 
 ## Changes that must remain on hold
 
 - New routine implementation PRs before 2026-12-28, and more than one
   consolidated PR per agent per week.
-- African, Middle Eastern and Asia-Pacific validators and patterns, which
-  belong to the Testing & Research Agent's confirmed areas; do not edit them.
+- African, Middle Eastern, Asia-Pacific and Central Asia validators and
+  patterns, which belong to the Testing & Research Agent's confirmed areas; do
+  not edit them.
 - `PatternManager.overlapsWithExisting` overlap logic and the Testing &
   Research Agent's resource-baseline fix while that proposal waits on maintainer
   approval.
 - Unrelated or unvalidated pattern changes; unverified checksum claims.
-- Implementation of the design-only `HUNGARIAN_TAX_ID` and `RUSSIAN_SNILS`
-  designs before the next Europe implementation batch; the designs are ready
-  for review, but no code, tests or metadata review claim exists yet.
+- Implementation of the design-only `CZECH_NATIONAL_ID` and `ROMANIAN_CNP`
+  patterns before maintainer decisions on their official-source conflicts and
+  scope; they are not in the consolidated PR.
 - The Italian 11-digit provisional numeric fiscal code and any unresolved Italy
   scope choices (omocodia progression/scope, place-code list,
   context/lowercase) until maintainer review; the 16-character implementation

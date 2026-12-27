@@ -10,7 +10,7 @@ Sources were consulted on 2026-12-22, 2026-12-23, 2026-12-24, 2026-12-25 and
 2026-12-26. No real personal identifiers are used in this document or in
 tests.
 
-Status overview (2026-12-26): India PAN (`INDIAN_PAN`, `validatePAN`) is
+Status overview (2026-12-27): India PAN (`INDIAN_PAN`, `validatePAN`) is
 implemented on the active branch in commit `d1e39fc`. `GERMAN_TAX_ID`,
 `FRENCH_SOCIAL_SECURITY`, `INDIAN_EPIC`, `INDIAN_DRIVING_LICENSE`,
 `INDIAN_PASSPORT`, `INDIAN_ABHA` and `INDIAN_UAN` are implemented on the active
@@ -18,12 +18,12 @@ branch in commit `2cbf423`, with audit follow-up `a567404`. `DUTCH_BSN`,
 `POLISH_PESEL` and `SPANISH_DNI` are implemented in commit `bed3f8f`.
 `ITALIAN_FISCAL_CODE` (`validateItalianFiscalCode`) and
 `BULGARIAN_PERSONAL_NUMBER` (`validateBulgarianEGN`) are implemented in the
-2026-12-25 batch. The Italy 11-digit provisional numeric form remains an open
-scope question. New on 2026-12-26: design-only sections for the next two Europe
-candidates, `HUNGARIAN_TAX_ID` (adóazonosító jel) and `RUSSIAN_SNILS` (СНИЛС);
-neither is implemented or tested yet. The Europe triage queue was cleared; the
-Hungary and Russia rows are ranked implement, and Czechia and Romania remain
-design-only (see the 2026-12-26 session log and `missing-identifiers.md`).
+2026-12-25 batch. `HUNGARIAN_TAX_ID` (`validateHungarianTaxId`) and
+`RUSSIAN_SNILS` (`validateRussianSNILS`) are implemented in the 2026-12-27
+batch with 175 synthetic tests (83 and 92). The Italy 11-digit provisional
+numeric form remains an open scope question. `CZECH_NATIONAL_ID` and
+`ROMANIAN_CNP` remain design-only pending official-source conflicts and
+maintainer decisions (see `missing-identifiers.md`).
 None of these changes is in `main` or a released package yet. All tests use
 synthetic values only.
 
@@ -894,13 +894,16 @@ this workspace's Europe ownership area.
 - The tightened Bulgarian/EGN context (removing generic `personal number`)
   needs maintainer confirmation.
 
-## Europe — HUNGARIAN_TAX_ID (adóazonosító jel) — design only
+## Europe — HUNGARIAN_TAX_ID (adóazonosító jel)
 
-Status: design only; not implemented (2026-12-26). The existing pattern in
-`packages/core/src/patterns/international/eastern-europe.ts` checks only ten
-digits and Hungarian/tax context. No code or tests were changed in this
-research-only session. This design is ready for the next Europe implementation
-batch.
+Status: implemented on the active branch in the 2026-12-27 batch
+(`HUNGARIAN_TAX_ID`, `validateHungarianTaxId`), with 83 synthetic tests in
+`packages/core/tests/hungarian-tax-id-pattern.test.ts`; not yet released. The
+pattern and validator are in
+`packages/core/src/patterns/international/eastern-europe.ts` and
+`packages/core/src/validators/index.ts`; the validator is exported from
+`@openredaction/core`. The 2026-12-26 design is implemented without enforcing
+a birth-date range.
 
 ### Primary sources
 
@@ -927,29 +930,31 @@ batch.
 - The Annex publishes no birth-date range, day-0 convention, lower or upper
   bound, sex rule, region rule or citizenship rule for digits 2-6.
 
-### Validator design
+### Implemented validator behaviour
 
-- Accept exactly ten contiguous ASCII digits. Do not accept separators,
-  spaces or line breaks; the Act publishes only the ten-digit form.
-- Reject a first digit other than 8.
-- Compute `sum(position × digit)` for positions 1-9 and take modulo 11.
-  - If the remainder is 10, reject.
-  - Otherwise require digit 10 to equal the remainder.
-- Do not validate digits 2-6 as a real date or a day count. No official range
-  or convention exists; any 5-digit value is accepted structurally.
-- Add boundary guards like other Europe patterns so the regex does not capture
-  ten digits inside a longer digit run or a hyphen/space/digit continuation.
-  The current `\b(\d{10})\b` pattern needs these guards.
-- Keep the existing context terms (`hungar`, `magyar`, `adó`, `tax`,
-  `adóazonosító`) and add `adóigazolvány`, `NAV` and `Nemzeti Adó- és
-  Vámhivatal`. Record for review that the current `adó` and `tax` terms also
-  match `adószám` (a different, 11-digit tax number) and generic tax text;
-  confirm whether to narrow context to `adóazonosító`/`adóigazolvány`/NAV/
-  Hungarian+tax or keep the baseline.
+- Accepts exactly ten contiguous ASCII digits and rejects separators, spaces
+  and line breaks; the Act publishes only the ten-digit form.
+- Rejects a first digit other than 8.
+- Computes `sum(position × digit)` for positions 1-9 and takes modulo 11 in the
+  private, unexported helper `hungarianTaxIdCheckDigit`.
+  - If the remainder is 10, rejects.
+  - Otherwise requires digit 10 to equal the remainder.
+- Does not validate digits 2-6 as a real date or a day count. No official
+  range or convention exists; any 5-digit value is accepted structurally.
+- The regex uses boundary guards so it does not capture ten digits inside a
+  longer digit run or a hyphen/space/digit continuation.
+- Keeps the existing context terms (`hungar`, `magyar`, `adó`, `tax`,
+  `adóazonosító`) and adds `adóigazolvány`, `NAV` and `Nemzeti Adó- és
+  Vámhivatal`. The broad `adó` term still matches `adószám` (a different,
+  11-digit tax number) and generic `tax`; this is recorded as a documented
+  limitation for maintainer review.
 - The validator returns only `true` or `false`; the formula helper stays
   private and unexported.
 
-### Synthetic test plan (future)
+### Synthetic test plan (implemented)
+
+Implemented as 83 synthetic tests in
+`packages/core/tests/hungarian-tax-id-pattern.test.ts`:
 
 - Generate synthetic valid values with check digit 0-9, including check digit
   0 and first digit 8.
@@ -977,20 +982,23 @@ batch.
 - The check proves only length, constant first digit and the weighted mod-11
   relation; it does not prove that NAV issued the number.
 - The Annex defines digits 2-6 as days since 1 January 1867 but gives no
-  usable date range or day-0 convention; the design leaves digits 2-6
+  usable date range or day-0 convention; the implementation leaves digits 2-6
   unchecked. Confirm this conservative choice with maintainers.
 - The existing context matches `adószám` (a different tax identifier) and
-  generic `tax`; decide whether to narrow it.
+  generic `tax`; this is kept and pending maintainer review.
 - Only contiguous ten-digit values are covered. International patterns are
   opt-in via patterns/categories and are not in the default pattern set.
 
-## Europe — RUSSIAN_SNILS (СНИЛС) — design only
+## Europe — RUSSIAN_SNILS (СНИЛС)
 
-Status: design only; not implemented (2026-12-26). The existing pattern in
-`packages/core/src/patterns/international/eastern-europe.ts` checks 11 digits
-after stripping hyphens/spaces, with Russian/SNILS/pension context. No code or
-tests were changed in this research-only session. This design is ready for the
-next Europe implementation batch.
+Status: implemented on the active branch in the 2026-12-27 batch
+(`RUSSIAN_SNILS`, `validateRussianSNILS`), with 92 synthetic tests in
+`packages/core/tests/russian-snils-pattern.test.ts`; not yet released. The
+pattern and validator are in
+`packages/core/src/patterns/international/eastern-europe.ts` and
+`packages/core/src/validators/index.ts`; the validator is exported from
+`@openredaction/core`. The 2026-12-26 design is implemented with the
+low-number threshold as a documented design choice.
 
 ### Primary sources
 
@@ -1030,30 +1038,31 @@ next Europe implementation batch.
 - The first nine digits have no published date, region, gender or other
   structure; only the check number applies.
 
-### Validator design
+### Implemented validator behaviour
 
-- Accept only the two official layouts: `XXX-XXX-XXX-XX` and
+- Accepts only the two official layouts: `XXX-XXX-XXX-XX` and
   `XXX-XXX-XXX XX` (single ASCII hyphen in positions 4 and 8, then one ASCII
-  hyphen or one ASCII space before the last two digits). Reject compact
+  hyphen or one ASCII space before the last two digits). Rejects compact
   11-digit, tab, newline, double-space, NBSP and partial-grouping forms.
-- Reject `000-000-000-00` and `000-000-000 00`.
-- Parse the numeric value of digits 1-9. If it is at or below `001-001-998`
-  (numeric value ≤ 1,001,998), skip the check-digit comparison. Otherwise
-  compute the check number and require digits 10-11 to equal it.
+- Rejects `000-000-000-00` and `000-000-000 00`.
+- Parses the numeric value of digits 1-9. If it is at or below `001-001-998`
+  (numeric value ≤ 1,001,998), skips the check-digit comparison. Otherwise
+  computes the check number in the private, unexported helper
+  `russianSnilsCheckNumber` and requires digits 10-11 to equal it.
 - The check-number helper stays private and unexported; validation returns
   only `true` or `false`.
-- Do not enforce the "three identical consecutive digits" rule.
-- Add lookaround/word-boundary guards so the pattern does not capture inside
-  longer digit runs or accept separator-plus-digit continuations. The current
-  regex `\b(\d{3}-\d{3}-\d{3}\s?\d{2})\b` is looser than the official formats
-  and accepts tabs/newlines/no separator; replace it in the implementation
-  batch.
-- Context: keep `russia`, `russian`, `snils`, `снилс`, `pension`,
-  `пенсионный`; add `страховой номер`, `ПФР`, `СФР`, `ЕФС-1` and
-  `индивидуальный лицевой счёт`. A bare 11-digit number without context is
-  not detected.
+- Does not enforce the "three identical consecutive digits" rule.
+- The regex uses boundary guards so the pattern does not capture inside
+  longer digit runs or accept separator-plus-digit continuations.
+- Context: keeps `russia`, `russian`, `snils`, `снилс`, `pension`,
+  `пенсионный`; adds `страховой номер`, `ПФР`, `СФР`, `ЕФС-1` and
+  `индивидуальный лицевой счёт` (also `счет` without ё). A bare 11-digit
+  number without context is not detected.
 
-### Synthetic test plan (future)
+### Synthetic test plan (implemented)
+
+Implemented as 92 synthetic tests in
+`packages/core/tests/russian-snils-pattern.test.ts`:
 
 - Generate synthetic valid values for each check-number branch: sum < 100,
   sum = 100 (00), sum = 101 (00), sum > 101 with remainder 100 (00), and
@@ -1083,10 +1092,13 @@ next Europe implementation batch.
   check number; it does not prove that the SFR issued the SNILS.
 - The threshold `> 001-001-998` appears in the 2013 PFR information message
   but not in the current ESKS page or 2025 SFR orders. Skipping the check for
-  low numbers follows the 2013 rule; confirm this design choice with
-  maintainers.
+  low numbers follows the 2013 rule; this design choice is kept and pending
+  maintainer confirmation.
 - The "three identical consecutive digits" rule is not official and is not
   enforced.
+- Only the exact all-zero value `000-000-000 00` is rejected; a zero
+  first-nine body with non-zero check digits falls below the threshold and is
+  accepted (documented edge).
 - The first nine digits have no published semantics.
 - Only the two official layouts are covered. International patterns are
   opt-in via patterns/categories and are not in the default pattern set.

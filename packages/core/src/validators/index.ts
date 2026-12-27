@@ -1069,6 +1069,120 @@ export function validateBulgarianEGN(
   return Number(value.charAt(9)) === expectedCheckDigit;
 }
 
+function hungarianTaxIdCheckDigit(firstNine: string): number {
+  let sum = 0;
+
+  for (let i = 0; i < firstNine.length; i++) {
+    sum += (i + 1) * Number(firstNine.charAt(i));
+  }
+
+  return sum % 11;
+}
+
+/**
+ * Hungarian tax identification number (adóazonosító jel) validator.
+ *
+ * Rules (Act XX of 1996 on identification methods replacing the personal
+ * identification number and the use of identification codes, Annex 1,
+ * points 1-3):
+ * - exactly ten contiguous digits;
+ * - the first digit is the constant 8;
+ * - digits 2-6 are the number of days since 1 January 1867; the Annex gives
+ *   no birth-date range or day-0 convention, so they are not validated;
+ * - digits 7-9 are a random serial number;
+ * - the tenth digit is the remainder of the sum of (position × digit) for
+ *   positions 1-9 divided by 11; a remainder of 10 is never issued, so any
+ *   first-nine value with remainder 10 is rejected.
+ *
+ * This is a syntactic check and does not prove that NAV issued the number.
+ *
+ * References:
+ * - Act XX of 1996 (1996. évi XX. törvény), Annex 1 (adóazonosító jel),
+ *   points 1-3
+ * - Same Act, consolidated text current 1 October 2026
+ */
+export function validateHungarianTaxId(
+  value: string,
+  _context?: string,
+): boolean {
+  if (!/^\d{10}$/.test(value) || value.charAt(0) !== "8") {
+    return false;
+  }
+
+  const expectedCheckDigit = hungarianTaxIdCheckDigit(value.slice(0, 9));
+  if (expectedCheckDigit === 10) {
+    return false;
+  }
+
+  return Number(value.charAt(9)) === expectedCheckDigit;
+}
+
+function russianSnilsCheckNumber(firstNine: string): number {
+  const weights = [9, 8, 7, 6, 5, 4, 3, 2, 1];
+  let sum = 0;
+
+  for (let i = 0; i < firstNine.length; i++) {
+    sum += Number(firstNine.charAt(i)) * weights[i];
+  }
+
+  if (sum < 100) {
+    return sum;
+  }
+
+  const remainder = sum % 101;
+  return remainder === 100 ? 0 : remainder;
+}
+
+/**
+ * Russian SNILS (insurance number of an individual personal account) validator.
+ *
+ * Rules:
+ * - only the two official layouts `XXX-XXX-XXX-XX` and `XXX-XXX-XXX XX`
+ *   (SFR Order No. 1462 of 17 November 2025, section 33); compact, tab,
+ *   newline, double-space, NBSP and partial-grouping forms are rejected;
+ * - the all-zero value `000-000-000 00` is rejected (ESKS validation page);
+ * - for numbers above `001-001-998`, digits 10-11 are the check number
+ *   (PFR information message of 21 February 2013, Annex section 8): weights
+ *   9,8,7,6,5,4,3,2,1 on digits 1-9 from left to right; a weighted sum below
+ *   100 is the check number; otherwise take the sum modulo 101 and map a
+ *   remainder of 100 to 00;
+ * - numbers at or below `001-001-998` skip the check-digit comparison, as the
+ *   2013 PFR rule states. That threshold is not repeated in the current ESKS
+ *   page or the 2025 SFR orders and remains a documented design choice;
+ * - no "three identical consecutive digits" rule is enforced (no official
+ *   source).
+ *
+ * This is a syntactic check and does not prove that the SFR issued the number.
+ *
+ * References:
+ * - PFR information message of 21 February 2013, Annex approved
+ *   28 January 2013, section 8
+ * - ESKS (Gosuslugi), "Валидация"
+ * - SFR Order No. 1462 of 17 November 2025, section 33 (formats)
+ * - SFR Order No. 1463 of 17 November 2025 (verify check digits by the
+ *   SNILS check-number algorithm)
+ */
+export function validateRussianSNILS(
+  value: string,
+  _context?: string,
+): boolean {
+  if (!/^\d{3}-\d{3}-\d{3}[ -]\d{2}$/.test(value)) {
+    return false;
+  }
+
+  const digits = value.replace(/[ -]/g, "");
+  if (digits === "00000000000") {
+    return false;
+  }
+
+  const firstNine = digits.slice(0, 9);
+  if (Number(firstNine) <= 1_001_998) {
+    return true;
+  }
+
+  return russianSnilsCheckNumber(firstNine) === Number(digits.slice(9));
+}
+
 /**
  * Indian Elector Photo Identity Card (EPIC / Voter ID) validator.
  *
