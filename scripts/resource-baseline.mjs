@@ -4,8 +4,8 @@
  *
  * Every measurement runs in an isolated Node process with a V8 heap limit and
  * a hard kill timeout. The baseline reports relative scaling across input
- * sizes and presets, per-detector cost for African, Middle East and
- * Asia-Pacific patterns, adversarial regex inputs and failure behaviour. A timed-out or failed case
+ * sizes and presets, per-detector cost for African, Middle East, Asia-Pacific
+ * and Central Asian patterns, adversarial regex inputs and failure behaviour. A timed-out or failed case
  * is reported and makes the script exit non-zero.
  *
  * Usage (from the repository root):
@@ -57,6 +57,7 @@ const ASIA_PACIFIC_TYPES = [
   "MALAYSIA_MYKAD",
   "SOUTH_KOREAN_RRN",
 ];
+const CENTRAL_ASIA_TYPES = ["KAZAKHSTAN_IIN"];
 const DETECTOR_CANDIDATES = 500;
 
 const RECORD = [
@@ -131,6 +132,7 @@ const DETECTOR_FIXTURES = {
     value: "900101-14-5678",
   },
   SOUTH_KOREAN_RRN: { label: "Korean RRN: ", value: "900101-1234567" },
+  KAZAKHSTAN_IIN: { label: "IIN: ", value: "991301000014" },
 };
 
 const ADVERSARIAL_CASES = [
@@ -530,7 +532,12 @@ function main() {
     }
   }
 
-  for (const types of [AFRICA_TYPES, MIDDLE_EAST_TYPES, ASIA_PACIFIC_TYPES]) {
+  for (const types of [
+    AFRICA_TYPES,
+    MIDDLE_EAST_TYPES,
+    ASIA_PACIFIC_TYPES,
+    CENTRAL_ASIA_TYPES,
+  ]) {
     for (const type of types) {
       const result = runIsolated({
         kind: "detector",
@@ -575,6 +582,10 @@ function main() {
   printDetectors(
     detectors.filter((row) => ASIA_PACIFIC_TYPES.includes(row.type)),
     "Asia-Pacific detectors",
+  );
+  printDetectors(
+    detectors.filter((row) => CENTRAL_ASIA_TYPES.includes(row.type)),
+    "Central Asian detectors",
   );
   printAdversarial(adversarial);
 

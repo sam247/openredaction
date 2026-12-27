@@ -241,6 +241,7 @@ export {
   validateIsraelID,
   validateJapaneseCorporateNumber,
   validateJapaneseMyNumber,
+  validateKazakhstanIIN,
   validateLuhn,
   validateMalaysiaMyKad,
   validateName,

@@ -1137,6 +1137,54 @@ export function validateSouthKoreanRRN(
 }
 
 /**
+ * Kazakhstan Individual Identification Number (IIN / ИИН / ЖСН) — 12 digits.
+ * Ministry of Internal Affairs Order No. 521 of 29 June 2023 (registered with
+ * the Ministry of Justice, No. 32942), paragraph 2: a unique combination of
+ * 12 digits whose 12th digit is a check digit. The check digit is the sum of
+ * digits 1-11 weighted 1, 2, ..., 11 modulo 11. If the result is 10, the sum
+ * is recalculated with the weights 3, 4, 5, 6, 7, 8, 9, 10, 11, 1, 2; a
+ * result of 0-9 is the check digit. The current order prints the formula and
+ * the second weight sequence; the first weight sequence 1-11 and the rule
+ * that a number giving 10 in both cycles is not used are printed in the 2003
+ * national-register programme (Government Decree No. 565 of 11 June 2003,
+ * section 5, as amended by Government Decree No. 352 of 30 April 2007). The
+ * current rules link the 12 digits to no personal data: Government Decree
+ * No. 853 of 26 August 2013 removed the birth-date and sex structure, and the
+ * Ministry of Internal Affairs states that a mismatch with the birth date is
+ * not an error. Validation checks shape and check digit only; it does not
+ * check birth dates, sex or issuance.
+ */
+export function validateKazakhstanIIN(
+  value: string,
+  _context?: string,
+): boolean {
+  if (!/^\d{12}$/.test(value)) {
+    return false;
+  }
+
+  const primaryWeights = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  const secondaryWeights = [3, 4, 5, 6, 7, 8, 9, 10, 11, 1, 2];
+
+  const checksum = (weights: number[]): number => {
+    let sum = 0;
+    for (let i = 0; i < 11; i++) {
+      sum += parseInt(value[i], 10) * weights[i];
+    }
+    return sum % 11;
+  };
+
+  let checkDigit = checksum(primaryWeights);
+  if (checkDigit === 10) {
+    checkDigit = checksum(secondaryWeights);
+  }
+  if (checkDigit === 10) {
+    return false;
+  }
+
+  return checkDigit === parseInt(value[11], 10);
+}
+
+/**
  * Context-aware name validator to reduce false positives
  */
 export function validateName(name: string, context: string): boolean {

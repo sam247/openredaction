@@ -17,6 +17,7 @@ import {
   validateIsraelID,
   validateJapaneseCorporateNumber,
   validateJapaneseMyNumber,
+  validateKazakhstanIIN,
   validateLuhn,
   validateMalaysiaMyKad,
   validateName,
@@ -715,6 +716,34 @@ describe("Validators", () => {
       expect(validateSouthKoreanRRN("900101-123456")).toBe(false);
       expect(validateSouthKoreanRRN("900101-12345678")).toBe(false);
       expect(validateSouthKoreanRRN("900101-123456A")).toBe(false);
+    });
+  });
+
+  describe("validateKazakhstanIIN", () => {
+    it("should validate synthetic 12-digit IINs with the two-cycle mod-11 check digit", () => {
+      expect(validateKazakhstanIIN("000000123452")).toBe(true);
+      expect(validateKazakhstanIIN("991301000014")).toBe(true);
+      expect(validateKazakhstanIIN("010101123453")).toBe(true);
+      // First cycle gives 10; second weights 3..11,1,2 give check digit 5.
+      expect(validateKazakhstanIIN("100000000205")).toBe(true);
+    });
+
+    it("should not require a birth date in the first six digits", () => {
+      // Month 00 and month 13 prefixes are valid when the check digit matches.
+      expect(validateKazakhstanIIN("000000123452")).toBe(true);
+      expect(validateKazakhstanIIN("991301000014")).toBe(true);
+    });
+
+    it("should reject wrong check digits, both-cycles-10 values, lengths and letters", () => {
+      expect(validateKazakhstanIIN("000000123453")).toBe(false);
+      expect(validateKazakhstanIIN("991301000015")).toBe(false);
+      expect(validateKazakhstanIIN("100000000206")).toBe(false);
+      // First and second cycles both give 10; the rules say such a value is not used.
+      expect(validateKazakhstanIIN("100000000280")).toBe(false);
+      expect(validateKazakhstanIIN("00000012345")).toBe(false);
+      expect(validateKazakhstanIIN("0000001234521")).toBe(false);
+      expect(validateKazakhstanIIN("00000012345A")).toBe(false);
+      expect(validateKazakhstanIIN("")).toBe(false);
     });
   });
 });

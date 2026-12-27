@@ -4,29 +4,36 @@
  */
 
 import type { PIIPattern } from "../../types";
+import { validateKazakhstanIIN } from "../../validators";
 
 /**
- * Kazakhstan Individual Identification Number (IIN)
- * Format: 12 digits (YYMMDDXXXXXX)
+ * Kazakhstan Individual Identification Number (IIN / ИИН / ЖСН) — 12 digits.
+ * Ministry of Internal Affairs Order No. 521 of 29 June 2023 (No. 32942),
+ * paragraph 2: 12 digits with a 12th check digit (two-cycle mod 11; second
+ * weights 3, 4, 5, 6, 7, 8, 9, 10, 11, 1, 2). The first weights 1-11 and the
+ * rule that a number giving 10 in both cycles is not used are printed in the
+ * 2003 national-register programme (Government Decree No. 565 of 11 June
+ * 2003, section 5, as amended by Government Decree No. 352 of 30 April 2007).
+ * The link to birth date and sex was removed in 2013, so no date check is
+ * applied. Matches the official abbreviations IIN (English), ИИН (Russian,
+ * recognised by the Law on National Registers of Identification Numbers) and
+ * ЖСН (Kazakh) followed by 12 digits on the same line; value boundaries
+ * reject attached longer numbers and labels or values split across lines.
  */
 export const KAZAKHSTAN_IIN: PIIPattern = {
   type: "KAZAKHSTAN_IIN",
-  regex: /\bIIN[-\s]?(?:NO|NUM|NUMBER)?[-\s]?[:#]?\s*(\d{12})\b/gi,
+  regex:
+    /(?<![\p{L}\p{N}_])(?:IIN|ИИН|ЖСН)(?:[^\S\r\n]|-)?(?:NO\.?|NUM|NUMBER)?(?:[^\S\r\n]|-)?[:#№]?[^\S\r\n]*(\d{12})(?![\p{L}\p{N}_-])(?![^\S\r\n]*(?:-[^\S\r\n]*)?\d)/giu,
   placeholder: "[KZ_IIN_{n}]",
   priority: 90,
   severity: "high",
-  description: "Kazakhstan Individual Identification Number (IIN)",
+  description: "Kazakhstan Individual Identification Number (IIN, 12 digits)",
   validator: (value: string, context: string) => {
-    if (value.length !== 12) return false;
+    if (!validateKazakhstanIIN(value)) {
+      return false;
+    }
 
-    // Basic date validation (first 6 digits: YYMMDD)
-    const month = parseInt(value.substring(2, 4));
-    const day = parseInt(value.substring(4, 6));
-
-    if (month < 1 || month > 12) return false;
-    if (day < 1 || day > 31) return false;
-
-    return /kazakh|kazakhstan|iin|жсн|individual\s?identification/i.test(
+    return /kazakh|kazakhstan|\biin\b|иин|жсн|individual\s?identification/i.test(
       context,
     );
   },
