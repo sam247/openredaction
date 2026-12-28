@@ -1,6 +1,6 @@
 # Missing Identifiers and Coverage Improvement Register
 
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 Tracking issue: [#75](https://github.com/sam247/openredaction/issues/75)
 
 This is the companion register to
@@ -19,8 +19,18 @@ The Testing & Research Agent covered Latin America, then Africa (South Africa
 and Egypt on 2026-12-22), and has pushed its Africa and Middle East work on its
 own branch. Do not edit African or Middle Eastern validators or patterns.
 
-## Consolidated PR sequencing and PR draft (prepared 2026-12-27)
+## Consolidated PR sequencing and PR #215 (opened 2026-12-28)
 
+- **Session 8 (2026-12-28): PR #215 opened.** Heads rechecked:
+  `origin/main` at `85445e5`; this branch at `c5fecd0`; testing branch
+  `origin/freebuff/574e07ce6dcae9ff480512fc` at `dcb818f` (code head
+  `4156083` unchanged; `28f287c` and `dcb818f` are docs-only commits for
+  Session 8 records and audit follow-up). Open PRs before opening: #214
+  (testing agent's consolidated PR, head `dcb818f`, base `85445e5`), #213 and
+  #206 (Dependabot). PR #215 opened non-draft against `main` from
+  `freebuff/f90b48172fe920147d697392` at `c5fecd0` (Session 8 adds a docs-only
+  commit recording this PR). Open agent PRs after opening: 2 of the shared
+  maximum of 3 (#214 and #215). Open PRs total: 4 (#215, #214, #213, #206).
 - **Heads checked (2026-12-27):** `origin/main` at `85445e5`; this branch's
   Session 7 batch commit adding this record (run `git log --oneline -1` for the
   exact hash; it includes the Hungarian and Russian implementation, tests,
@@ -106,6 +116,17 @@ own branch. Do not edit African or Middle Eastern validators or patterns.
   Session 7 Hungarian/Russian code, so it is not a substitute for post-merge
   checks. This workspace did not run a merged-state test and did not edit the
   testing agent's files.
+- **Session 8 trial merge (2026-12-28):** repeated
+  `git merge-tree --write-tree --messages c5fecd0 dcb818f` on the current
+  testing branch head. Result is unchanged from Session 7: conflicts only in
+  `packages/core/src/index.ts` (validator export list) and
+  `packages/core/src/patterns/international.ts` (validator import block);
+  `packages/core/src/validators/index.ts` auto-merges with 53 exported
+  functions (52 `validate*` validators plus the `isEmailShaped` helper), no
+  duplicate names and distinct private helpers (`isValidPeselCalendarDate`,
+  `hungarianTaxIdCheckDigit`, `russianSnilsCheckNumber`; testing
+  `isValidCalendarDate`). The two new testing commits touch only its register
+  and handover, not code. Keep-both lists and steps below are unchanged.
 - **Landing order for the week of 2026-12-28:** open one consolidated PR per
   agent when the weekly allocation opens. Merge the first PR to `main`; the
   second agent then merges the new `origin/main` into its branch with a normal
@@ -113,15 +134,22 @@ own branch. Do not edit African or Middle Eastern validators or patterns.
   keeping both sides, verifies the auto-merged validator and pattern blocks,
   and reruns both branches' focused tests plus the core suite and root checks.
   Do not merge the second PR until it contains the first merge. This workspace
-  must not resolve or edit the testing agent's files, merge now, or open a PR
-  before 2026-12-28.
+  must not resolve or edit the testing agent's files or merge now. PR #214 and
+  PR #215 opened on 2026-12-28; the landing order above applies.
 
-### Consolidated PR draft (prepared 2026-12-27; not opened)
+### Consolidated PR #215 (opened 2026-12-28; non-draft)
 
-- **PR title:** **Harden Europe and India identifier validation**
-- **Base / head:** `main` (`85445e5`) ← `freebuff/f90b48172fe920147d697392`
-  (Session 7 batch commit; run `git log --oneline -1`). Open on or after
-  2026-12-28, after rechecking `origin/main` and the testing branch head.
+- **PR:** [#215](https://github.com/sam247/openredaction/pull/215) — **Harden
+  Europe and India identifier validation**, opened non-draft on 2026-12-28.
+- **Base / head:** `main` (`85445e5`) ←
+  `freebuff/f90b48172fe920147d697392` (code head `c5fecd0`; Session 8 adds a
+  docs-only commit recording this PR; run `git log --oneline -1` for the
+  current head).
+- **PR state checked 2026-12-28 after opening:** `open`, `draft: false`,
+  `mergeable: true`, `mergeable_state: unstable`. Metadata on PR code head
+  `c5fecd0`: 28 files, 15 commits, +9,490/-466 lines relative to `85445e5`;
+  the Session 8 docs-only commit adds one commit and line edits but no new
+  files.
 - **Changeset summary:** five patch changesets for `@openredaction/core`
   (`.changeset/india-pan-validation.md`,
   `.changeset/europe-and-india-id-validators.md`,
@@ -159,13 +187,14 @@ own branch. Do not edit African or Middle Eastern validators or patterns.
     `docs/pattern-research/README.md`,
     `docs/pattern-research/session-log.md` and
     `docs/agent-handover/openredaction-pattern-coverage.md`.
-- **PR body (draft):**
+- **PR body (as opened on PR #215):**
 
 ```markdown
 ## Summary
 
 Consolidated batch from Sessions 2-7 of the OpenRedaction Pattern Research and
-Coverage Manager (2026-12-22 to 2026-12-27). All test values are synthetic;
+Coverage Manager (2026-12-22 to 2026-12-27; PR opened in Session 8 on
+2026-12-28). All test values are synthetic;
 every rule follows published official sources recorded in
 `docs/pattern-research/coverage-metadata.json` and
 `docs/pattern-research/validator-designs.md`.
@@ -211,16 +240,19 @@ every rule follows published official sources recorded in
 - No workflow, release, credential, version or package-file changes.
 
 ## Changesets
-Five patch changesets for `@openredaction/core` (one patch release when merged).
+Five patch changesets for `@openredaction/core` (one patch release when merged): `.changeset/india-pan-validation.md`, `.changeset/europe-and-india-id-validators.md`, `.changeset/europe-bsn-pesel-nif-validators.md`, `.changeset/europe-italy-bulgaria-validators.md`, `.changeset/europe-hungary-russia-validators.md`.
 
 ## Testing
-- Focused tests under a 256 MiB heap and 30 s timeout: 175 passed in Session 7
-  (Hungarian 83, Russian 92); all 11 new test files pass.
-- Core suite: 49 files, 3,406 passed, 35 expected fail (`it.fails`); no
-  wall-clock timing flake on the Session 7 run.
+- Focused tests under `NODE_OPTIONS=--max-old-space-size=256` and a 30 s
+  timeout on PR head `c5fecd0` (Session 8 run): 175 passed (Hungarian 83,
+  Russian 92); all 11 new test files pass.
+- Full core suite on PR head `c5fecd0` (Session 8 run): 49 files, 3,406 passed,
+  35 expected fail (`it.fails`); no wall-clock timing flake.
 - Core `tsc --noEmit`, Biome lint (166 files), core build (74 files; both attw
-  checks reported no problems) and `git diff --check` passed.
-- Trial keep-both merge with testing branch `4156083`: conflicts only in
+  checks reported no problems) and `git diff --check` passed on PR head
+  `c5fecd0`.
+- Trial keep-both merge with testing branch head `dcb818f` (code head
+  `4156083`, plus two docs-only commits): conflicts only in
   `packages/core/src/index.ts` and `packages/core/src/patterns/international.ts`;
   `validators/index.ts` auto-merges with 53 exported functions (52 `validate*`
   validators plus the `isEmailShaped` helper) and no duplicate names.
@@ -241,16 +273,38 @@ Five patch changesets for `@openredaction/core` (one patch release when merged).
   context, French provisional leading digits/month codes/department letters and
   context, PAN lowercase acceptance.
 
+## Keep-both resolution steps after PR #214 merges
+If PR #214 merges first, fetch `origin/main` and merge it into
+`freebuff/f90b48172fe920147d697392` with a normal merge commit (no rebase or
+force-push). Resolve the two recorded conflicts in `packages/core/src/index.ts`
+and `packages/core/src/patterns/international.ts` by keeping both sides: the
+sorted union of validator exports/imports and all pattern definitions and
+`internationalPatterns` entries. Confirm `packages/core/src/validators/index.ts`
+auto-merges with all 53 exported functions (52 `validate*` validators plus the
+`isEmailShaped` helper) and distinct private helpers. Do not edit the testing
+agent's Africa, Middle East, Asia-Pacific or Central Asia files. Rerun both
+branches' focused tests, the full core suite, lint, typecheck, build and root
+checks before pushing.
+
+## AI-assisted contribution
+This contribution is AI-assisted: prepared and validated with Freebuff (AI
+coding agent) and an internal review pass. All checks listed above were run
+locally. Maintainer review, merging, versioning, and publishing remain with the
+maintainer.
+
+🤖 Generated with Freebuff
+Co-Authored-By: Freebuff <noreply@freebuff.com>
+
 ## Notes
 - All fixtures are synthetic; official documentation examples were used only
   to verify formulas and are not fixtures.
-- AI assistance disclosed: implemented, tested and documented with an AI coding
-  agent.
 - The regenerated coverage register includes one incidental generated row-order
   change for duplicate-identifier paths (`RFQ_NUMBER`/`SUPPLIER_ID`) from the
   existing unsorted generator scan; no pattern behaviour changed.
 - Existing shared-VM timing test `tests/redaction-resource-limits.test.ts` can
-  flake; thresholds are unchanged and no assertion was weakened.
+  flake; the pattern agent's `tests/india-identifiers.test.ts` has a similar
+  wall-clock ratio check; thresholds are unchanged and no assertion was
+  weakened.
 - No merge, publish, tag or version bump.
 ```
 
@@ -259,7 +313,7 @@ Five patch changesets for `@openredaction/core` (one patch release when merged).
   `freebuff/f90b48172fe920147d697392` with a normal merge commit (no rebase or
   force-push); in `packages/core/src/index.ts`, keep the sorted union of both
   branches' validator exports (15 from this branch and 17 from the testing
-  branch in this draft, plus existing exports); in
+  branch in this PR, plus existing exports); in
   `packages/core/src/patterns/international.ts`, keep the sorted union of the
   `../validators` imports (keep `validateAadhaar`, this branch's 12 additions
   and the testing branch's 4 additions) and keep all pattern definitions and
@@ -268,7 +322,8 @@ Five patch changesets for `@openredaction/core` (one patch release when merged).
   `isEmailShaped`) and distinct private helpers; do not edit the other agent's
   Africa, Middle East, Asia-Pacific or Central Asia files; then run both
   branches' focused tests, the full core suite and root checks before pushing
-  or opening the second PR. Do not open any PR before 2026-12-28.
+  the second PR. PR #215 is open; resolve conflicts only after the first PR
+  merges.
 - **What waits on maintainer decisions before or after merge:** the open
   decisions above (Hungary context and unchecked digits 2-6; Russia low-number
   threshold; Italy omocodia progression and provisional code scope; Bulgaria

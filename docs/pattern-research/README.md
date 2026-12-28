@@ -129,49 +129,45 @@ approval: do not duplicate that work or change overlap logic. A relative-scaling
 and memory profile across presets is still pending and is recorded in the
 handover.
 
-## Consolidated PR sequencing (prepared 2026-12-27)
+## Consolidated PR sequencing (Session 8, 2026-12-28)
 
-No agent PRs are open; only #206 (Dependabot) is open. This workspace's branch
-is synced with `origin/main` at `85445e5`. The Session 7 implementation batch
-commit adds the Hungarian and Russian validators, tests, changeset, registers
-and handover (run `git rev-parse HEAD` for the exact head; earlier code batches
-are `d1e39fc`, `2cbf423`/`a567404`, `bed3f8f` and `2b5ba28`, and the last
-documentation-only commit is `b368a3d`). The Testing & Research Agent's branch
-`freebuff/574e07ce6dcae9ff480512fc` is at `4156083` (Session 7, 2026-12-27:
-`7ec3658` adds Kazakhstan IIN with tests and PR preparation; `4156083` is the
-audit-fix follow-up in its register and PR draft).
+Two agent-generated consolidated PRs are open from the week of 2026-12-28:
+PR #214 from the Testing & Research Agent (head `dcb818f`; code head
+`4156083`) and PR #215 from this workspace (code head `c5fecd0`; title **Harden
+Europe and India identifier validation**). Both target `main` at `85445e5`
+and are non-draft. Open agent PRs are 2 of the shared maximum of 3; total open
+PRs are 4 including Dependabot #213 and #206. This workspace's
+`freebuff/f90b48172fe920147d697392` branch contains the Session 7 code batch
+and opened PR #215; Session 8 adds a docs-only commit to its registers and
+handover. Earlier code batches are `d1e39fc`, `2cbf423`/`a567404`, `bed3f8f`
+and `2b5ba28`; the last documentation-only commit before Session 8 is
+`b368a3d`.
 
-Relative to `85445e5`, the two branches still share exactly three files:
+Relative to `85445e5`, the two branches share exactly three files:
 `packages/core/src/index.ts`, `packages/core/src/patterns/international.ts`
 and `packages/core/src/validators/index.ts`. A trial merge
-(`git merge-tree --write-tree --messages`) of the Session 7 code tree with
-`4156083` conflicts only in `index.ts` (validator export list) and
+(`git merge-tree --write-tree --messages c5fecd0 dcb818f`) repeated on
+2026-12-28 conflicts only in `index.ts` (validator export list) and
 `international.ts` (validator import block). `validators/index.ts` auto-merges
 with both sides' validators and helpers (53 exported functions: 52 `validate*`
 validators plus the `isEmailShaped` helper; no duplicate export names; testing
-added `validateAustralianMedicare` and
-`validateKazakhstanIIN`, this branch added `validateHungarianTaxId` and
-`validateRussianSNILS`); the pattern array and Europe/Asia-Pacific/Central Asia
-pattern blocks auto-merge. `validateHungarianTaxId`,
-`validateRussianSNILS` and `validateBulgarianEGN` are imported directly by
-`eastern-europe.ts`, and `validateKazakhstanIIN` by `central-asia.ts`, so none
-is in the `international.ts` import conflict. The testing branch's Session 7
-register records its own scratch integration check with this branch at
-`b368a3d` (scratch merge `726ad05`; keep-both resolution applied; its combined
-tree passed focused and core checks with a timing-test retry); that scratch
-check predates this branch's Hungarian/Russian code.
+added `validateAustralianMedicare` and `validateKazakhstanIIN`, this branch
+added `validateHungarianTaxId` and `validateRussianSNILS`); the pattern array
+and Europe/Asia-Pacific/Central Asia pattern blocks auto-merge.
+`validateHungarianTaxId`, `validateRussianSNILS` and `validateBulgarianEGN`
+are imported directly by `eastern-europe.ts`, and `validateKazakhstanIIN` by
+`central-asia.ts`, so none is in the `international.ts` import conflict. The
+two testing commits after `4156083` are docs-only.
 
 Resolution: keep both sides in the two conflict files and sort the merged
-export and import lists. The consolidated PRs go out in the week of 2026-12-28,
-one per agent; the PR title, body, file list, changeset summary and full
-keep-both steps are prepared in
-[`missing-identifiers.md`](missing-identifiers.md#consolidated-pr-sequencing-and-pr-draft-prepared-2026-12-27)
+export and import lists. The PR title, body, file list, changeset summary and
+full keep-both steps are in
+[`missing-identifiers.md`](missing-identifiers.md#consolidated-pr-sequencing-and-pr-215-opened-2026-12-28)
 and the handover. After the first PR merges, the second agent merges
 `origin/main` into its branch with a normal merge commit (no rebase or
 force-push), resolves both conflicts by keeping both sides, and reruns both
-focused test sets plus the core suite and root checks before opening or
-merging its PR. Do not edit the other agent's files. No PR is opened before
-2026-12-28.
+focused test sets plus the core suite and root checks before pushing its PR.
+Do not edit the other agent's files, merge, publish, tag or bump versions.
 
 ## Research standards
 

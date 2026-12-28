@@ -2,6 +2,84 @@
 
 Dated record of daily pattern research sessions. Newest entries go at the top.
 
+## 2026-12-28 — Session 8: consolidated PR #215 opened
+
+**Assignment:** Session 8. Recheck `origin/main`, this branch and testing PR
+#214; repeat the trial merge with the current testing branch head; open one
+non-draft consolidated PR against `main` with the prepared title and body;
+run focused and full core tests on the PR head; confirm CI and CodeQL and
+report `mergeable_state` and third-party statuses; update registers and
+handover with Session 8 and the PR number in one commit.
+
+**Repository state at start:** branch `freebuff/f90b48172fe920147d697392` at
+`c5fecd0`, working tree clean. `origin/main` at `85445e5`. Open PRs checked
+via the GitHub API: #214 (testing agent's consolidated PR, head `dcb818f`,
+base `85445e5`), #213 and #206 (Dependabot); 1 agent PR open. Testing branch
+`origin/freebuff/574e07ce6dcae9ff480512fc` at `dcb818f`; code head is
+unchanged at `4156083` and `28f287c`/`dcb818f` are docs-only commits.
+
+**Trial merge:** `git merge-tree --write-tree --messages c5fecd0 dcb818f`
+repeated on 2026-12-28. Conflicts are unchanged from Session 7: only
+`packages/core/src/index.ts` (validator export list) and
+`packages/core/src/patterns/international.ts` (validator import block).
+`packages/core/src/validators/index.ts` auto-merges with 53 exported functions
+(52 `validate*` validators plus the `isEmailShaped` helper), no duplicate
+names and distinct private helpers. Keep-both sorted lists and steps unchanged.
+
+**PR #215 opened:** [PR #215](https://github.com/sam247/openredaction/pull/215),
+title **Harden Europe and India identifier validation**, non-draft, base
+`main` (`85445e5`), head `freebuff/f90b48172fe920147d697392` at `c5fecd0`.
+28 files relative to `85445e5`, five patch changesets for
+`@openredaction/core` (`india-pan-validation`, `europe-and-india-id-validators`,
+`europe-bsn-pesel-nif-validators`, `europe-italy-bulgaria-validators`,
+`europe-hungary-russia-validators`). The body includes the AI-assisted
+section with `Co-Authored-By: Freebuff <noreply@freebuff.com>`, keep-both
+resolution steps, Session 8 test results, the synthetic-fixture statement and
+the open maintainer questions (Hungary broad `adó`/`tax` context and unchecked
+digits 2-6; Russia low-number threshold; Italy; Bulgaria; Poland; Spain;
+Germany, France and PAN conservative choices). After opening: 4 open PRs total
+(#215, #214, #213, #206); open agent PRs are 2 of the shared maximum of 3.
+
+**Local checks on PR code head `c5fecd0` (Session 8):** dependencies installed
+with `bun install --frozen-lockfile`. Focused tests under
+`NODE_OPTIONS=--max-old-space-size=256` and a 30 s timeout: 175 passed
+(Hungarian 83, Russian 92); all 11 new test files pass. Full core suite: 49
+files, 3,406 passed plus 35 expected failures (`it.fails`); no wall-clock
+timing flake on this run. Core `tsc --noEmit`, core Biome lint (166 files),
+core build (74 files; both attw checks reported no problems) and
+`git diff --check` passed. A root `biome check .` run reported a pre-existing
+error in `.github/assets/mark.svg`; package lint and CI Lint passed and no
+unrelated file was changed. No assertion was weakened.
+
+**CI and CodeQL on PR head `c5fecd0`:** GitHub Actions CI run `52281531112`:
+Lint, Build, Consumer smoke and Test (Node 20, 22, 24) passed; Test (Node 26)
+failed only on existing wall-clock timing assertions in
+`packages/core/tests/redaction-resource-limits.test.ts` (SPANISH_DNI,
+ITALIAN_FISCAL_CODE, INDIAN_ABHA on `tabs`, `spacesBetweenNames` and
+`spaces`; times 1548-2689 ms). Recorded as a timing flake, not a functional
+failure; thresholds unchanged and no assertion weakened. CodeQL run
+`52281531157`: Analyze success. Third-party checks, not GitHub Actions:
+Vercel Preview Comments check success; legacy `Vercel` commit status failure
+(preview deployment for `sam-pettifords-projects/openredaction`). PR state:
+`mergeable: true`, `mergeable_state: unstable` on `c5fecd0`.
+
+**Session 8 docs commit:** updates `docs/pattern-research/missing-identifiers.md`,
+`docs/pattern-research/README.md`, `docs/pattern-research/session-log.md` and
+`docs/agent-handover/openredaction-pattern-coverage.md` with PR #215, Session 8
+checks, trial merge, CI and third-party statuses. Docs only; no code, workflow,
+release, version or testing-agent file changed. The docs commit changes the PR
+head and triggers fresh CI/CodeQL; recheck the final head in the PR.
+
+**PR state and next assignment:** PR #215 is open and awaits maintainer review
+and merge; PR #214 is also open. Next session: confirm CI and CodeQL on the
+final PR head and `mergeable_state`; if PR #214 merges first, merge new
+`origin/main` into this branch with a normal merge commit, resolve conflicts
+only in `index.ts` and `international.ts` with keep-both sorted lists, confirm
+`validators/index.ts` auto-merges, rerun both focused suites, full core suite,
+lint, typecheck, build and root checks, and push to the same branch. Do not
+edit testing-agent files, open another PR or issue, merge, publish, tag or bump
+versions. No exploitable vulnerability found; no private report needed.
+
 ## 2026-12-27 — Hungary tax ID and Russia SNILS; consolidated PR prepared
 
 **Assignment:** Session 7. Implement `HUNGARIAN_TAX_ID` and `RUSSIAN_SNILS`

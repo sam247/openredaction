@@ -1,6 +1,6 @@
 # Agent handover: OpenRedaction pattern coverage
 
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 Cadence: daily at 11:00 UK time, after the Testing & Research Agent runs at
 10:00 UK time
 Tracking issue: [#75](https://github.com/sam247/openredaction/issues/75)
@@ -10,16 +10,20 @@ Tracking issue: [#75](https://github.com/sam247/openredaction/issues/75)
 - **Agent name:** OpenRedaction Pattern Research & Coverage Manager
 - **Repository:** sam247/openredaction
 - **Active branch:** `freebuff/f90b48172fe920147d697392`
-- **Latest completed implementation batch commit:** Session 7 batch commit
-  adding this handover on 2026-12-27 (Hungarian tax ID and Russian SNILS
-  validators, tests, changeset, registers and handover; hash not
-  self-referential; run `git log --oneline -1`).
+- **Latest completed implementation batch commit:** `c5fecd0`
+  (`feat(core): validate Hungarian tax ID and Russian SNILS (Session 7)`,
+  2026-12-27; validators, tests, changeset, registers and handover).
+- **Current PR:** [#215](https://github.com/sam247/openredaction/pull/215)
+  (**Harden Europe and India identifier validation**), opened non-draft on
+  2026-12-28 against `main` at `85445e5` from this branch at `c5fecd0` plus a
+  docs-only Session 8 commit. Details are in Pending contributions below.
 - **Previous implementation batch commit:** `2b5ba28`
   (`feat(core): harden Italian fiscal code and Bulgarian EGN`)
 - **Earlier implementation batches:** `bed3f8f` (hardened Dutch, Polish and
   Spanish identifiers), `2cbf423` (Europe and India identifier validators)
   with audit follow-up `a567404`, and `d1e39fc` (Indian PAN).
-- **Handover update commits:** the 2026-12-27 Session 7 batch commit (code,
+- **Handover update commits:** the 2026-12-28 Session 8 docs-only commit
+  recording PR #215, the 2026-12-27 Session 7 batch commit `c5fecd0` (code,
   tests, changeset, registers and handover together), the 2026-12-26 research
   documentation commit `b368a3d` (after `6db0ef1`), the documentation
   follow-up commit `6caeaad` after `2b5ba28`, the post-audit follow-up commit
@@ -50,6 +54,8 @@ Tracking issue: [#75](https://github.com/sam247/openredaction/issues/75)
   preparation session; no new source research was needed beyond the recorded
   2026-12-26 official sources.
 - **Date of completed implementation batch:** 2026-12-27
+- **Date of latest session:** 2026-12-28 (Session 8: consolidated PR #215
+  opened; docs-only records update, no new source research or code changes)
 - **Previous batches:** PR #208 merged by the maintainer on 2026-12-21 at
   13:52 UTC (merge commit `370bb8a`) and released in
   `@openredaction/core@2.0.9`. The 2026-12-22 PAN batch (`d1e39fc`), the
@@ -57,20 +63,25 @@ Tracking issue: [#75](https://github.com/sam247/openredaction/issues/75)
   2026-12-24 Europe batch (`bed3f8f`), the 2026-12-25 Italy/Bulgaria batch
   (`2b5ba28`) and the 2026-12-27 Hungary/Russia batch (the commit adding this
   handover) are on this branch and not yet in `main` or a release.
-- **Main sync (checked 2026-12-27):** `origin/main` remains at `85445e5`, which
-  includes the merged community PR #210 and the 2.0.10 release. The branch
-  already contains `85445e5` through earlier sync merge `ad01c47`;
+- **Main sync (checked 2026-12-28):** `origin/main` remains at `85445e5`,
+  which includes the merged community PR #210 and the 2.0.10 release. The
+  branch already contains `85445e5` through earlier sync merge `ad01c47`;
   `git merge-base HEAD origin/main` is `85445e5` and a trial merge with
-  `origin/main` is clean, so no new sync commit was needed. Earlier PAN and docs
-  commits remain on the branch.
-- **Open pull requests from this agent:** none. The only open repository PR
-  checked on 2026-12-27 is #206 (Dependabot); no agent-generated implementation
-  PR is open.
-- **Weekly PR allocation:** used by merged PR #208 in the week of 2026-12-21.
-  No PR was opened on 2026-12-27. Submit one consolidated pull request on or
-  after 2026-12-28; its title, body, file list, changeset summary and keep-both
-  steps are prepared in `docs/pattern-research/missing-identifiers.md` and
-  summarized below. This branch holds the next consolidated contribution.
+  `origin/main` is clean, so no new sync commit was needed. PR #215 targets
+  `main` at `85445e5`. Earlier PAN and docs commits remain on the branch.
+- **Open pull requests from this agent:**
+  [#215](https://github.com/sam247/openredaction/pull/215) (**Harden Europe
+  and India identifier validation**) opened non-draft on 2026-12-28 against
+  `main` at `85445e5` from this branch at `c5fecd0` (plus a docs-only Session 8
+  commit). Open PRs checked 2026-12-28: 4 total — #215 (this agent), #214
+  (testing agent), and #213/#206 (Dependabot). Open agent PRs: 2 of the shared
+  maximum of 3.
+- **Weekly PR allocation:** PR #215 uses the week of 2026-12-28 allocation
+  (PR #208 used the week of 2026-12-21). No PR was opened on 2026-12-27. The
+  consolidated PR title, body, 28-file list, five changesets, keep-both steps
+  and waiting maintainer decisions are in
+  `docs/pattern-research/missing-identifiers.md`; PR #215 waits on maintainer
+  review and merge. Do not open another PR or issue while it is open.
 - **Maintainer and release owner:** Claude (`@sam247`). This agent does not
   approve, merge or release changes.
 - **Handover location:** `docs/agent-handover/openredaction-pattern-coverage.md`
@@ -196,19 +207,29 @@ request:
 
 ## Pending contributions and current work
 
-- **No PR is open for the 2026-12-22 through 2026-12-27 batches.** Keep the
-  validated code changes on this branch and open one consolidated pull request
-  on or after 2026-12-28, including only validated changes. PR #208 used the
-  week of 2026-12-21 allocation. The only open repository PR checked on
-  2026-12-27 is #206 (Dependabot). No PR was opened on 2026-12-27.
-- **Consolidated PR ready for 2026-12-28:** title **Harden Europe and India
-  identifier validation**; 28 files relative to `85445e5`; five patch
-  changesets for `@openredaction/core` (one patch release when merged). The PR
-  body, file list, changeset summary, keep-both resolution steps and waiting
-  maintainer decisions are prepared in
-  `docs/pattern-research/missing-identifiers.md`. Open only after rechecking
-  `origin/main` and the testing branch head; do not merge, publish, tag or bump
-  versions.
+- **Consolidated PR #215 is open (2026-12-28) for the 2026-12-22 through
+  2026-12-27 batches.** It is non-draft against `main` (`85445e5`) from this
+  branch (`c5fecd0` code head), with 28 files and five patch changesets. The
+  body, file list, changeset summary, keep-both steps and waiting maintainer
+  decisions are in `docs/pattern-research/missing-identifiers.md`. PR #215
+  waits on maintainer review and merge; do not open another PR or merge.
+- **Session 8 checks and PR status (2026-12-28):** local checks on code head
+  `c5fecd0`: focused tests 175 passed (Hungarian 83, Russian 92) under 256 MiB
+  heap and 30 s timeout; full core suite 49 files, 3,406 passed plus 35
+  expected failures; `tsc`, core Biome lint (166 files), core build (74 files;
+  both attw checks reported no problems) and `git diff --check` passed. Trial
+  merge with testing branch head `dcb818f` (code head `4156083`; docs-only
+  commits `28f287c`, `dcb818f`) conflicts only in `index.ts` and
+  `international.ts`; `validators/index.ts` auto-merges 53 exported functions.
+  GitHub Actions CI on `c5fecd0`: Lint, Build, Consumer smoke and Test Node
+  20/22/24 passed; Test Node 26 failed only on existing wall-clock timing
+  assertions in `tests/redaction-resource-limits.test.ts` (SPANISH_DNI,
+  ITALIAN_FISCAL_CODE, INDIAN_ABHA; known timing flake, thresholds unchanged).
+  CodeQL Analyze passed. Third-party checks (not GitHub Actions): Vercel
+  Preview Comments success; legacy Vercel commit status failure (preview
+  deployment). PR `mergeable: true`, `mergeable_state: unstable` on `c5fecd0`.
+  The Session 8 docs commit after `c5fecd0` triggers fresh CI/CodeQL on the
+  final PR head.
 - **Region coordination (confirmed 2026-12-22; updated 2026-12-27):** this
   workspace owns India and Europe. The 10:00 Testing & Research Agent owns
   Latin America and the Africa, Middle East, Asia-Pacific and Central Asia work
@@ -220,7 +241,8 @@ request:
   approval. Do not duplicate that work or change overlap logic. Any new
   performance check must use the same bounded method (256 MiB heap, 30 s
   timeout) and report relative scaling. Session 7 changed no overlap logic.
-- **Testing branch overlap (checked 2026-12-27):** the Testing & Research
+- **Testing branch overlap (checked 2026-12-27; trial merge repeated
+  2026-12-28):** the Testing & Research
   Agent finished Session 7 at 10:33 on branch
   `freebuff/574e07ce6dcae9ff480512fc` at `4156083` (`7ec3658` adds
   `KAZAKHSTAN_IIN` with a 23-test Central Asia suite and new shared validator;
@@ -279,6 +301,18 @@ request:
   implementation.
 
 ## Pages and records changed
+
+Session 8 PR-opening records commit (2026-12-28; docs only; hash not
+self-referential):
+
+- Opened PR #215 (**Harden Europe and India identifier validation**) on
+  `main` at `85445e5` from this branch at `c5fecd0`; non-draft, 28 files.
+- Updated `docs/pattern-research/missing-identifiers.md` with Session 8 heads,
+  trial merge on `dcb818f`, PR #215 state/body, keep-both steps and AI-assisted
+  section; updated `docs/pattern-research/README.md` sequencing,
+  `docs/pattern-research/session-log.md` Session 8 entry and this handover.
+- No code, test, changeset, workflow, release, version or testing-agent file
+  changed in Session 8.
 
 Session 7 implementation batch commit (2026-12-27; code, tests, changeset,
 registers and handover in one commit; hash not self-referential):
@@ -697,11 +731,11 @@ pull request:
   files; both attw checks reported no problems) and `git diff --check` passed.
   Coverage generator wrote 582 unique patterns (16 reviewed, 16 metadata
   entries, 116 named in tests).
-- **Consolidated PR preparation (not opened):** title, body, 28-file list
-  relative to `85445e5`, five patch changesets, keep-both steps and waiting
-  maintainer decisions are in `missing-identifiers.md` and summarized in
-  Pending contributions below. No PR opened on 2026-12-27; due on or after
-  2026-12-28.
+- **Consolidated PR #215 opened 2026-12-28:** title **Harden Europe and India
+  identifier validation**, 28-file list relative to `85445e5`, five patch
+  changesets, keep-both steps and waiting maintainer decisions are in
+  `missing-identifiers.md` and summarized in Pending contributions above. The
+  Session 8 docs commit records PR #215 and the checks above.
 - **Records updated in the same commit:** coverage metadata, regenerated
   coverage register, missing-identifier register, validator designs, README,
   session log and this handover.
@@ -1073,22 +1107,32 @@ tests.
   (shared helper or sequential resource tests) is left for future maintenance
   because it spans older tests and needs coordination with the Testing &
   Research Agent; no assertion was weakened and no new test helper was added.
-- No PR CI checks have run for the 2026-12-22 through 2026-12-27 batches
-  (including the 2026-12-26 research commit and the 2026-12-27 Session 7
-  batch) because no PR is open before 2026-12-28. The branch is pushed for
-  storage; local checks above are the only checks on the pushed commits.
+- PR CI and CodeQL have now run on PR #215 code head `c5fecd0` (2026-12-28).
+  GitHub Actions: Lint, Build, Consumer smoke and Test (Node 20, 22, 24)
+  passed; Test (Node 26) failed only on existing wall-clock timing assertions
+  in `tests/redaction-resource-limits.test.ts` (SPANISH_DNI,
+  ITALIAN_FISCAL_CODE, INDIAN_ABHA; known timing flake, thresholds unchanged).
+  CodeQL Analyze passed. Third-party Vercel: Preview Comments success; legacy
+  Vercel commit status failure (preview deployment as
+  `sam-pettifords-projects/openredaction`). PR `mergeable: true`,
+  `mergeable_state: unstable` on `c5fecd0`. The Session 8 docs commit changes
+  the PR head and triggers fresh CI/CodeQL; recheck the final head on PR #215.
+  No merged-state test execution of both branches was run locally in Session
+  8; the testing agent's PR #214 body records its own scratch integration
+  check with this branch at `c5fecd0` (merge `4d9b3ee`; keep-both resolution).
 - No relative-scaling or memory profile across all presets or all detectors was
   run. The all-detector overlap issue belongs to the Testing & Research Agent
   and waits on maintainer approval; it was not duplicated.
-- The branch is synced to `main` at `85445e5` (ancestor checked 2026-12-27);
-  `main` may move before the PR opens. Trial merge with the testing branch at
-  `4156083` was checked textually with `merge-tree` after the Session 7 code
-  change (conflicts only in `index.ts` and `international.ts`;
-  `validators/index.ts` auto-merges 53 exported functions: 52 `validate*`
-  validators plus `isEmailShaped`), but no
-  merged-state test execution of both branches was run in this workspace. The
-  testing agent's scratch check at `2026-12-27` covered this branch at
-  `b368a3d`, before the Hungarian/Russian code.
+- The branch is synced to `main` at `85445e5` (ancestor checked 2026-12-28);
+  PR #215 targets `main` at `85445e5`. Trial merge with the testing branch
+  head `dcb818f` (code head `4156083`) was repeated on 2026-12-28
+  (`merge-tree` on `c5fecd0` + `dcb818f`; conflicts only in `index.ts` and
+  `international.ts`; `validators/index.ts` auto-merges 53 exported functions:
+  52 `validate*` validators plus `isEmailShaped`), but no merged-state test
+  execution of both branches was run in this workspace. The testing agent's
+  scratch check at `2026-12-27` covered this branch at `b368a3d`, before the
+  Hungarian/Russian code; its Session 8 scratch check with `c5fecd0` is
+  recorded in PR #214.
 - Repository environment settings (the `npm-publish` required reviewer,
   `main`-only deployment restriction and branch protection) cannot be read from
   this workspace and were not changed.
@@ -1104,11 +1148,14 @@ official-source positions sharpened below. The 2026-12-27 implementation kept
 the recorded design choices and documented limitations; it did not resolve the
 open questions.
 
-- **No routine PR before 2026-12-28.** PR #208 used the week of 2026-12-21
-  allocation; submit one consolidated PR on or after 2026-12-28 with maintainer
-  review and merge by `@sam247`. The PR draft is prepared (title, body, file
-  list, changeset summary and keep-both steps in
-  `missing-identifiers.md`) but was not opened on 2026-12-27.
+- **PR #215 opened 2026-12-28.** PR #215 is open and non-draft and waits on
+  maintainer review and merge by `@sam247`. PR #214 (testing agent) is also
+  open; open agent PRs are 2 of the shared maximum of 3. After the first PR
+  merges, the second agent merges `origin/main` with a normal merge commit,
+  keeps both sides in `index.ts` and `international.ts`, reruns both focused
+  test sets, the core suite and root checks, and pushes to the same PR before
+  requesting merge. No other PR or issue should open while #214 and #215 are
+  open.
 - Maintainer decision needed on whether PAN detection should stay
   case-insensitive (current implementation detects lowercase text) or match only
   official uppercase PAN spellings.
