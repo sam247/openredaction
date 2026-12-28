@@ -22,7 +22,7 @@
     },
     "packages/cli": {
       "name": "@openredaction/cli",
-      "version": "2.0.5",
+      "version": "2.0.10",
       "bin": {
         "openredaction": "./dist/index.cli.cjs",
         "openredaction-test-pattern": "./dist/test-pattern.cjs",
@@ -37,7 +37,7 @@
     },
     "packages/compat": {
       "name": "openredaction",
-      "version": "2.0.5",
+      "version": "2.0.10",
       "dependencies": {
         "@openredaction/core": "workspace:*",
         "@openredaction/express": "workspace:*",
@@ -66,11 +66,11 @@
     },
     "packages/core": {
       "name": "@openredaction/core",
-      "version": "2.0.5",
+      "version": "2.0.10",
       "devDependencies": {
         "@types/node": "^26.6.11",
         "@types/pdf-parse": "^1.1.5",
-        "compromise": "^14.21.0",
+        "compromise": "^14.22.0",
         "ibantools": "^4.5.4",
         "mammoth": "^1.13.1",
         "mitata": "latest",
@@ -97,7 +97,7 @@
     },
     "packages/elysia": {
       "name": "@openredaction/elysia",
-      "version": "2.0.5",
+      "version": "2.0.10",
       "dependencies": {
         "@openredaction/core": "workspace:*",
       },
@@ -107,13 +107,13 @@
         "elysia": "^1.4.29",
       },
       "peerDependencies": {
-        "@openredaction/core": "^2.0.5",
+        "@openredaction/core": "^2.0.10",
         "elysia": "^1.0.0",
       },
     },
     "packages/express": {
       "name": "@openredaction/express",
-      "version": "2.0.5",
+      "version": "2.0.10",
       "dependencies": {
         "@openredaction/core": "workspace:*",
       },
@@ -129,7 +129,7 @@
     },
     "packages/hono": {
       "name": "@openredaction/hono",
-      "version": "2.0.5",
+      "version": "2.0.10",
       "dependencies": {
         "@openredaction/core": "workspace:*",
       },
@@ -139,13 +139,13 @@
         "hono": "^4.12.27",
       },
       "peerDependencies": {
-        "@openredaction/core": "^2.0.5",
+        "@openredaction/core": "^2.0.10",
         "hono": "^4.0.0",
       },
     },
     "packages/react": {
       "name": "@openredaction/react",
-      "version": "2.0.5",
+      "version": "2.0.10",
       "dependencies": {
         "@openredaction/core": "workspace:*",
       },
@@ -165,7 +165,7 @@
     },
     "packages/server": {
       "name": "@openredaction/server",
-      "version": "2.0.5",
+      "version": "2.0.10",
       "dependencies": {
         "@openredaction/core": "workspace:*",
       },
@@ -561,7 +561,7 @@
 
     "codepage": ["codepage@1.15.0", "", {}, "sha512-3g6NUTPd/YtuuGrhMnOMRjFc+LJw/bnMp3+0r/Wcz3IXUuCosKRJvMphm5+Q+bvTVGcJJuRvVLuYba+WojaFaA=="],
 
-    "compromise": ["compromise@14.21.0", "", { "dependencies": { "efrt": "2.9.0", "suffix-thumb": "6.1.0" }, "bin": { "compromise": "./bin/compromise.js" } }, "sha512-b33R1jm4wbJ2I/PmhrMmQkmYs9T5pcQ/KwbwPHt63Q4FN4n7F+otgarsHV9NSV0ijuaw0RHHg/MyK+E4sFpSzg=="],
+    "compromise": ["compromise@14.22.0", "", { "dependencies": { "efrt": "2.9.1", "suffix-thumb": "6.1.0" }, "bin": { "compromise": "./bin/compromise.js" } }, "sha512-L9G26DAMPczOIpjObWAjRzJCd3BHC1Hmqo7gvrIgZ7HvcO5kbdP+zi0gbzJdDA29D8SKaPlHyr/ufHAAs9q+Qw=="],
 
     "content-disposition": ["content-disposition@1.1.0", "", {}, "sha512-5jRCH9Z/+DRP7rkvY83B+yGIGX96OYdJmzngqnw2SBSxqCFPd0w2km3s5iawpGX8krnwSGmF0FW5Nhr0Hfai3g=="],
 
@@ -611,7 +611,7 @@
 
     "ee-first": ["ee-first@1.1.1", "", {}, "sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow=="],
 
-    "efrt": ["efrt@2.9.0", "", {}, "sha512-ZMAvlcu4AfmtJ4K/0hs0uofVUZPSeLG/w4yOyZawQLl9YEy8iDKIxIIPsUAlS907clC7bgD17e73vi5unwNE/g=="],
+    "efrt": ["efrt@2.9.1", "", {}, "sha512-ncDcRJbkW+v9v1aDunbnZbMzSNpZQrjTK56d9Kp+OJKKMT/b0vKcQqVweiXPOKkc2V9yzk04fZbRzhWoJJwa/g=="],
 
     "electron-to-chromium": ["electron-to-chromium@1.5.412", "", {}, "sha512-z4rMe3esBzlzovKHj4gxJnsCGZRK5l4baUvm+gCGJBPE+gsyUMKsuU9tnEUtI1dOebXz1ytAPGjvXhmQ7rIPwA=="],
 
