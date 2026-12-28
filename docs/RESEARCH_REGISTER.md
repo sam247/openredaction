@@ -2387,7 +2387,8 @@ workflow change.
   design docs under `docs/pattern-research/` plus
   `docs/agent-handover/openredaction-pattern-coverage.md`;
   `packages/core/src/index.ts` (+2), `packages/core/src/validators/index.ts`
-  (+114), `packages/core/src/patterns/international/eastern-europe.ts` (+56);
+  (+114), `packages/core/src/patterns/international/eastern-europe.ts`
+  (+45/-11; 56 lines changed);
   new tests `hungarian-tax-id-pattern.test.ts` and
   `russian-snils-pattern.test.ts`). No pattern agent PR was open at the
   Session 8 PR check.
@@ -2444,8 +2445,14 @@ workflow change.
   update-pull-request tool at 10:09 UTC and verified the live PR body
   (`noreply@freebuff.com` present, typo absent, AI-assisted section present).
 - No merge, push to main, publish, tag, version bump or workflow change. No
-  pattern agent file changed. PR reported `mergeable: true`,
-  `mergeable_state: blocked` (review required; no approval requested).
+  pattern agent file changed.
+- Live PR metadata after opening: `mergeable: true`, `mergeable_state:
+  unstable`. The unstable state comes from the third-party Vercel commit
+  status `failure` ("Deployment was blocked"; the same Vercel status appears
+  on merged PR #207 head `0f675aa`), not from GitHub Actions. There are 0
+  human reviews and 0 review comments; two bot issue comments exist: Vercel
+  preview comment and an automated Codex pull-request review on `4156083`
+  (completed, `has_any_findings: false`). No approval was requested.
 
 ### Checks on the PR head (`4156083`)
 
@@ -2523,7 +2530,26 @@ scripts/resource-baseline.mjs`. Exit 1 (three 1 MiB timeouts only).
   any future finding privately per `SECURITY.md`; keep it out of the PR,
   register and public text.
 - The Session 8 register/handover update is the PR follow-up commit (docs
-  only); no review comments existed at the time of writing.
+  only); no human reviews or review comments existed at the time of writing
+  (bot comments only: Vercel preview, and automated Codex review with no
+  findings).
+
+### Audit follow-up (2026-12-28)
+
+- Independent audit of the Session 8 work found no blocking functional,
+  security or merge issue. It checked the live PR #214 (title, body, 22 files,
+  five changesets, AI-assisted section), all check runs and workflow runs,
+  merge commit `4d9b3ee` and its keep-both resolution, the `/tmp/s8-*.log`
+  evidence, and the Session 8 register/handover edits.
+- Fixed in the audit-fix follow-up commit (docs only): corrected the pattern
+  agent `eastern-europe.ts` diff counts to `+45/-11` (56 lines changed);
+  recorded the live `mergeable_state: unstable` caused by the third-party
+  Vercel "Deployment was blocked" status separately from passing GitHub
+  Actions checks; recorded the automated Codex review on `4156083`
+  (completed, no findings) and bot comments.
+- Deferred suggestion (not changed): reduce repeated Session 8 facts across
+  summary sections to cross-references (full detail stays in this Session 8
+  section).
 
 ## Confirmed issues for future sessions
 

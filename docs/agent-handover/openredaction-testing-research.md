@@ -209,7 +209,8 @@ instructions**:
   `c5fecd0` (advanced from `b368a3d` by "feat(core): validate Hungarian tax ID
   and Russian SNILS (Session 7)", 13 files: one patch changeset, pattern
   research docs and coverage handover, `index.ts` (+2), `validators/index.ts`
-  (+114), `eastern-europe.ts` (+56), and two new tests; no PR open at the
+  (+114), `eastern-europe.ts` (+45/-11; 56 lines changed), and two new
+  tests; no PR open at the
   Session 8 PR check). Detached scratch worktree from `4156083` merged with
   `origin/main` (already up to date) and `c5fecd0` as `4d9b3ee`; keep-both
   resolution unchanged in the same two files (sorted union of validator export
@@ -239,6 +240,11 @@ instructions**:
 - PR #214 body updated through the connected GitHub tool at 10:09 UTC to the
   corrected final text (AI-assisted section added; co-author email typo
   fixed; Testing bullet refreshed for Session 8).
+- Audit-fix follow-up commit (docs only): corrected the pattern agent
+  `eastern-europe.ts` diff counts to `+45/-11` (56 lines changed), recorded
+  the live `mergeable_state: unstable` from the third-party Vercel "Deployment
+  was blocked" status separately from GitHub Actions success, recorded the
+  automated Codex review (no findings) and added the Session 8 audit note.
 
 ### Session 7 batch (commit adding this handover, 2026-12-27)
 
@@ -1028,6 +1034,17 @@ VM showed large run-level variance; no speedup is claimed.
   check runs (Lint, Build, Test Node 20/22/24/26, Consumer smoke, Analyze,
   CodeQL, Vercel Preview Comments) completed success. Thresholds and coverage
   unchanged.
+- Independent audit of Session 8 completed on 2026-12-28: no blocking
+  functional, security or merge issue. It verified live PR #214 (title, body,
+  22 files, five changesets, AI-assisted section, corrected email), workflow
+  runs and all check runs, scratch merge `4d9b3ee` and its keep-both
+  resolution, logs and the Session 8 register/handover edits. Fixed in the
+  audit-fix follow-up: `eastern-europe.ts` diff counts corrected to `+45/-11`
+  (56 changed lines), live `mergeable: true` / `mergeable_state: unstable`
+  recorded with the third-party Vercel "Deployment was blocked" status
+  separated from passing GitHub Actions, and the automated Codex review
+  (completed, no findings) noted. Deferred: reduce repeated facts across
+  summary sections.
 - Session 7 commit adding this handover: targeted `tests/central-asia-patterns.test.ts`
   (23), `tests/validators.test.ts` (101) and `tests/asia-pacific-patterns.test.ts`
   (226) — 350 passed; full core suite 41 files, 2,798 passed, 35 expected fail
