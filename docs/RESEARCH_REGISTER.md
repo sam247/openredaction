@@ -4,7 +4,7 @@ Persistent log for the Testing and Research Agent working on openredaction.
 It records inspected architecture, assignments, reproducible findings, tests,
 proposed fixes, and next priorities. Update it at the end of each session.
 
-- **Last updated:** 2026-12-27 (Session 7; base main `85445e5`,
+- **Last updated:** 2026-12-28 (Session 8; base main `85445e5`,
   `@openredaction/core` 2.0.10)
 - **Agent:** OpenRedaction Testing and Research Agent (Freebuff; daily,
   10:00 UK time).
@@ -12,8 +12,8 @@ proposed fixes, and next priorities. Update it at the end of each session.
 - **Handover record:**
   [docs/agent-handover/openredaction-testing-research.md](agent-handover/openredaction-testing-research.md)
 - **Base commit inspected:** `85445e5` (main, `@openredaction/core` 2.0.10;
-  branch synced by merge `0e5b960`; main unchanged in Sessions 4-7;
-  pattern agent branch inspected at `b368a3d` in Session 7)
+  branch synced by merge `0e5b960`; main unchanged in Sessions 4-8;
+  pattern agent branch inspected at `c5fecd0` in Session 8)
 - **Rules:** synthetic data only; no real personal data; security issues go
   through [SECURITY.md](../SECURITY.md), not public issues or PRs. Do not
   store private information, credentials, or unpublished security details
@@ -43,7 +43,9 @@ proposed fixes, and next priorities. Update it at the end of each session.
   expected fail when the wall-clock timing checks pass; 26 tests added since
   Session 6 — a 23-test Central Asia suite and 3 validator tests;
   `redaction-resource-limits.test.ts` timing checks can fail on a loaded VM —
-  see known issue). False-positive baselines:
+  see known issue). Combined scratch tree with pattern agent `c5fecd0`
+  (Session 8): 52 files, 3,922 passed, 35 expected fail (3,957 total).
+  False-positive baselines:
   `technical-false-positives.test.ts` has 0 known lines;
   `everyday-messages-false-positives.test.ts` has 35 `it.fails` rows
   (34 DATE rows and 1 ZIP example, `en-113`) and counts NAME at 21 messages
@@ -67,11 +69,15 @@ proposed fixes, and next priorities. Update it at the end of each session.
 - **Open issues:** #75 (help wanted: improve/expand PII patterns; maintainer
   notes DATE and sentence-opening NAME false positives remain), #140
   (benchmark invitation; maintainer deferred).
-- **Open PRs:** at the start of Session 7 (2026-12-27), #206 (Dependabot
-  CodeQL action bump) is the only open PR; 0 agent-generated PRs are open;
-  limit is 3. PR #210 and release PR #212 merged in Session 3 (see below). The
-  weekly allocation was used by merged PR #207; the consolidated PR is due
-  2026-12-28 and was not opened in Session 7.
+- **Open PRs:** at the start of Session 8 (2026-12-28), #206 (Dependabot
+  CodeQL action bump) and #213 (Dependabot `compromise` bump in
+  `packages/core`) are open; 0 agent-generated PRs are open; limit is 3.
+  PR #210 and release PR #212 merged in Session 3 (see below). The weekly
+  allocation was used by merged PR #207 (week of 2026-12-21). The Session 7
+  consolidated PR was due 2026-12-28 and was not opened in Session 7; it was
+  opened as PR #214 during Session 8 (see the Session 8 section). The pattern
+  agent's consolidated PR was expected on 2026-12-28 from `c5fecd0`; it was
+  not open at the Session 8 PR check (open PRs were #214, #213 and #206).
 - **Historical fixes reviewed:** #168/#167 (email/IBAN false positives), #177
   → #184 (credit card decimals/IBAN overlap), #188 (technical strings baseline
   87 → 0), #190/#198 (everyday messages, sentence context), #29 (NAME `#`
@@ -83,7 +89,7 @@ proposed fixes, and next priorities. Update it at the end of each session.
   `SECURITY.md` (commit `c2ee70c`) adds private vulnerability reporting; issue
   #155 asked where to report. No public CVE was found.
 
-## Merge and release status (2026-12-27)
+## Merge and release status (2026-12-28)
 
 - PR #207 was merged by the maintainer on 2026-12-21 at 14:15:49 UTC; merge
   commit `61f8f59`, head `0f675aa`. PR #208 (pattern agent) was merged on
@@ -155,9 +161,20 @@ proposed fixes, and next priorities. Update it at the end of each session.
   retry 50 files passed (3,747 passed, 35 expected fail); combined isolated
   timing file failed one ratio on its first run and passed 31/31 on two
   reruns. No merged tree pushed; no PR opened; scratch worktree removed.
-- Open agent-generated PRs: 0. The weekly PR allocation was used by merged PR
-  #207; the consolidated PR is due 2026-12-28.
-
+- **Session 8 (2026-12-28):** main unchanged at `85445e5` (`@openredaction/core`
+  2.0.10); branch head before the Session 8 docs commit `4156083`. Pattern
+  agent branch advanced from `b368a3d` to `c5fecd0` ("feat(core): validate
+  Hungarian tax ID and Russian SNILS (Session 7)", 13 files); unmerged and no
+  open PR at the Session 8 PR check. `git merge-tree --write-tree HEAD
+  origin/main` exit 0; conflicts with `c5fecd0` remain only in
+  `packages/core/src/index.ts` and `packages/core/src/patterns/international.ts`.
+  Scratch integration merge `4d9b3ee` passed lint (169 files), typecheck,
+  build (attw OK) and the full core suite twice (52 files, 3,922 passed, 35
+  expected fail); isolated timing file 31/31 three times. Consolidated PR #214
+  opened: https://github.com/sam247/openredaction/pull/214 (22 files, five
+  patch changesets, AI-assisted section; details in the Session 8 section).
+- Open agent-generated PRs: 1 (PR #214, this agent). The weekly PR allocation
+  for the week of 2026-12-28 is used by PR #214.
 
 ## Release workflow safety check (before first PR)
 
@@ -243,10 +260,11 @@ improve performance.
 | Session 4 Asia-Pacific batch | Committed on branch 2026-12-24 (initial commit `514ce5a` plus audit-fix follow-up); no PR before 28 Dec | Japan My Number official check digit, new Japan Corporate Number (13 digits), NZ IRD modulus-11 with 2026 range and leading zero, Indonesia NIK province/date/offset validation, 100-test Asia-Pacific suite, 12 validator tests, boundary hardening, baseline extension, register and handover |
 | Session 5 Asia-Pacific remainder | Committed on branch 2026-12-25 (initial commit `6b8e144` plus audit-fix follow-up); no PR before 28 Dec | Thailand MOD 11 validation and grouping, Malaysia MyKad date and official JPN place-of-birth validation (no published check digit), South Korea RRN date/sex-century validation with the retired check digit removed, 206-test Asia-Pacific suite, 7 validator tests, baseline extension, register and handover |
 | Session 6 Middle East context and Australian Medicare batch | Committed on branch 2026-12-26 (initial commit `b0f8311` plus audit-fix follow-up); no PR before 28 Dec | Middle East context hardening (generic "national ID" removed; Oman/Qatar/Saudi tokens fixed), Australian Medicare ADHA validation and context, 167-test Middle East suite, 226-test Asia-Pacific suite, baseline extended to 28 detectors, register and handover |
-| Session 7 Kazakhstan IIN validation and PR preparation | Committed on branch 2026-12-27 (this commit); no PR opened (due 2026-12-28) | Official two-cycle IIN check digit, obsolete birth-date check removed, official IIN/ИИН/ЖСН labels with boundary guards, 23-test Central Asia suite, 3 validator tests, baseline extended to 29 detectors, consolidated PR title/body prepared, register and handover |
-| Handover record | Updated in Session 2-7 batch commits (2026-12-22 to 2026-12-27) | `docs/agent-handover/openredaction-testing-research.md` |
-| New routine pull request this week | On hold until 2026-12-28 | Weekly allocation used by merged PR #207; one consolidated PR (Africa + Middle East + Asia-Pacific + Central Asia, Sessions 2-7) prepared for 2026-12-28; not opened in Session 7 |
-| Resource consumption and complexity baseline | Completed Sessions 2-7 | `scripts/resource-baseline.mjs`; Session 7 adds the Kazakhstan IIN detector (29 regional detectors total); 1 MiB timeouts for all presets remain (see Session 7 baseline table for the final run) |
+| Session 7 Kazakhstan IIN validation and PR preparation | Committed on branch 2026-12-27 (`7ec3658` plus audit-fix follow-up `4156083`); no PR opened in Session 7 (due 2026-12-28) | Official two-cycle IIN check digit, obsolete birth-date check removed, official IIN/ИИН/ЖСН labels with boundary guards, 23-test Central Asia suite, 3 validator tests, baseline extended to 29 detectors, consolidated PR title/body prepared, register and handover |
+| Session 8 consolidated PR | Opened 2026-12-28 as PR #214 (code head `4156083`; docs follow-up commit updates these records) | Rechecked main `85445e5` and pattern agent `c5fecd0`; scratch integration merge `4d9b3ee` passed lint/build/typecheck and the full suite twice (52 files, 3,922 passed, 35 expected fail); PR #214 has 22 files and five patch changesets, AI-assisted section; PR-head checks, CI and CodeQL passed; open for maintainer review |
+| Handover record | Updated in Session 2-8 batch commits (2026-12-22 to 2026-12-28) | `docs/agent-handover/openredaction-testing-research.md` |
+| New routine pull request this week | PR #214 opened 2026-12-28 | Weekly allocation for the week of 2026-12-28: one consolidated PR (Africa + Middle East + Asia-Pacific + Central Asia, Sessions 2-7), 22 files, five patch changesets; no second routine PR while it is open |
+| Resource consumption and complexity baseline | Completed Sessions 2-8 | `scripts/resource-baseline.mjs`; 29 regional detectors total; 1 MiB timeouts for all presets remain (Session 8 PR-head run in the Session 8 section; all 29 detectors 500/500) |
 
 ## Session 1 — Latin American check digits and classification (2026-12-21)
 
@@ -2337,8 +2355,181 @@ Exit 1 (three 1 MiB timeouts only).
   < 10), then passed 31/31 twice (load average up to 1.62).
 - Thresholds, assertions and coverage remain unchanged (decision 7 open).
 
+## Session 8 — Consolidated PR #214 opened, CI/CodeQL watch (2026-12-28)
+
+### Assignment
+
+Recheck `origin/main` and the pattern agent branch; open ONE consolidated PR
+against main on this branch (prepared title/body, 22 files, five patch
+changesets for `@openredaction/core`, AI-assisted marking); run focused tests,
+the full core suite and checks on the PR head; watch CI and CodeQL; keep
+decisions 1-7 visible; update register and handover in the same commit as PR
+follow-up work; report separately to the maintainer any exploitable
+vulnerability (none found). No merge, main push, publish, tag, version bump or
+workflow change.
+
+### Status at session start
+
+- `main` `85445e5` (`@openredaction/core` 2.0.10); branch
+  `freebuff/574e07ce6dcae9ff480512fc` at `4156083`; pattern agent branch
+  `freebuff/f90b48172fe920147d697392` at `b368a3d`.
+- Open PRs: #206 and #213 (both Dependabot); open agent PRs: 0; limit 3.
+  The pattern agent's single consolidated PR from `c5fecd0` was expected on
+  2026-12-28.
+
+### Remote recheck
+
+- `origin/main` unchanged at `85445e5`: `git merge-tree --write-tree HEAD
+  origin/main` exit 0 (no conflict).
+- Pattern agent branch moved from `b368a3d` to `c5fecd0` by one commit,
+  "feat(core): validate Hungarian tax ID and Russian SNILS (Session 7)"
+  (13 files: `.changeset/europe-hungary-russia-validators.md`; coverage and
+  design docs under `docs/pattern-research/` plus
+  `docs/agent-handover/openredaction-pattern-coverage.md`;
+  `packages/core/src/index.ts` (+2), `packages/core/src/validators/index.ts`
+  (+114), `packages/core/src/patterns/international/eastern-europe.ts` (+56);
+  new tests `hungarian-tax-id-pattern.test.ts` and
+  `russian-snils-pattern.test.ts`). No pattern agent PR was open at the
+  Session 8 PR check.
+- `git merge-tree --write-tree HEAD c5fecd0` conflicts remain only in
+  `packages/core/src/index.ts` (validator export list) and
+  `packages/core/src/patterns/international.ts` (validator imports; India
+  block beside the Australian Medicare block); `validators/index.ts` and the
+  pattern list auto-merge.
+
+### Scratch integration check (Session 8)
+
+- Detached scratch worktree `/tmp/or-integration-s8` from `4156083`;
+  `git merge --no-edit origin-main/main` -> "Already up to date."; merge with
+  `origin-pattern/s8` (`c5fecd0`) conflicted only in the two shared files.
+- Keep-both resolution unchanged: sorted union of both validator export lists
+  (now including Hungarian tax ID and Russian SNILS) and both validator import
+  lists; pattern agent's India block kept; its duplicate old "Australian
+  Medicare Number" comment dropped; updated Australian Medicare comment and
+  block kept; `/**` markers restored. `validators/index.ts` and the pattern
+  list auto-merged. Merge commit in scratch: `4d9b3ee` (not pushed).
+- `bun install --frozen-lockfile` (832 packages); core `bun run lint` -> 169
+  files, no fixes; `bun run build` -> build complete, both attw checks "No
+  problems found"; `bun run typecheck` -> exit 0.
+- Full core suite run 1 (load average 0.24): 52 files passed, 3,922 passed, 35
+  expected fail (3,957 total), 11.57 s. Run 2 (load average 1.00): 52 files
+  passed, 3,922 passed, 35 expected fail, 12.03 s. No timing failure.
+- Isolated `tests/redaction-resource-limits.test.ts`: 31/31 passed on three
+  consecutive runs. No assertion, threshold or coverage changed (decision 7
+  open). The pattern agent's files were not edited.
+- The scratch worktree was removed after the checks.
+
+### Pull request #214 (opened 2026-12-28)
+
+- Number and link: #214, https://github.com/sam247/openredaction/pull/214.
+  Opened 2026-12-28 10:06 UTC via `cloud_git` (`created: true`), not draft,
+  state open, left for maintainer review. Base `main` `85445e5`; code head
+  `4156083`; 13 commits; 22 files (+7,213/-570); five patch changesets for
+  `@openredaction/core`.
+- Title (exact): **Harden Africa, Middle East, Asia-Pacific and Central Asia
+  identifier validation**
+- Body: the Session 7 draft with two changes: (1) Testing bullet updated to
+  "Code head `4156083`: focused suites ... 600 passed; core suite 41 files,
+  2,798 passed, 35 expected fail; lint (158 files), typecheck, build and both
+  attw checks passed" and a bullet for the Session 8 recheck with `c5fecd0`;
+  (2) AI-assisted section added:
+  `## AI-assisted contribution` ("This contribution is AI-assisted: prepared
+  and validated with Freebuff (AI coding agent) and an internal review pass.
+  All checks listed above were run locally. Maintainer review, merging,
+  versioning, and publishing remain with the maintainer.") with
+  "🤖 Generated with Freebuff" and "Co-Authored-By: Freebuff
+  <noreply@freebuff.com>", following PR #207.
+- The first body sent at opening had a typo in the co-author email
+  (`freffbuff`); re-sent the corrected full body through the connected GitHub
+  update-pull-request tool at 10:09 UTC and verified the live PR body
+  (`noreply@freebuff.com` present, typo absent, AI-assisted section present).
+- No merge, push to main, publish, tag, version bump or workflow change. No
+  pattern agent file changed. PR reported `mergeable: true`,
+  `mergeable_state: blocked` (review required; no approval requested).
+
+### Checks on the PR head (`4156083`)
+
+The workspace dependencies were restored after the environment restore with
+`bun install --frozen-lockfile` (832 packages); the initial attempt failed with
+exit 127 because `node_modules` was absent, then all checks passed:
+
+- Focused suites `tests/africa-patterns.test.ts`,
+  `tests/middle-east-patterns.test.ts`, `tests/asia-pacific-patterns.test.ts`,
+  `tests/central-asia-patterns.test.ts`, `tests/validators.test.ts`: 5 files,
+  600 passed.
+- Full core suite: 41 files, 2,798 passed, 35 expected fail (2,833 total),
+  6.48 s, exit 0; no timing failure on this run.
+- Core `bun run lint` -> 158 files checked, no fixes, exit 0; `bun run build`
+  -> build complete, both attw checks "No problems found", exit 0;
+  `bun run typecheck` -> exit 0.
+- No timing flake occurred in Session 8 on the PR head or combined tree;
+  previous evidence remains recorded above and decision 7 stays open.
+
+### CI and CodeQL (on code head `4156083`)
+
+- Workflow runs triggered by the PR: **CI** run `52272448516` completed
+  `success`; **CodeQL** run `52272448776` completed `success`.
+- Check runs all completed `success`: Lint, Build, Test (Node 20), Test
+  (Node 22), Test (Node 24), Test (Node 26), Consumer smoke (pack
+  + npm/pnpm/yarn), Analyze, CodeQL, Vercel Preview Comments.
+- Note: one `cloud_git` response briefly reported `checks: "failed"` while the
+  jobs were finishing; the check-runs API and workflow-run API confirmed every
+  job and both workflows completed `success`.
+- A docs-only follow-up commit (this register and handover update) moves the
+  PR head; it changes no code, tests, changesets or workflows.
+
+### Bounded baseline (Session 8, PR head build)
+
+One run on the PR head build (`dist` from `4156083`), 2026-12-28 (Node
+v24.22.1, heap 256 MiB, 30,000 ms timeout per isolated case, median of 2-3
+runs). Reproduction: `(cd packages/core && bun run build) && node
+scripts/resource-baseline.mjs`. Exit 1 (three 1 MiB timeouts only).
+
+| preset | 16 KiB | 64 KiB | 256 KiB | 1 MiB | exponent |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| default | 66.90 ms | 577.64 ms | 2,661.32 ms | timeout at 30 s | incomplete (3/4) |
+| government | 55.11 ms | 163.65 ms | 1,922.33 ms | timeout at 30 s | incomplete (3/4) |
+| all | 157.51 ms | 652.86 ms | 6,604.49 ms | timeout at 30 s | incomplete (3/4) |
+
+- Detections: default 315 / 1,257 / 5,027; government 364 / 1,463 / 5,860;
+  all 627 / 2,511 / 10,049. Peak RSS at 256 KiB: default 111.0 MiB (79.5 at
+  16 KiB), government 150.6 MiB (77.8), all 137.9 MiB (85.4).
+- Slower than the Session 7 run at every completed size (default 16 KiB 66.90
+  vs 57.15 ms, 256 KiB 2,661.32 vs 1,860.87 ms) under shared-VM load variance;
+  all 256 KiB cases still complete and all 1 MiB cases time out, so no
+  exponent is available and scaling remains superlinear (Session 5 exponents
+  1.44/1.52). No remediation implemented (decision 5); no speedup claimed.
+- Detectors: all 29 returned 500/500. Medians: African 14.20-79.03 ms
+  (`SOUTH_AFRICA_ID` 79.03); Middle East 16.79-42.24 ms (`SAUDI_VAT_NUMBER`
+  42.24); Asia-Pacific 14.30-34.26 ms (`JAPANESE_CORPORATE_NUMBER` 34.26,
+  `AUSTRALIAN_MEDICARE` 30.46, `SOUTH_KOREAN_RRN` 14.30); Central Asian
+  `KAZAKHSTAN_IIN` 17.96 ms (35.92 ms/1k), 500 detections, 74.7 MiB. Peak RSS
+  71.7-75.3 MiB.
+- Adversarial (government, isolated): 1 MiB digit run 140.99 ms, 0; 2,500
+  near-miss pairs 57.78 ms, 0; 1 MiB letter run 56.52 ms, 0; Middle East
+  near-miss 1,250 repeats (271,250 bytes) 124.37 ms, 0; Asia-Pacific near-miss
+  1,000 repeats (233,000 bytes) 77.72 ms, 0; peak RSS 60.6-73.8 MiB.
+- Failure behaviour: oversized input blocked; error sanitized; redaction
+  removed the synthetic email. All true.
+
+### Decisions, security and follow-up
+
+- Maintainer decisions 1-7 remain open and visible in this register and the
+  handover. Decision 2 remains implemented in Session 6 pending confirmation;
+  decision 5 (scaling) not implemented; decision 7 (timing thresholds)
+  unchanged; Session 8 observed no timing failure.
+- No exploitable vulnerability was found in Session 8; no new regex, validator
+  or code change was made in Session 8. PR #214 CI and CodeQL passed. Report
+  any future finding privately per `SECURITY.md`; keep it out of the PR,
+  register and public text.
+- The Session 8 register/handover update is the PR follow-up commit (docs
+  only); no review comments existed at the time of writing.
+
 ## Confirmed issues for future sessions
 
+- **Status (2026-12-28):** the Session 2-7 fixes below are open for review in
+  PR #214 and are not merged. "pending weekly PR" notes describe their
+  pre-PR state.
 - **South Africa (fixed on Session 2 branch, pending weekly PR):** Luhn check
   digit and calendar date validation are enforced; `za`/`rsa` context uses
   word boundaries.
@@ -2480,7 +2671,7 @@ Exit 1 (three 1 MiB timeouts only).
   Malaysia / South Korea RRN (Session 5), Australian Medicare (Session 6) and
   Kazakhstan IIN (Session 7) are corrected. Remaining: Kuwait's comment still
   mentions a check digit that is not enforced. No README or site docs edits
-  were made in Sessions 2-7.
+  were made in Sessions 2-8.
 
 ## Outstanding maintainer decisions
 
@@ -2500,7 +2691,9 @@ Exit 1 (three 1 MiB timeouts only).
    defect, and confirm whether it belongs in the consolidated PR for the week
    of 2026-12-28 or a later batch. Session 7 baseline completed 16-256 KiB for
    all presets and timed out at 1 MiB for all presets; no remediation
-   implemented.
+   implemented. Session 8 PR-head baseline also completed 16-256 KiB for all
+   presets and timed out at 1 MiB for all presets (slower than Session 7 under
+   shared-VM load; no speedup claimed); no remediation implemented.
 6. Keep `JAPANESE_CORPORATE_NUMBER` (a public business identifier published
    freely by the National Tax Agency) in the opt-in international/government
    patterns, or exclude public business identifiers from PII detection?
@@ -2511,13 +2704,17 @@ Exit 1 (three 1 MiB timeouts only).
    combined timing file still passed 31/31 isolated after the post-audit run;
    Session 7: combined-tree isolated ratio 11.59 vs < 10 once, then 31/31
    twice, and the pattern agent's India UAN ratio 20.76 vs < 10 once, passed
-   isolated 3/3). Should the maintainer keep the current wall-clock thresholds,
+   isolated 3/3; Session 8: PR-head full suite clean, combined-tree full suite
+   clean twice, isolated timing file 31/31 three times, no timing failure
+   observed). Should the maintainer keep the current wall-clock thresholds,
    raise the per-pattern budget, or switch to process CPU time / a control
-   baseline? Thresholds and coverage were not changed in Sessions 6-7.
+   baseline? Thresholds and coverage were not changed in Sessions 6-8.
 
 ## Security findings
 
-- No confirmed exploitable vulnerability in Sessions 2-7. No public GitHub
+- No confirmed exploitable vulnerability in Sessions 2-8. PR #214 CI and
+  CodeQL checks passed on code head `4156083`; no code change or new security
+  finding in Session 8. No public GitHub
   security advisories were found in the Session 1 check. Session 3, Session 4,
   Session 5, Session 6 and Session 7 regexes are bounded literal/digit patterns
   (with fixed or short lookarounds for number boundaries) and the new
@@ -2541,18 +2738,18 @@ Exit 1 (three 1 MiB timeouts only).
 
 ## Next research priorities
 
-1. Weekly contribution (due 2026-12-28): open the consolidated PR for
-   Sessions 2-7 (Africa, Middle East, Asia-Pacific and Central Asia) using the
-   title and body recorded in the Session 7 section; five patch changesets for
-   `@openredaction/core`. Recheck `origin/main` and the pattern agent branch
-   heads first; if either moved, rerun the scratch integration check (Session 7
-   check used main `85445e5` and pattern agent `b368a3d`, merge `726ad05`, and
-   passed lint, typecheck, build and all non-timing tests). Do not open the PR
-   before 2026-12-28 and never push the merged tree or main.
+1. PR #214 (opened 2026-12-28,
+   https://github.com/sam247/openredaction/pull/214) is open for maintainer
+   review: monitor reviews, CI and CodeQL, and answer comments. Do not merge,
+   push to main, publish, tag or bump versions. Next session: recheck PR #214
+   state and checks; recheck `origin/main` and the pattern agent branch (their
+   consolidated PR from `c5fecd0` was not yet open at the Session 8 check) and
+   rerun the scratch integration check if either head moved. Keep the 22-file
+   scope and five patch changesets until review requests changes.
 2. Resource-scaling remediation: approve and implement the indexed overlap
    lookup, add regression coverage, and rerun the bounded baseline; target
    near-linear scaling and the `all` 1 MiB case under 30 seconds (Session 5
-   exponents 1.44 / 1.52; Session 6-7 runs incomplete with 1 MiB timeouts for
+   exponents 1.44 / 1.52; Session 6-8 runs incomplete with 1 MiB timeouts for
    all presets).
 3. Middle East follow-up: Kuwait Civil ID check-digit research; recheck whether
    official Saudi/UAE/Israel check-digit texts are published; official
@@ -2574,8 +2771,9 @@ Exit 1 (three 1 MiB timeouts only).
    characters, unusual whitespace, nested/overlapping entities, large inputs.
 7. Flaky timing tests: maintainer decision 7 on wall-clock thresholds in
    `tests/redaction-resource-limits.test.ts`; report the pattern agent's
-   India UAN wall-clock ratio check (observed once on the combined tree,
-   passed isolated 3/3) to the maintainer/pattern agent.
+   India UAN wall-clock ratio check (observed once on the combined tree in
+   Session 7, passed isolated 3/3; combined tree clean in Session 8) to the
+   maintainer/pattern agent.
 8. Docs accuracy: pattern counts, opt-in categories, validation limitations.
 
 ## Completed research areas
@@ -2692,3 +2890,14 @@ Exit 1 (three 1 MiB timeouts only).
   and full retry 50 files, 3,747 passed, 35 expected fail; timing-only
   failures once each in the India UAN ratio and the isolated combined timing
   file, both passed isolated/on retry).
+- Consolidated PR #214 opened and verified (Session 8, 2026-12-28): main
+  `85445e5` unchanged and pattern agent branch `c5fecd0` rechecked; scratch
+  integration merge `4d9b3ee` passed lint (169 files), typecheck, build and
+  the full suite twice (52 files, 3,922 passed, 35 expected fail) plus the
+  isolated timing file 31/31 three times; PR #214 opened with 22 files, five
+  patch changesets and the AI-assisted section; PR-head focused suites 600
+  passed, full suite 41 files, 2,798 passed, 35 expected fail, lint (158
+  files), build and typecheck passed; CI and CodeQL completed success; baseline
+  rerun on the PR head build (all 29 detectors 500/500, five adversarial cases
+  0 detections, three 1 MiB timeouts only); decisions 1-7 remain visible and
+  open; no exploitable vulnerability found.
