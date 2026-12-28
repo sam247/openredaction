@@ -209,7 +209,7 @@ const FAMILY_RULES: ReadonlyArray<readonly [RegExp, string]> = [
     "national-id",
   ],
   [
-    /(?:^|_)(?:TAX|VAT|ITIN|UTR|TIN|EIN|ABN|TFN|NPWP|STIR|INN|IRD|CUIT|CUIL|RUT|RUC|NIT|RFC|CNPJ|RIF|GST)(?:_|$)|KRA_PIN/,
+    /(?:^|_)(?:TAX|VAT|ITIN|UTR|TIN|EIN|ABN|TFN|NPWP|STIR|INN|IRD|CUIT|CUIL|RUT|RUC|NIT|RFC|CNPJ|RIF|GST|PAN)(?:_|$)|KRA_PIN/,
     "tax-id",
   ],
   [

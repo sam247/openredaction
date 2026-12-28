@@ -23,6 +23,7 @@ record is
 | [`coverage-register.md`](coverage-register.md) | Inventory of every runtime pattern in `allPatterns`: identifier, country/region, family, implementation, reference, validation/checksum, test coverage, limitations, status, last review, proposed improvements, issues/PRs. | Generated. Do not edit by hand. |
 | [`coverage-metadata.json`](coverage-metadata.json) | Researched metadata overlay keyed by pattern type. If maintainers adopt metadata on `PIIPattern` (issue #75 discussion), this overlay is the migration source. | Edit by hand, then regenerate the coverage register. |
 | [`missing-identifiers.md`](missing-identifiers.md) | Separate register of missing identifiers and the triage queue for existing-pattern improvements. | Edit by hand. |
+| [`validator-designs.md`](validator-designs.md) | Validator notes, confirmed rules, synthetic test plans, primary sources and open questions for implemented and design-only Europe and India identifiers. | Edit by hand. |
 | [`session-log.md`](session-log.md) | Dated record of daily assignments, sources, test results and the next assignment. | Append one section per session. |
 | [`agent-handover/openredaction-pattern-coverage.md`](../agent-handover/openredaction-pattern-coverage.md) | Shared weekly handover record for maintainers and the Testing & Research Agent: active branch, latest batch commit, records changed, evidence, validation gaps, approvals, factual questions, review-ready and held changes. | Update in normal work without unnecessary commits or CI runs. No private information, credentials or unpublished security details. |
 
@@ -109,11 +110,64 @@ requirement. Future research and tests must assess:
 - performance consistency across supported presets;
 - behaviour on large synthetic documents.
 
-Use bounded test processes with strict execution timeouts and memory limits.
-Report relative scaling rather than absolute times. Do not reduce detection
-accuracy or privacy protections for performance. The existing Aadhaar resource
-test is a bounded scan of 1,000 near-matching candidates; a relative-scaling and
-memory profile across presets is still pending and is recorded in the handover.
+Use bounded test processes with strict execution timeouts and memory limits
+(256 MiB heap and a 30 s timeout for new checks). Report relative scaling rather
+than absolute times. Do not reduce detection accuracy or privacy protections for
+performance.
+
+The Aadhaar resource test is a bounded scan of 1,000 near-matching candidates.
+The PAN and German tax ID tests measure relative scaling between 4,000 and
+16,000 near-matching candidates; the French NIR, Dutch BSN, Polish PESEL,
+Spanish DNI/NIE, Italian fiscal code, Bulgarian EGN, Hungarian tax ID, Russian
+SNILS and new India identifier tests compare 2,000 and 8,000 candidates.
+These tests were verified with `NODE_OPTIONS=--max-old-space-size=256` and a
+30 s timeout. The Testing &
+Research Agent's resource baseline found superlinear
+scaling when many detectors run together, pointing at
+`PatternManager.overlapsWithExisting`. Its proposed fix waits on maintainer
+approval: do not duplicate that work or change overlap logic. A relative-scaling
+and memory profile across presets is still pending and is recorded in the
+handover.
+
+## Consolidated PR sequencing (Session 8, 2026-12-28)
+
+Two agent-generated consolidated PRs are open from the week of 2026-12-28:
+PR #214 from the Testing & Research Agent (head `dcb818f`; code head
+`4156083`) and PR #215 from this workspace (code head `c5fecd0`; title **Harden
+Europe and India identifier validation**). Both target `main` at `85445e5`
+and are non-draft. Open agent PRs are 2 of the shared maximum of 3; total open
+PRs are 4 including Dependabot #213 and #206. This workspace's
+`freebuff/f90b48172fe920147d697392` branch contains the Session 7 code batch
+and opened PR #215; Session 8 adds a docs-only commit to its registers and
+handover. Earlier code batches are `d1e39fc`, `2cbf423`/`a567404`, `bed3f8f`
+and `2b5ba28`; the last documentation-only commit before Session 8 is
+`b368a3d`.
+
+Relative to `85445e5`, the two branches share exactly three files:
+`packages/core/src/index.ts`, `packages/core/src/patterns/international.ts`
+and `packages/core/src/validators/index.ts`. A trial merge
+(`git merge-tree --write-tree --messages c5fecd0 dcb818f`) repeated on
+2026-12-28 conflicts only in `index.ts` (validator export list) and
+`international.ts` (validator import block). `validators/index.ts` auto-merges
+with both sides' validators and helpers (53 exported functions: 52 `validate*`
+validators plus the `isEmailShaped` helper; no duplicate export names; testing
+added `validateAustralianMedicare` and `validateKazakhstanIIN`, this branch
+added `validateHungarianTaxId` and `validateRussianSNILS`); the pattern array
+and Europe/Asia-Pacific/Central Asia pattern blocks auto-merge.
+`validateHungarianTaxId`, `validateRussianSNILS` and `validateBulgarianEGN`
+are imported directly by `eastern-europe.ts`, and `validateKazakhstanIIN` by
+`central-asia.ts`, so none is in the `international.ts` import conflict. The
+two testing commits after `4156083` are docs-only.
+
+Resolution: keep both sides in the two conflict files and sort the merged
+export and import lists. The PR title, body, file list, changeset summary and
+full keep-both steps are in
+[`missing-identifiers.md`](missing-identifiers.md#consolidated-pr-sequencing-and-pr-215-opened-2026-12-28)
+and the handover. After the first PR merges, the second agent merges
+`origin/main` into its branch with a normal merge commit (no rebase or
+force-push), resolves both conflicts by keeping both sides, and reruns both
+focused test sets plus the core suite and root checks before pushing its PR.
+Do not edit the other agent's files, merge, publish, tag or bump versions.
 
 ## Research standards
 
@@ -160,7 +214,7 @@ memory profile across presets is still pending and is recorded in the handover.
 - Validator and checksum tests where applicable.
 - Resource-consumption check:
   - run in a bounded test process with a strict execution timeout and memory
-    limit;
+    limit (256 MiB heap and 30 s timeout for new checks);
   - cover algorithmic scaling, regex execution, memory allocation, unbounded
     detection spans, performance across presets and large synthetic documents;
   - report relative scaling rather than absolute times.
@@ -183,8 +237,11 @@ memory profile across presets is still pending and is recorded in the handover.
   limit is reached or an earlier PR is still under review, continue research
   and register updates without opening another routine PR.
 - Coordinate with the 10:00 Testing & Research Agent to avoid duplicated or
-  conflicting implementation changes. They cover Latin America, then Africa.
-  Do not start Europe work until they confirm the split.
+  conflicting implementation changes. Region split confirmed on 2026-12-22:
+  this workspace owns India and Europe. The Testing & Research Agent covered
+  Latin America, then Africa (South Africa and Egypt on 2026-12-22), and has
+  pushed its Africa and Middle East work on its own branch. Do not edit African
+  or Middle Eastern validators or patterns.
 - Confirmed security vulnerabilities must follow the private process in
   [`SECURITY.md`](../../SECURITY.md) and must not wait for the weekly cycle.
 - Disclose AI assistance in the pull request description.
