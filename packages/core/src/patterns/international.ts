@@ -4,7 +4,13 @@
  */
 
 import type { PIIPattern } from "../types";
-import { validateAadhaar } from "../validators";
+import {
+  validateAadhaar,
+  validateAustralianMedicare,
+  validateJapaneseCorporateNumber,
+  validateJapaneseMyNumber,
+  validateSouthKoreanRRN,
+} from "../validators";
 import { africaPatterns } from "./international/africa";
 import { centralAsiaPatterns } from "./international/central-asia";
 import { easternEuropePatterns } from "./international/eastern-europe";
@@ -343,33 +349,31 @@ export const INDIAN_AADHAAR: PIIPattern = {
 };
 
 /**
- * Australian Medicare Number
- * Format: 10 digits (9 digits + 1 check digit)
+ * Australian Medicare card number
+ * Format: 8 digits, a check digit and a one-digit issue number (ADHA
+ * Healthcare Identifiers Service Conformance Profile v5.1, DH-4289:2026,
+ * Appendix E). The check digit is the sum of the first eight digits weighted
+ * 1, 3, 7, 9, 1, 3, 7, 9 modulo 10; the first digit is 2-6 and the issue
+ * number is 1-9 (Services Australia). Context requires Australia/AU or
+ * Medicare. Accepts compact digits or the printed 4-5-1 single ASCII-space
+ * grouping; tabs, newlines, double spaces and partial grouping are rejected.
+ * The optional 11th individual reference number (IRN) is not captured.
  */
 export const AUSTRALIAN_MEDICARE: PIIPattern = {
   type: "AUSTRALIAN_MEDICARE",
-  regex: /\b([2-6]\d{3}\s?\d{5}\s?\d)\b/g,
+  regex: /\b([2-6]\d{9}|[2-6]\d{3} \d{5} \d)\b/g,
   placeholder: "[AU_MEDICARE_{n}]",
   priority: 90,
   severity: "high",
-  description: "Australian Medicare Number",
-  validator: (value: string, _context: string) => {
-    const cleaned = value.replace(/\s/g, "");
-
-    // Must start with 2-6
-    if (!/^[2-6]/.test(cleaned)) return false;
-
-    // Checksum validation
-    const weights = [1, 3, 7, 9, 1, 3, 7, 9];
-    const digits = cleaned.split("").map(Number);
-
-    let sum = 0;
-    for (let i = 0; i < 8; i++) {
-      sum += digits[i] * weights[i];
+  description:
+    "Australian Medicare card number (8 digits, check digit and issue number)",
+  validator: (value: string, context: string) => {
+    if (!validateAustralianMedicare(value)) {
+      return false;
     }
 
-    const checkDigit = sum % 10;
-    return checkDigit === digits[8];
+    // Require an Australian or Medicare signal; the number alone is not enough.
+    return /\bau\b|australia|australian|medicare/i.test(context);
   },
 };
 
@@ -448,73 +452,84 @@ export const SINGAPORE_NRIC: PIIPattern = {
 };
 
 /**
- * Japanese My Number
- * Format: 12 digits with checksum
+ * Japanese My Number (individual number)
+ * Format: 12 digits — an 11-digit number followed by a trailing check digit.
+ * The check digit follows Ordinance No. 85 of 2014, Article 5 (weights
+ * 6, 5, 4, 3, 2, 7, 6, 5, 4, 3, 2 from the left; remainder 0 or 1 gives 0).
+ * The separate 13-digit Corporate Number has the check digit first; see
+ * JAPANESE_CORPORATE_NUMBER. Shape and checksum only.
  */
 export const JAPANESE_MY_NUMBER: PIIPattern = {
   type: "JAPANESE_MY_NUMBER",
-  regex: /\b(\d{4}\s?\d{4}\s?\d{4})\b/g,
+  regex:
+    /(?=\d)(?<![\w-])(?<!\d[^\S\r\n]*)(\d{4}[^\S\r\n]?\d{4}[^\S\r\n]?\d{4})(?![\w-])(?![^\S\r\n]*(?:-[^\S\r\n]*)?\d)/g,
   placeholder: "[JP_MY_NUMBER_{n}]",
   priority: 95,
   severity: "high",
-  description: "Japanese My Number",
+  description: "Japanese My Number (individual number, 12 digits)",
   validator: (value: string, context: string) => {
-    const cleaned = value.replace(/\s/g, "");
-
-    // Must be in Japanese context
-    const relevantContext = /my.number|japan|japanese|マイナンバー/i.test(
-      context,
-    );
-    if (!relevantContext) return false;
-
-    // Checksum validation (Luhn-like)
-    const digits = cleaned.split("").map(Number);
-    const weights = [1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1];
-
-    let sum = 0;
-    for (let i = 0; i < 11; i++) {
-      const product = digits[i] * weights[i];
-      sum += Math.floor(product / 10) + (product % 10);
+    if (!validateJapaneseMyNumber(value)) {
+      return false;
     }
 
-    const checkDigit = (10 - (sum % 10)) % 10;
-    return checkDigit === digits[11];
+    // Must be in Japanese My Number context.
+    return /my[\s.-]?number|japan(?:ese)?|マイナンバー|個人番号/i.test(context);
+  },
+};
+
+/**
+ * Japanese Corporate Number (法人番号)
+ * Format: 13 digits — a one-digit check digit followed by a 12-digit base
+ * number (the reverse layout of the 12-digit My Number, whose check digit is
+ * last). The check digit follows Cabinet Order No. 155 of 2014, Article 35
+ * and Ministry of Finance Ordinance No. 70 of 2014, Article 2: weights
+ * alternate 1, 2 from the right of the base; check digit = 9 - (sum mod 9);
+ * it is always 1 to 9. The Corporate Number is a public identifier, so
+ * detection requires an explicit label.
+ */
+export const JAPANESE_CORPORATE_NUMBER: PIIPattern = {
+  type: "JAPANESE_CORPORATE_NUMBER",
+  regex:
+    /(?:\b(?:corporate[^\S\r\n]*number|houjin(?:[^\S\r\n]|-)?bangou)|法人番号)(?:[-:：#]|[^\S\r\n])*?(\d(?:(?:[^\S\r\n]|-)?\d{4}){3})(?![\w-])(?![^\S\r\n]*(?:-[^\S\r\n]*)?\d)/gi,
+  placeholder: "[JP_CORPORATE_NUMBER_{n}]",
+  priority: 85,
+  severity: "medium",
+  description: "Japanese Corporate Number (法人番号, 13 digits)",
+  validator: (value: string, context: string) => {
+    if (!validateJapaneseCorporateNumber(value)) {
+      return false;
+    }
+
+    return /corporate\s*number|houjin|hojin|法人番号/i.test(context);
   },
 };
 
 /**
  * South Korean RRN (Resident Registration Number)
- * Format: 6 digits (YYMMDD) + 7 digits (region + gender + serial + checksum)
+ * 13 digits: YYMMDD birth date, one sex/century digit and six random digits.
+ * The Resident Registration Act Enforcement Rule (Article 2, amended
+ * 2020-10-05) defines the 13-digit number. Since October 2020 the six digits
+ * after the sex digit are random, so the former mod-11 check digit is not
+ * enforced. Sex/century digits 1/2 (1900s) and 3/4 (2000s) are checked with
+ * the calendar date; 5-8 (foreigner or overseas-resident numbers) are not
+ * matched by this RRN pattern. Accepts compact or 6-7 hyphenated display.
  */
 export const SOUTH_KOREAN_RRN: PIIPattern = {
   type: "SOUTH_KOREAN_RRN",
-  regex: /\b(\d{6}[-\s]?[1-4]\d{6})\b/g,
+  regex:
+    /(?=\d)(?<![\w-])(?<!\d[^\S\r\n]*)(\d{6}-?[1-4]\d{6})(?![\w-])(?![^\S\r\n]*(?:-[^\S\r\n]*)?\d)/g,
   placeholder: "[KR_RRN_{n}]",
   priority: 95,
   severity: "high",
-  description: "South Korean Resident Registration Number",
+  description: "South Korean Resident Registration Number (13 digits)",
   validator: (value: string, context: string) => {
-    const cleaned = value.replace(/[-\s]/g, "");
-
-    // Must be in Korean context
-    const relevantContext = /rrn|korean|korea|주민등록번호/i.test(context);
-    if (!relevantContext) return false;
-
-    // Gender digit must be 1-4
-    const genderDigit = parseInt(cleaned[6]);
-    if (genderDigit < 1 || genderDigit > 4) return false;
-
-    // Checksum validation
-    const weights = [2, 3, 4, 5, 6, 7, 8, 9, 2, 3, 4, 5];
-    const digits = cleaned.split("").map(Number);
-
-    let sum = 0;
-    for (let i = 0; i < 12; i++) {
-      sum += digits[i] * weights[i];
+    if (!validateSouthKoreanRRN(value)) {
+      return false;
     }
 
-    const checkDigit = (11 - (sum % 11)) % 10;
-    return checkDigit === digits[12];
+    return /korea|korean|주민등록번호|\brrn\b|resident[-\s]?registration[-\s]?number/i.test(
+      context,
+    );
   },
 };
 
@@ -751,6 +766,7 @@ export const internationalPatterns: PIIPattern[] = [
   AUSTRALIAN_TFN,
   SINGAPORE_NRIC,
   JAPANESE_MY_NUMBER,
+  JAPANESE_CORPORATE_NUMBER,
   SOUTH_KOREAN_RRN,
 
   // Americas

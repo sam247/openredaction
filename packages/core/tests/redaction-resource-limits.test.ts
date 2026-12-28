@@ -8,6 +8,16 @@ import {
 // Synthetic, adversarial inputs only. Budgets are far above the fixed timings
 // (single-digit ms to a few hundred ms) and far below the quadratic ones
 // (seconds), so they catch a regression without being flaky on slow CI.
+//
+// Known issue (docs/RESEARCH_REGISTER.md, Session 6, 2026-12-26): under
+// shared-VM load two wall-clock checks failed intermittently without a code
+// regression — "no pattern is super-linear on dots" (EMAIL dot scan 170 ms
+// against the 150 ms per-pattern limit) and "scales roughly linearly with
+// input size" (time ratio 10.21 and 10.82 against < 10). Isolated reruns
+// passed. Session 7 (2026-12-27): passed in the branch full suite and in the
+// combined-tree full retry; one isolated combined-tree run failed the input-size
+// ratio at 11.59 against < 10, then passed 31/31 twice. Thresholds and
+// coverage are unchanged so the maintainer can judge.
 
 const time = async (run: () => unknown): Promise<number> => {
   const started = performance.now();
