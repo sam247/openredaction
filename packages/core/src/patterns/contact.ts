@@ -52,6 +52,44 @@ function isLabeledIdentifier(value: string, context: string): boolean {
   return false;
 }
 
+// True when the value is an order or case number instead of a ZIP code.
+// Every copy has to follow a label, so "Order #12345, ZIP 12345" keeps its ZIP.
+function isOrderOrCaseNumber(value: string, context: string): boolean {
+  const textBeforeEachCopy = context.split(value).slice(0, -1);
+  return (
+    textBeforeEachCopy.length > 0 &&
+    textBeforeEachCopy.every(endsWithNumberLabel)
+  );
+}
+
+// "case" or "Booking:" alone isn't enough, because a real ZIP can follow those.
+function endsWithNumberLabel(textBefore: string): boolean {
+  const text = textBefore.trimEnd();
+
+  // "order #"
+  const withSymbol = /\b(?:order|case|ticket|invoice|booking|claim|CPT)\s*#$/i;
+
+  // "order number:", "case number is", "CPT code"
+  const withWord =
+    /\b(?:order|case|ticket|invoice|booking|claim|CPT)\s*(?:number|no\.?|code|id)(?:\s+is)?\s*[:#]?$/i;
+
+  return withSymbol.test(text) || withWord.test(text);
+}
+
+// True when the whole match is an everyday phrase that only looks like a street.
+// A longer match stays, because "6 we drive to 123 Main Street" has a real one in it.
+function isEverydayPhrase(value: string): boolean {
+  // "500 GB drive"
+  const isStorageSize = /^\d+\s+[KMGTP]i?B\s+drive$/i.test(value);
+
+  // "6 we drive", "3 with Dr"
+  const isSentence = /^\d+\s+(?:we|you|they|with)\s+(?:drive|dr)\.?$/i.test(
+    value,
+  );
+
+  return isStorageSize || isSentence;
+}
+
 export const contactPatterns: PIIPattern[] = [
   {
     type: "PHONE_UK_MOBILE",
@@ -371,6 +409,10 @@ export const contactPatterns: PIIPattern[] = [
         return false;
       }
 
+      if (isOrderOrCaseNumber(value, context)) {
+        return false;
+      }
+
       if (
         at >= 0 &&
         /(?:\b(?:train|AVE|flight)\b|ट्रेन)\s*$/i.test(context.slice(0, at))
@@ -391,6 +433,10 @@ export const contactPatterns: PIIPattern[] = [
     severity: "medium",
     validator: (value: string) => {
       if (/\b(?:star|minutes?|miles?|tickets?)\b/i.test(value)) {
+        return false;
+      }
+
+      if (isEverydayPhrase(value)) {
         return false;
       }
 
